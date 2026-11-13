@@ -194,7 +194,7 @@ public class TunnelingAbility extends PlayerAbility implements IGeomancyRumbler 
                             BlockState blockState = getUser().level().getBlockState(pos);
                             if (EffectGeomancy.checkBlock(blockState, MMBlockTags.GEOMANCY_TUNNELABLE) && blockState.getBlock() != Blocks.BEDROCK) {
                                 justDug = blockState;
-                                if (!getLevel().isClientSide) {
+                                if (!getLevel().isClientSide()) {
                                     EntityBlockSwapper.EntityBlockSwapperTunneling swapper = new EntityBlockSwapper.EntityBlockSwapperTunneling(EntityHandler.BLOCK_SWAPPER_TUNNELING.get(), getLevel(), pos, Blocks.AIR.defaultBlockState(), 15, false, false, getUser());
                                     getLevel().addFreshEntity(swapper);
                                 }
@@ -208,7 +208,7 @@ public class TunnelingAbility extends PlayerAbility implements IGeomancyRumbler 
         if (!prevUnderground && underground) {
             timeUnderground = 0;
             getUser().playSound(MMSounds.EFFECT_GEOMANCY_BREAK_MEDIUM.get(rand.nextInt(3)).get(), 1f, 0.9f + rand.nextFloat() * 0.1f);
-            if (getUser().level().isClientSide)
+            if (getUser().level().isClientSide())
                 AdvancedParticleBase.spawnParticle(getUser().level(), ParticleHandler.RING2, (float) getUser().getX(), (float) getUser().getY() + 0.02f, (float) getUser().getZ(), 0, 0, 0, false, 0, Math.PI/2f, 0, 0, 3.5F, 0.83f, 1, 0.39f, 1, 1, 10, true, true, new ParticleComponent[]{
                         new ParticleComponent.PropertyControl(ParticleComponent.PropertyControl.EnumParticleProperty.ALPHA, ParticleComponent.KeyTrack.startAndEnd(1f, 0f), false),
                         new ParticleComponent.PropertyControl(ParticleComponent.PropertyControl.EnumParticleProperty.SCALE, ParticleComponent.KeyTrack.startAndEnd(10f, 30f), false)
@@ -218,7 +218,7 @@ public class TunnelingAbility extends PlayerAbility implements IGeomancyRumbler 
         if (prevUnderground && !underground) {
             timeAboveGround = 0;
             getUser().playSound(MMSounds.EFFECT_GEOMANCY_BREAK.get(), 1f, 0.9f + rand.nextFloat() * 0.1f);
-            if (getUser().level().isClientSide)
+            if (getUser().level().isClientSide())
                 AdvancedParticleBase.spawnParticle(getUser().level(), ParticleHandler.RING2, (float) getUser().getX(), (float) getUser().getY() + 0.02f, (float) getUser().getZ(), 0, 0, 0, false, 0, Math.PI/2f, 0, 0, 3.5F, 0.83f, 1, 0.39f, 1, 1, 10, true, true, new ParticleComponent[]{
                         new ParticleComponent.PropertyControl(ParticleComponent.PropertyControl.EnumParticleProperty.ALPHA, ParticleComponent.KeyTrack.startAndEnd(1f, 0f), false),
                         new ParticleComponent.PropertyControl(ParticleComponent.PropertyControl.EnumParticleProperty.SCALE, ParticleComponent.KeyTrack.startAndEnd(10f, 30f), false)
@@ -324,7 +324,7 @@ public class TunnelingAbility extends PlayerAbility implements IGeomancyRumbler 
         super.readNBT(nbt);
         if (isUsing()) {
             CompoundTag compound = (CompoundTag) nbt;
-            whichHand = InteractionHand.values()[compound.getInt("whichHand")];
+            whichHand = InteractionHand.values()[compound.getIntOr("whichHand", 0)];
         }
     }
 

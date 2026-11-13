@@ -94,7 +94,7 @@ import software.bernie.geckolib.animation.Animation;
 import software.bernie.geckolib.animation.AnimationState;
 import software.bernie.geckolib.animation.RawAnimation;
 
-import javax.annotation.Nullable;
+import org.jetbrains.annotations.Nullable;
 import java.util.*;
 import java.util.function.Predicate;
 
@@ -195,7 +195,7 @@ public class EntitySculptor extends MowzieGeckoEntity {
 
         heldStaff = new ItemStack(ItemHandler.SCULPTOR_STAFF.get());
 
-        if (world.isClientSide) {
+        if (world.isClientSide()) {
             beardChain = new GeckoDynamicChain(this);
             dynamicChains = new GeckoDynamicChain[] {
                     beardChain
@@ -450,7 +450,7 @@ public class EntitySculptor extends MowzieGeckoEntity {
             }
         }
 
-        if (!level().isClientSide && getTarget() == null) {
+        if (!level().isClientSide() && getTarget() == null) {
             timeUntilHeal--;
             if (ConfigHandler.COMMON.MOBS.SCULPTOR.healsOutOfBattle.get() && timeUntilHeal <= 0) heal(0.3f);
         }
@@ -702,7 +702,7 @@ public class EntitySculptor extends MowzieGeckoEntity {
     public void openGUI(Player playerEntity) {
         setCustomer(playerEntity);
         MMCommon.PROXY.setReferencedMob(this);
-        if (!this.level().isClientSide && getTarget() == null && isAlive()) {
+        if (!this.level().isClientSide() && getTarget() == null && isAlive()) {
             playerEntity.openMenu(new MenuProvider() {
                 @Override
                 public AbstractContainerMenu createMenu(int id, Inventory playerInventory, Player player) {
@@ -797,9 +797,9 @@ public class EntitySculptor extends MowzieGeckoEntity {
         if (compound.contains("TestingPlayer")) {
             testing = true;
             setTestingPlayerID(compound.getUUID("TestingPlayer"));
-            numLivePaths = compound.getInt("NumLivePaths");
+            numLivePaths = compound.getIntOr("NumLivePaths", 0);
         }
-        testTimePassed = compound.getInt("TestTimePassed");
+        testTimePassed = compound.getIntOr("TestTimePassed", 0);
     }
 
     public boolean isPlayerInTestZone(Player player) {

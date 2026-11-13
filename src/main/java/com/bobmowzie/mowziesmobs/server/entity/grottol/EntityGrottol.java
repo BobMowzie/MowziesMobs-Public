@@ -222,7 +222,7 @@ public class EntityGrottol extends MowzieLLibraryEntity {
     public boolean skipAttackInteraction(Entity entity) {
         if (entity instanceof Player player) {
             if (EnchantmentUtils.getLevel(Enchantments.SILK_TOUCH, player.level(), player.getMainHandItem()) > 0) {
-                if (!level().isClientSide && isAlive()) {
+                if (!level().isClientSide() && isAlive()) {
                     spawnAtLocation(ItemHandler.CAPTURED_GROTTOL.get().create(this), 0.0F);
                     BlockState state = Blocks.STONE.defaultBlockState();
                     SoundType sound = state.getBlock().getSoundType(state, level(), this.blockPosition(), entity);
@@ -287,7 +287,7 @@ public class EntityGrottol extends MowzieLLibraryEntity {
     @Override
     public void tick() {
         super.tick();
-        if (!level().isClientSide) {
+        if (!level().isClientSide()) {
             Entity e = getVehicle();
             if (isMinecart(e)) {
                 AbstractMinecart minecart = (AbstractMinecart) e;
@@ -308,7 +308,7 @@ public class EntityGrottol extends MowzieLLibraryEntity {
 //        if (ticksExisted == 1) System.out.println("Grottle at " + getPosition());
 
         //Sparkle particles
-        if (level().isClientSide && isAlive() && random.nextInt(15) == 0) {
+        if (level().isClientSide() && isAlive() && random.nextInt(15) == 0) {
             double x = getX() + 0.5f * (2 * random.nextFloat() - 1f);
             double y = getY() + 0.8f + 0.3f * (2 * random.nextFloat() - 1f);
             double z = getZ() + 0.5f * (2 * random.nextFloat() - 1f);
@@ -336,13 +336,13 @@ public class EntityGrottol extends MowzieLLibraryEntity {
         if (timeSinceDeflectSound < 5) timeSinceDeflectSound++;
 
         // AI Task
-        if (!level().isClientSide && fleeTime >= 55 && getAnimation() == NO_ANIMATION && !isNoAi() && !hasEffect(EffectHandler.FROZEN)) {
+        if (!level().isClientSide() && fleeTime >= 55 && getAnimation() == NO_ANIMATION && !isNoAi() && !hasEffect(EffectHandler.FROZEN)) {
             BlockState blockBeneath = level().getBlockState(blockPosition().below());
             if (isBlockDiggable(blockBeneath)) {
                 AnimationHandler.INSTANCE.sendAnimationMessage(this, BURROW_ANIMATION);
             }
         }
-        if (!level().isClientSide && getAnimation() == BURROW_ANIMATION) {
+        if (!level().isClientSide() && getAnimation() == BURROW_ANIMATION) {
             if (getAnimationTick() % 4 == 3) {
                 playSound(MMSounds.ENTITY_GROTTOL_BURROW.get(), 1, 0.8f + random.nextFloat() * 0.4f);
                 BlockState blockBeneath = level().getBlockState(blockPosition().below());
@@ -492,8 +492,8 @@ public class EntityGrottol extends MowzieLLibraryEntity {
     @Override
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
-        setDeepslate(compound.getBoolean("deepslate"));
-        setBlackpink(compound.getBoolean("blackpink"));
+        setDeepslate(compound.getBooleanOr("deepslate", false));
+        setBlackpink(compound.getBooleanOr("blackpink", false));
     }
 
     @Override

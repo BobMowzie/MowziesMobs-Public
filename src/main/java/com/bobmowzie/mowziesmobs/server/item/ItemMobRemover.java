@@ -18,7 +18,7 @@ public class ItemMobRemover extends Item {
     @Override
     public boolean onLeftClickEntity(ItemStack stack, Player player, Entity entity) {
         if (entity instanceof MowzieEntity) {
-            if (!entity.level().isClientSide) {
+            if (!entity.level().isClientSide()) {
                 entity.discard() ;
             }
             return true;

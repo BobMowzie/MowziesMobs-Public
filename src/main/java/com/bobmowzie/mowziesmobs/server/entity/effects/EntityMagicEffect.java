@@ -42,7 +42,7 @@ public abstract class EntityMagicEffect extends Entity implements ILinkedEntity 
 
     public EntityMagicEffect(EntityType<? extends EntityMagicEffect> type, Level world, LivingEntity caster) {
         super(type, world);
-        if (!world.isClientSide && caster != null) {
+        if (!world.isClientSide() && caster != null) {
             this.setCasterID(caster.getUUID());
         }
     }

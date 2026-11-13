@@ -105,7 +105,7 @@ public class EntityEarthSpike extends EntityGeomancyBase {
     @Override
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
-        emerged = compound.getBoolean("emerged");
+        emerged = compound.getBooleanOr("emerged", false);
     }
 
     @Override

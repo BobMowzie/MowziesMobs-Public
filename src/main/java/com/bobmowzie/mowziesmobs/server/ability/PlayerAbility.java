@@ -36,7 +36,7 @@ public class PlayerAbility extends Ability<Player> {
 
     public PlayerAbility(AbilityType<Player, ? extends Ability<?>> abilityType, Player user, AbilitySection[] sectionTrack, int cooldownMax) {
         super(abilityType, user, sectionTrack, cooldownMax);
-        if (user.level().isClientSide) {
+        if (user.level().isClientSide()) {
             this.activeAnimation = IDLE_ANIM;
             heldItemMainHandVisualOverride = null;
             heldItemOffHandVisualOverride = null;
@@ -105,7 +105,7 @@ public class PlayerAbility extends Ability<Player> {
     @Override
     public void end() {
         super.end();
-        if (getUser().level().isClientSide) {
+        if (getUser().level().isClientSide()) {
             heldItemMainHandVisualOverride = null;
             heldItemOffHandVisualOverride = null;
             firstPersonMainHandDisplay = HandDisplay.DEFAULT;

@@ -149,7 +149,7 @@ public abstract class EntityElokosaFollower<L extends LivingEntity> extends Enti
     @Override
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
-        String uuid = compound.getString("leaderUUID");
+        String uuid = compound.getStringOr("leaderUUID", "");
         if (uuid.isEmpty()) {
             setLeaderUUID(ABSENT_LEADER);
         } else {

@@ -135,7 +135,7 @@ public class EntitySunstrike extends Entity implements IEntityWithComplexSpawn {
         super.tick();
         prevStrikeTime = strikeTime;
 
-        if (level().isClientSide) {
+        if (level().isClientSide()) {
             if (strikeTime == 0) {
                 MMCommon.PROXY.playSunstrikeSound(this);
             } else if (strikeTime < STRIKE_EXPLOSION - 10) {
@@ -272,8 +272,8 @@ public class EntitySunstrike extends Entity implements IEntityWithComplexSpawn {
 
     @Override
     public void readAdditionalSaveData(CompoundTag compound) {
-        setStrikeTime(compound.getInt("strikeTime"));
-        setVariant(compound.getLong("variant"));
+        setStrikeTime(compound.getIntOr("strikeTime", 0));
+        setVariant(compound.getLongOr("variant", 0L));
     }
 
     @Override

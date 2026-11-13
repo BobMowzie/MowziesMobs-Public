@@ -17,7 +17,7 @@ import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.material.PushReaction;
 
-import javax.annotation.Nullable;
+import org.jetbrains.annotations.Nullable;
 import java.util.List;
 import java.util.Random;
 
@@ -60,7 +60,7 @@ public class RakedSandBlock extends ColoredFallingBlock {
     }
 
     public void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos pos1, boolean p_49382_) {
-        if (!level.isClientSide && level.getBlockState(pos).is(this)) {
+        if (!level.isClientSide() && level.getBlockState(pos).is(this)) {
             this.updateState(state, level, pos, block);
         }
     }
@@ -69,7 +69,7 @@ public class RakedSandBlock extends ColoredFallingBlock {
     }
 
     protected BlockState updateDir(Level level, BlockPos pos, BlockState state, boolean p_49371_) {
-        if (level.isClientSide) {
+        if (level.isClientSide()) {
             return state;
         } else {
             RakedSandShape RakedSandShape = state.getValue(this.getShapeProperty());

@@ -35,7 +35,7 @@ import software.bernie.geckolib.constant.DataTickets;
 import software.bernie.geckolib.renderer.GeoArmorRenderer;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
-import javax.annotation.Nullable;
+import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 public class ItemUmvuthanaMask extends ArmorItem implements UmvuthanaMask, GeoItem {
@@ -85,7 +85,7 @@ public class ItemUmvuthanaMask extends ArmorItem implements UmvuthanaMask, GeoIt
             if (mask == MaskType.FAITH) umvuthana = new EntityUmvuthanaCraneToPlayer(EntityHandler.UMVUTHANA_CRANE_TO_PLAYER.get(), player.level(), player);
             else umvuthana = new EntityUmvuthanaFollowerToPlayer(EntityHandler.UMVUTHANA_FOLLOWER_TO_PLAYER.get(), player.level(), player);
 //            property.addPackMember(umvuthana);
-            if (!player.level().isClientSide) {
+            if (!player.level().isClientSide()) {
                 if (mask != MaskType.FAITH) {
                     int weapon;
                     if (mask != MaskType.FURY) weapon = umvuthana.randomizeWeapon();

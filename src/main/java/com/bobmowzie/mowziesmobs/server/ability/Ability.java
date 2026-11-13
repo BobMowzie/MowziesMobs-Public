@@ -335,12 +335,12 @@ public class Ability<T extends LivingEntity> {
         CompoundTag compound = (CompoundTag) nbt;
         isUsing = compound.contains("ticks_in_use");
         if (isUsing) {
-            ticksInUse = compound.getInt("ticks_in_use");
-            ticksInSection = compound.getInt("ticks_in_section");
-            currentSectionIndex = compound.getInt("current_section");
+            ticksInUse = compound.getIntOr("ticks_in_use", 0);
+            ticksInSection = compound.getIntOr("ticks_in_section", 0);
+            currentSectionIndex = compound.getIntOr("current_section", 0);
         }
         else {
-            cooldownTimer = compound.getInt("cooldown_timer");
+            cooldownTimer = compound.getIntOr("cooldown_timer", 0);
         }
     }
 

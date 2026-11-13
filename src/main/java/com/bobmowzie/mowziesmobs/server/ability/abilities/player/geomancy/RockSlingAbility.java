@@ -51,7 +51,7 @@ public class RockSlingAbility extends PlayerAbility {
                 EntityRockSling boulder = new EntityRockSling(EntityHandler.ROCK_SLING.get(), getUser().level(), getUser(), spawnBoulderBlock, spawnBoulderPos, EntityGeomancyBase.GeomancyTier.values()[1]);
                 boulder.setPos(spawnPos.x() + 0.5F, spawnPos.y() + 2, spawnPos.z() + 0.5F);
                 boulder.setLaunchVec(getUser().getViewVector(1f).multiply(1f,0.9f,1f));
-                if (!getUser().level().isClientSide && boulder.checkCanSpawn()) {
+                if (!getUser().level().isClientSide() && boulder.checkCanSpawn()) {
                     getUser().level().addFreshEntity(boulder);
                 }
             }

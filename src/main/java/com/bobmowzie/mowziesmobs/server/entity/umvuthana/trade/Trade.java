@@ -58,9 +58,9 @@ public record Trade(ItemStack input, ItemStack output, int weight) {
     }
 
     public static Trade deserialize(RegistryAccess access, CompoundTag compound) {
-        ItemStack input = ItemStack.parseOptional(access, compound.getCompound("input"));
-        ItemStack output = ItemStack.parseOptional(access, compound.getCompound("output"));
-        int weight = compound.getInt("weight");
+        ItemStack input = ItemStack.parseOptional(access, compound.getCompoundOrEmpty("input"));
+        ItemStack output = ItemStack.parseOptional(access, compound.getCompoundOrEmpty("output"));
+        int weight = compound.getIntOr("weight", 0);
         if (input.isEmpty() || output.isEmpty() || weight < 1) {
             return null;
         }

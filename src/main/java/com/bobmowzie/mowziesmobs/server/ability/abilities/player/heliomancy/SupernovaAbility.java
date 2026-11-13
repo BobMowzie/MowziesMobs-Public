@@ -47,7 +47,7 @@ public class SupernovaAbility extends HeliomancyAbilityBase {
         getUser().playSound(MMSounds.ENTITY_SUPERNOVA_START.get(), 3f, 1f);
         playAnimation(SUPERNOVA_ANIM);
 
-        if (getLevel().isClientSide) {
+        if (getLevel().isClientSide()) {
             heldItemMainHandVisualOverride = ItemStack.EMPTY;
             heldItemOffHandVisualOverride = ItemStack.EMPTY;
             firstPersonOffHandDisplay = HandDisplay.FORCE_RENDER;
@@ -84,7 +84,7 @@ public class SupernovaAbility extends HeliomancyAbilityBase {
         }
 
         // Particle effects
-        if (getLevel().isClientSide) {
+        if (getLevel().isClientSide()) {
             // First person
             if (getUser() == MMCommon.PROXY.getLocalPlayer() && Minecraft.getInstance().options.getCameraType() == CameraType.FIRST_PERSON) {
                 GeckoPlayer geckoPlayer = GeckoPlayer.getGeckoPlayer(getUser(), GeckoPlayer.Perspective.FIRST_PERSON);
@@ -114,7 +114,7 @@ public class SupernovaAbility extends HeliomancyAbilityBase {
     protected void beginSection(AbilitySection section) {
         super.beginSection(section);
         if (section.sectionType == AbilitySection.AbilitySectionType.ACTIVE) {
-            if (!getUser().level().isClientSide) {
+            if (!getUser().level().isClientSide()) {
                 EntitySuperNova superNova = new EntitySuperNova(EntityHandler.SUPER_NOVA.get(), getUser().level(), getUser(), getUser().getX(), getUser().getY() + getUser().getBbHeight()/2f, getUser().getZ());
                 getUser().level().addFreshEntity(superNova);
                 

@@ -51,7 +51,7 @@ public class ItemFoliaathSeed extends Item {
         ItemStack stack = player.getItemInHand(hand);
         BlockPos pos = context.getClickedPos();
         Level world = context.getLevel();
-        if (world.isClientSide) {
+        if (world.isClientSide()) {
             return InteractionResult.SUCCESS;
         } else if (!player.mayUseItemAt(pos.relative(facing), facing, stack)) {
             return InteractionResult.FAIL;

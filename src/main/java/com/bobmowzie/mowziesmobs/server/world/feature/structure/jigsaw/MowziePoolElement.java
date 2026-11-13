@@ -87,11 +87,11 @@ public class MowziePoolElement extends SinglePoolElement {
         Direction direction1 = JigsawBlock.getFrontFacing(p_54247_.state());
         Direction direction2 = JigsawBlock.getTopFacing(p_54246_.state());
         Direction direction3 = JigsawBlock.getTopFacing(p_54247_.state());
-        JigsawBlockEntity.JointType jigsawblockentity$jointtype = JigsawBlockEntity.JointType.byName(p_54246_.nbt().getString("joint")).orElseGet(() -> {
+        JigsawBlockEntity.JointType jigsawblockentity$jointtype = JigsawBlockEntity.JointType.byName(p_54246_.nbt().getStringOr("joint", "")).orElseGet(() -> {
             return direction.getAxis().isHorizontal() ? JigsawBlockEntity.JointType.ALIGNED : JigsawBlockEntity.JointType.ROLLABLE;
         });
         boolean flag = jigsawblockentity$jointtype == JigsawBlockEntity.JointType.ROLLABLE;
-        return direction == direction1 && (flag || direction2 == direction3) && p_54246_.nbt().getString("target").equals(p_54247_.nbt().getString("name"));
+        return direction == direction1 && (flag || direction2 == direction3) && p_54246_.nbt().getStringOr("target", "").equals(p_54247_.nbt().getStringOr("name", ""));
     }
 
     public boolean ignoresBounds() {

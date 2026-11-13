@@ -205,9 +205,9 @@ public class EntityPillar extends EntityGeomancyBase implements IGeomancyRumbler
     @Override
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
-        setHeight(compound.getFloat("height"));
-        getEntityData().set(RISING, compound.getBoolean("rising"));
-        getEntityData().set(FALLING, compound.getBoolean("falling"));
+        setHeight(compound.getFloatOr("height", 0.0F));
+        getEntityData().set(RISING, compound.getBooleanOr("rising", false));
+        getEntityData().set(FALLING, compound.getBooleanOr("falling", false));
     }
 
     @Override

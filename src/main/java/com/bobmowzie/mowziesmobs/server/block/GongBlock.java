@@ -112,7 +112,7 @@ public class GongBlock extends BaseEntityBlock {
 
     public boolean attemptToRing(@javax.annotation.Nullable Entity p_152189_, Level p_152190_, BlockPos p_152191_, @javax.annotation.Nullable Direction p_152192_) {
         BlockEntity blockentity = p_152190_.getBlockEntity(p_152191_);
-        if (!p_152190_.isClientSide && blockentity instanceof GongBlockEntity) {
+        if (!p_152190_.isClientSide() && blockentity instanceof GongBlockEntity) {
             if (p_152192_ == null) {
                 p_152192_ = p_152190_.getBlockState(p_152191_).getValue(FACING);
             }
@@ -211,7 +211,7 @@ public class GongBlock extends BaseEntityBlock {
     @Override
     public void setPlacedBy(Level level, BlockPos pos, BlockState state, @javax.annotation.Nullable LivingEntity entity, ItemStack itemStack) {
         super.setPlacedBy(level, pos, state, entity, itemStack);
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             for (int i = 0; i < 3; i++) {
                 BlockPos abovePos = pos.above(i);
                 BlockPos blockpos1 = abovePos.relative(state.getValue(FACING).getClockWise());
@@ -232,7 +232,7 @@ public class GongBlock extends BaseEntityBlock {
 
     @Override
     public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
-        if (!level.isClientSide && player.isCreative()) {
+        if (!level.isClientSide() && player.isCreative()) {
             for (int i = 0; i <= 2; i++) {
                 BlockPos abovePos = pos.above(i);
                 BlockPos blockpos1 = abovePos.relative(state.getValue(FACING).getClockWise());

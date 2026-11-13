@@ -101,10 +101,10 @@ public class EntityFallingBlock extends Entity {
             BlockState blockState = NbtUtils.readBlockState(this.level().holderLookup(Registries.BLOCK), (CompoundTag) blockStateCompound);
             setBlock(blockState);
         }
-        setDuration(compound.getInt("duration"));
-        tickCount = compound.getInt("ticksExisted");
-        getEntityData().set(MODE, compound.getString("mode"));
-        setAnimVY(compound.getFloat("vy"));
+        setDuration(compound.getIntOr("duration", 0));
+        tickCount = compound.getIntOr("ticksExisted", 0);
+        getEntityData().set(MODE, compound.getStringOr("mode", ""));
+        setAnimVY(compound.getFloatOr("vy", 0.0F));
 
     }
 

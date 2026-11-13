@@ -83,8 +83,8 @@ public class EntityAxeAttack extends EntityMagicEffect {
             if (!getCaster().isAlive()) discard();
             absMoveTo(getCaster().getX(), getCaster().getY() + getCaster().getEyeHeight(), getCaster().getZ(), getCaster().getYRot(), getCaster().getXRot());
         }
-        if (!level().isClientSide && tickCount == 7) playSound(MMSounds.ENTITY_WROUGHT_WHOOSH.get(), 0.7F, 1.1f);
-        if (!level().isClientSide && getCaster() != null) {
+        if (!level().isClientSide() && tickCount == 7) playSound(MMSounds.ENTITY_WROUGHT_WHOOSH.get(), 0.7F, 1.1f);
+        if (!level().isClientSide() && getCaster() != null) {
             if (!getVertical() && tickCount == SWING_DURATION_HOR /2 - 1) dealDamage(7.0f * ConfigHandler.COMMON.TOOLS_AND_ABILITIES.AXE_OF_A_THOUSAND_METALS.toolConfig.attackDamage.get().floatValue() / 9.0f, 4f, 160, 1.2f);
             else if (getVertical() && tickCount == SWING_DURATION_VER /2 - 1) {
                 dealDamage(ConfigHandler.COMMON.TOOLS_AND_ABILITIES.AXE_OF_A_THOUSAND_METALS.toolConfig.attackDamage.get().floatValue(), 4.5f, 40, 0.8f);
@@ -367,8 +367,8 @@ public class EntityAxeAttack extends EntityMagicEffect {
     @Override
     protected void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
-        setAxeStack(ItemStack.parseOptional(registryAccess(), compound.getCompound("axe_stack")));
-        setVertical(compound.getBoolean("vertical"));
+        setAxeStack(ItemStack.parseOptional(registryAccess(), compound.getCompoundOrEmpty("axe_stack")));
+        setVertical(compound.getBooleanOr("vertical", false));
     }
 
     @Override

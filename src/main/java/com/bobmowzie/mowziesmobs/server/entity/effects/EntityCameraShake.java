@@ -89,11 +89,11 @@ public class EntityCameraShake extends Entity {
 
     @Override
     protected void readAdditionalSaveData(CompoundTag compound) {
-        setRadius(compound.getFloat("radius"));
-        setMagnitude(compound.getFloat("magnitude"));
-        setDuration(compound.getInt("duration"));
-        setFadeDuration(compound.getInt("fade_duration"));
-        tickCount = compound.getInt("ticks_existed");
+        setRadius(compound.getFloatOr("radius", 0.0F));
+        setMagnitude(compound.getFloatOr("magnitude", 0.0F));
+        setDuration(compound.getIntOr("duration", 0));
+        setFadeDuration(compound.getIntOr("fade_duration", 0));
+        tickCount = compound.getIntOr("ticks_existed", 0);
     }
 
     @Override
@@ -106,7 +106,7 @@ public class EntityCameraShake extends Entity {
     }
 
     public static void cameraShake(Level world, Vec3 position, float radius, float magnitude, int duration, int fadeDuration) {
-        if (!world.isClientSide) {
+        if (!world.isClientSide()) {
             EntityCameraShake cameraShake = new EntityCameraShake(world, position, radius, magnitude, duration, fadeDuration);
             world.addFreshEntity(cameraShake);
         }

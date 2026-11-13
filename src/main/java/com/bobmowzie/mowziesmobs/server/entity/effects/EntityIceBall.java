@@ -41,7 +41,7 @@ public class EntityIceBall extends EntityMagicEffect {
         move(MoverType.SELF, getDeltaMovement());
 
         if (tickCount == 1) {
-            if (level().isClientSide) {
+            if (level().isClientSide()) {
                 MMCommon.PROXY.playIceBreathSound(this);
             }
         }
@@ -63,7 +63,7 @@ public class EntityIceBall extends EntityMagicEffect {
             explode();
         }
 
-        if (level().isClientSide) {
+        if (level().isClientSide()) {
             float scale = 2f;
             double x = getX();
             double y = getY() + getBbHeight() / 2;
@@ -110,7 +110,7 @@ public class EntityIceBall extends EntityMagicEffect {
     }
 
     private void explode() {
-        if (level().isClientSide) {
+        if (level().isClientSide()) {
             for (int i = 0; i < 8; i++) {
                 Vec3 particlePos = new Vec3(random.nextFloat() * 0.3, 0, 0);
                 particlePos = particlePos.yRot((float) (random.nextFloat() * 2 * Math.PI));

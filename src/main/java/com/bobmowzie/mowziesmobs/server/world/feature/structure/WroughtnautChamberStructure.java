@@ -17,7 +17,7 @@ import net.minecraft.world.level.levelgen.structure.StructureType;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePiecesBuilder;
 import org.apache.commons.lang3.tuple.Pair;
 
-import javax.annotation.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 public class WroughtnautChamberStructure extends MowzieStructure {
 	public static final MapCodec<WroughtnautChamberStructure> CODEC = simpleCodec(WroughtnautChamberStructure::new);

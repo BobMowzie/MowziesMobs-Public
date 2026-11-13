@@ -104,9 +104,9 @@ public class SpawnBoulderAbility extends PlayerAbility {
         if (getCurrentSection().sectionType == AbilitySection.AbilitySectionType.STARTUP) {
             spawnBoulderCharge++;
             if (spawnBoulderCharge > 2) getUser().addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 3, 0, false, false));
-            if (spawnBoulderCharge == 1 && getUser().level().isClientSide) MMCommon.PROXY.playBoulderChargeSound(getUser());
+            if (spawnBoulderCharge == 1 && getUser().level().isClientSide()) MMCommon.PROXY.playBoulderChargeSound(getUser());
             if (spawnBoulderCharge == 45) {
-                if (getUser().level().isClientSide) {
+                if (getUser().level().isClientSide()) {
                     AdvancedParticleBase.spawnParticle(getUser().level(), ParticleHandler.RING2, (float) getUser().getX(), (float) getUser().getY() + getUser().getBbHeight() / 2f, (float) getUser().getZ(), 0, 0, 0, true, 0, 0, 0, 0, 3.5F, 0.83f, 1, 0.39f, 1, 1, 20, true, true, new ParticleComponent[]{
                             new ParticleComponent.PropertyControl(ParticleComponent.PropertyControl.EnumParticleProperty.ALPHA, ParticleComponent.KeyTrack.startAndEnd(0.7f, 0f), false),
                             new ParticleComponent.PropertyControl(ParticleComponent.PropertyControl.EnumParticleProperty.SCALE, ParticleComponent.KeyTrack.startAndEnd(0, 40f), false)
@@ -130,7 +130,7 @@ public class SpawnBoulderAbility extends PlayerAbility {
     @Override
     protected void beginSection(AbilitySection section) {
         if (section.sectionType == AbilitySection.AbilitySectionType.STARTUP && section != NO_CHARGE_SECTION) {
-            if (getUser().level().isClientSide) {
+            if (getUser().level().isClientSide()) {
                 float scale = 5;
                 if (section == MEDIUM_CHARGE_SECTION) scale = 8;
                 else if (section == LARGE_CHARGE_SECTION) scale = 12;
@@ -165,7 +165,7 @@ public class SpawnBoulderAbility extends PlayerAbility {
 
         EntityBoulderProjectile boulder = new EntityBoulderProjectile(EntityHandler.BOULDER_PROJECTILE.get(), getUser().level(), getUser(), spawnBoulderBlock, spawnBoulderPos, getBoulderSize());
         boulder.setPos(spawnBoulderPos.getX() + 0.5F, spawnBoulderPos.getY() + 2, spawnBoulderPos.getZ() + 0.5F);
-        if (!getUser().level().isClientSide && boulder.checkCanSpawn()) {
+        if (!getUser().level().isClientSide() && boulder.checkCanSpawn()) {
             getUser().level().addFreshEntity(boulder);
         }
 

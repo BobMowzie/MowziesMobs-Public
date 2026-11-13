@@ -62,7 +62,7 @@ public class ItemWroughtAxe extends AxeItem {
     @Override
     public boolean hurtEnemy(ItemStack heldItemStack, LivingEntity entityHit, LivingEntity attacker) {
         if (ConfigHandler.COMMON.TOOLS_AND_ABILITIES.AXE_OF_A_THOUSAND_METALS.breakable.get()) heldItemStack.hurtAndBreak(2, attacker, LivingEntity.getSlotForHand(InteractionHand.MAIN_HAND));
-        if (!entityHit.level().isClientSide) {
+        if (!entityHit.level().isClientSide()) {
             entityHit.playSound(SoundEvents.ANVIL_LAND, 0.3F, 0.5F);
         }
         return true;

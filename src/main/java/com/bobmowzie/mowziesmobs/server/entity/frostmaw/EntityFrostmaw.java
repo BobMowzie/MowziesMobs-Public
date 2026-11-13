@@ -60,7 +60,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.items.ItemHandlerHelper;
 import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nullable;
+import org.jetbrains.annotations.Nullable;
 import java.util.EnumSet;
 import java.util.List;
 
@@ -116,7 +116,7 @@ public class EntityFrostmaw extends MowzieLLibraryEntity implements Enemy {
         super(type, world);
         frame += random.nextInt(50);
         legSolver = new LegSolverQuadruped(1f, 2f, -1, 1.5f);
-        if (world.isClientSide)
+        if (world.isClientSide())
             socketPosArray = new Vec3[] {new Vec3(0, 0, 0), new Vec3(0, 0, 0), new Vec3(0, 0, 0)};
         active = false;
         playsHurtAnimation = false;
@@ -337,7 +337,7 @@ public class EntityFrostmaw extends MowzieLLibraryEntity implements Enemy {
                     float radius = 4;
                     float slamPosX = (float) (getX() + radius * Math.cos(Math.toRadians(getYRot() + 90)));
                     float slamPosZ = (float) (getZ() + radius * Math.sin(Math.toRadians(getYRot() + 90)));
-                    if (level().isClientSide) level().addParticle(new ParticleRing.Data(0f, (float)Math.PI/2f, 17, 1f, 1f, 1f, 1f, 60, false, ParticleRing.EnumRingBehavior.GROW), slamPosX, getY() + 0.2f, slamPosZ, 0, 0, 0);
+                    if (level().isClientSide()) level().addParticle(new ParticleRing.Data(0f, (float)Math.PI/2f, 17, 1f, 1f, 1f, 1f, 60, false, ParticleRing.EnumRingBehavior.GROW), slamPosX, getY() + 0.2f, slamPosZ, 0, 0, 0);
                     AABB hitBox = new AABB(slamPosX - 0.5f, getY() - 0.5f,  slamPosZ - 0.5f,slamPosX + 0.5f, getY() + 0.5f, slamPosZ + 0.5f).inflate(3, 3, 3);
                     List<LivingEntity> entitiesHit = level().getEntitiesOfClass(LivingEntity.class, hitBox);
                     for (LivingEntity entity: entitiesHit) {
@@ -349,7 +349,7 @@ public class EntityFrostmaw extends MowzieLLibraryEntity implements Enemy {
                     EntityCameraShake.cameraShake(level(), new Vec3(slamPosX, getY(), slamPosZ), 30, 0.1f, 0, 20);
                 }
             }
-            if (getAnimation() == DODGE_ANIMATION && !level().isClientSide) {
+            if (getAnimation() == DODGE_ANIMATION && !level().isClientSide()) {
                 getNavigation().stop();
                 if (getAnimationTick() == 2) {
                     dodgeYaw = (float) Math.toRadians(targetAngle + 90 + random.nextFloat() * 150 - 75);
@@ -375,7 +375,7 @@ public class EntityFrostmaw extends MowzieLLibraryEntity implements Enemy {
                 if (getAnimationTick() == 13) {
                     iceBreath = new EntityIceBreath(EntityHandler.ICE_BREATH.get(), level(), this);
                     iceBreath.absMoveTo(mouthPos.x, mouthPos.y, mouthPos.z, yHeadRot, getXRot() + 10);
-                    if (!level().isClientSide) level().addFreshEntity(iceBreath);
+                    if (!level().isClientSide()) level().addFreshEntity(iceBreath);
                 }
                 if (iceBreath != null)
                     iceBreath.absMoveTo(mouthPos.x, mouthPos.y, mouthPos.z, yHeadRot, getXRot() + 10);
@@ -387,7 +387,7 @@ public class EntityFrostmaw extends MowzieLLibraryEntity implements Enemy {
                 projectilePos = projectilePos.yRot((float)Math.toRadians(-getYRot()- 90));
                 projectilePos = projectilePos.add(position());
                 projectilePos = projectilePos.add(new Vec3(0, 0, 1).xRot((float)Math.toRadians(-getXRot())).yRot((float)Math.toRadians(-yHeadRot)));
-                if (level().isClientSide) {
+                if (level().isClientSide()) {
                     Vec3 mouthPos = socketPosArray[2];
                     if (getAnimationTick() < 12) {
                         for (int i = 0; i < 6; i++) {
@@ -428,7 +428,7 @@ public class EntityFrostmaw extends MowzieLLibraryEntity implements Enemy {
                     else {
                         iceBall.shoot(getLookAngle().x, getLookAngle().y, getLookAngle().z, projSpeed, 0);
                     }
-                    if (!level().isClientSide) level().addFreshEntity(iceBall);
+                    if (!level().isClientSide()) level().addFreshEntity(iceBall);
                 }
             }
 
@@ -436,7 +436,7 @@ public class EntityFrostmaw extends MowzieLLibraryEntity implements Enemy {
 
             if (fallDistance > 0.2 && !onGround() && getLastDamageSource() != null && !getLastDamageSource().is(DamageTypes.LAVA)) shouldPlayLandAnimation = true;
             if (onGround() && shouldPlayLandAnimation && getAnimation() != DODGE_ANIMATION) {
-                if (!level().isClientSide && getAnimation() == NO_ANIMATION) {
+                if (!level().isClientSide() && getAnimation() == NO_ANIMATION) {
                     AnimationHandler.INSTANCE.sendAnimationMessage(this, LAND_ANIMATION);
                 }
                 shouldPlayLandAnimation = false;
@@ -495,7 +495,7 @@ public class EntityFrostmaw extends MowzieLLibraryEntity implements Enemy {
                     iceBallCooldown = ICE_BALL_COOLDOWN;
                 }
             }
-            else if (!level().isClientSide) {
+            else if (!level().isClientSide()) {
                 if (!isAlwaysActive()) {
                     timeWithoutTarget++;
                     if (timeWithoutTarget > 1200 || level().getDifficulty() == Difficulty.PEACEFUL) {
@@ -512,7 +512,7 @@ public class EntityFrostmaw extends MowzieLLibraryEntity implements Enemy {
             getNavigation().stop();
             setDeltaMovement(0, getDeltaMovement().y, 0);
             yBodyRot = yBodyRotO;
-            if (!level().isClientSide && getAnimation() != ACTIVATE_ANIMATION) {
+            if (!level().isClientSide() && getAnimation() != ACTIVATE_ANIMATION) {
                 if (ConfigHandler.COMMON.MOBS.FROSTMAW.healsOutOfBattle.get()) heal(0.3f);
             }
             if (getTarget() != null && getTarget().hasEffect(MobEffects.INVISIBILITY)) {
@@ -561,7 +561,7 @@ public class EntityFrostmaw extends MowzieLLibraryEntity implements Enemy {
             }
         }
 
-        if (level().isClientSide) {
+        if (level().isClientSide()) {
             if ((getAnimation() == SWIPE_ANIMATION || getAnimation() == SWIPE_TWICE_ANIMATION) && getAnimationTick() == 1) {
                 swingWhichArm = random.nextBoolean();
             }
@@ -604,7 +604,7 @@ public class EntityFrostmaw extends MowzieLLibraryEntity implements Enemy {
                 double distance = distanceTo(entity) - 4;
                 entity.setDeltaMovement(entity.getDeltaMovement().add(Math.min(1 / (distance * distance), 1) * -1 * Math.cos(angle), 0, Math.min(1 / (distance * distance), 1) * -1 * Math.sin(angle)));
             }
-            if (getAnimationTick() % 12 == 0 && level().isClientSide) {
+            if (getAnimationTick() % 12 == 0 && level().isClientSide()) {
                 int particleCount = 15;
                 for (int i = 1; i <= particleCount; i++) {
                     double yaw = i * 360.f / particleCount;
@@ -656,7 +656,7 @@ public class EntityFrostmaw extends MowzieLLibraryEntity implements Enemy {
     }
 
     private void spawnSwipeParticles() {
-        if (level().isClientSide && getHasCrystal()) {
+        if (level().isClientSide() && getHasCrystal()) {
             double motionX = getDeltaMovement().x();
             double motionY = getDeltaMovement().y();
             double motionZ = getDeltaMovement().z();
@@ -862,10 +862,10 @@ public class EntityFrostmaw extends MowzieLLibraryEntity implements Enemy {
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
         if (compound.contains("has_crystal")) {
-            setHasCrystal(compound.getBoolean("has_crystal"));
+            setHasCrystal(compound.getBooleanOr("has_crystal", false));
         }
-        setActive(compound.getBoolean("active"));
-        setAlwaysActive(compound.getBoolean("alwaysActive"));
+        setActive(compound.getBooleanOr("active", false));
+        setAlwaysActive(compound.getBooleanOr("alwaysActive", false));
     }
 
     @Override

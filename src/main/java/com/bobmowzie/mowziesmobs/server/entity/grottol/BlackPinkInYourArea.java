@@ -14,7 +14,7 @@ public final class BlackPinkInYourArea implements BiConsumer<Level, AbstractMine
     @Override
     public void accept(Level world, AbstractMinecart minecart) {
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(minecart, MessageBlackPinkInYourArea.fromMinecraft(minecart));
-        if (!world.isClientSide) {
+        if (!world.isClientSide()) {
             Entity rider = minecart.getFirstPassenger();
             if (rider instanceof EntityGrottol grottol) {
                 grottol.setBlackpink(true);

@@ -80,7 +80,7 @@ import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animation.*;
 import software.bernie.geckolib.animation.AnimationState;
 
-import javax.annotation.Nullable;
+import org.jetbrains.annotations.Nullable;
 import java.util.*;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
@@ -224,7 +224,7 @@ public abstract class EntityElokosa extends MowzieGeckoEntity implements Enemy {
         super(type, world);
         this.xpReward = 7;
 
-        if (world.isClientSide) {
+        if (world.isClientSide()) {
             tailChain = new GeckoDynamicChain(this);
             tailChain.setDoAttract(true);
             tailChain.setAttractStrength(2f);
@@ -947,11 +947,11 @@ public abstract class EntityElokosa extends MowzieGeckoEntity implements Enemy {
     @Override
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
-        setClingDirection(Direction.from3DDataValue(compound.getInt("cling_direction")));
-        stalkingTimer = compound.getInt("stalking_timer");
-        isStalking = compound.getBoolean("is_stalking");
-        setNightForm(compound.getBoolean("is_night_form"));
-        preventTransform = compound.getBoolean("prevent_transform");
+        setClingDirection(Direction.from3DDataValue(compound.getIntOr("cling_direction", 0)));
+        stalkingTimer = compound.getIntOr("stalking_timer", 0);
+        isStalking = compound.getBooleanOr("is_stalking", false);
+        setNightForm(compound.getBooleanOr("is_night_form", false));
+        preventTransform = compound.getBooleanOr("prevent_transform", false);
     }
 
     @Override

@@ -51,7 +51,7 @@ public class GroundSlamAbility extends PlayerAbility {
                 EntityCameraShake.cameraShake(getUser().level(), getUser().position(), 45, 0.09f, 20, 20);
 
                 BlockState blockBeneath = getUser().level().getBlockState(getUser().blockPosition());
-                if (getUser().level().isClientSide) {
+                if (getUser().level().isClientSide()) {
                     getUser().playSound(SoundEvents.GENERIC_EXPLODE.value(), 1.5f, 1.0f);
                     for(int i = 0; i < 50;i++ ){
                         getUser().level().addParticle(new BlockParticleOption(ParticleTypes.BLOCK, blockBeneath), getUser().getRandomX(5.8D), getUser().getBlockY() + 0.1f, getUser().getRandomZ(5.8D), 0, 0.38d,0);

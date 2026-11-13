@@ -21,7 +21,7 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.neoforged.neoforge.event.EventHooks;
 
-import javax.annotation.Nullable;
+import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -66,7 +66,7 @@ public class EntityUmvuthanaRaptor extends EntityUmvuthana implements LeaderSuns
             pack.get(i).index = i;
         }
 
-        if (!level().isClientSide && pack != null) {
+        if (!level().isClientSide() && pack != null) {
             float theta = (2 * (float) Math.PI / pack.size());
             for (int i = 0; i < pack.size(); i++) {
                 EntityUmvuthanaFollowerToRaptor hunter = pack.get(i);
@@ -79,7 +79,7 @@ public class EntityUmvuthanaRaptor extends EntityUmvuthana implements LeaderSuns
             }
         }
 
-        if (!this.level().isClientSide && this.level().getDifficulty() == Difficulty.PEACEFUL)
+        if (!this.level().isClientSide() && this.level().getDifficulty() == Difficulty.PEACEFUL)
         {
             this.discard();
         }

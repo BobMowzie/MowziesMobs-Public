@@ -95,7 +95,7 @@ public abstract class MowzieEntity extends PathfinderMob implements IEntityWithC
 
     public MowzieEntity(EntityType<? extends MowzieEntity> type, Level world) {
         super(type, world);
-        if (world.isClientSide) {
+        if (world.isClientSide()) {
             socketPosArray = new Vec3[]{};
         }
 
@@ -306,7 +306,7 @@ public abstract class MowzieEntity extends PathfinderMob implements IEntityWithC
         }
         willLandSoon = !onGround() && level().noCollision(getBoundingBox().move(getDeltaMovement()));
 
-        if (!level().isClientSide && hasBossMusic()) {
+        if (!level().isClientSide() && hasBossMusic()) {
             if (canPlayMusic()) {
                 this.level().broadcastEntityEvent(this, MUSIC_PLAY_ID);
             }

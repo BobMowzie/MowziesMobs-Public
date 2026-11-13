@@ -45,11 +45,11 @@ public class ItemCapturedGrottol extends Item {
         if (!player.mayUseItemAt(location, facing, stack)) {
             return InteractionResult.FAIL;
         }
-        if (!world.isClientSide) {
+        if (!world.isClientSide()) {
             EntityGrottol grottol = new EntityGrottol(EntityHandler.GROTTOL.get(), world);
             CustomData data = stack.get(DataComponents.CUSTOM_DATA);
             if (data != null) {
-                setData(grottol, data.copyTag().getCompound("EntityTag"));
+                setData(grottol, data.copyTag().getCompoundOrEmpty("EntityTag"));
             }
             grottol.moveTo(location, 0, 0);
             lookAtPlayer(grottol, player);

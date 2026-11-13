@@ -86,7 +86,7 @@ public class EntityBluff extends MowzieGeckoEntity {
         groundMoveControl = this.moveControl;
         flyingMoveControl = new FlyingMoveControl(this, 10, true);
 
-        if (world.isClientSide) {
+        if (world.isClientSide()) {
             feetPos = new Vec3[]{new Vec3(0, 0, 0)};
             corePos = new Vec3[]{new Vec3(0, 0, 0)};
         }
@@ -192,14 +192,14 @@ public class EntityBluff extends MowzieGeckoEntity {
     public void tick() {
         super.tick();
 
-        if (!this.level().isClientSide && this.level().getDifficulty() == Difficulty.PEACEFUL)
+        if (!this.level().isClientSide() && this.level().getDifficulty() == Difficulty.PEACEFUL)
         {
             this.discard() ;
         }
 
         if (getActiveAbilityType() == DIE_ABILITY && getActiveAbility().getTicksInUse() < 14) {
             this.yBodyRot = this.yHeadRot = this.yRotO;
-            if (level().isClientSide) {
+            if (level().isClientSide()) {
                 for (int i = 0; i < 4; i++) {
                     if (random.nextFloat() < 0.1f) {
                         AdvancedParticleBase.spawnParticle(level(), ParticleHandler.PIXEL, getRandomX(0.4f), getY() + 1f, getRandomZ(0.4f), 0f, random.nextFloat() / 15f, 0f, true, 0f, 0, 0f, 0, 1.3 + (random.nextFloat()*1f), 163d / 256d, 247d / 256d, 74d / 256d, 0.5, 0.9, 17 + random.nextFloat() * 10, true, true, new ParticleComponent[]{
@@ -217,7 +217,7 @@ public class EntityBluff extends MowzieGeckoEntity {
             }
         }
 
-        if (this.level().isClientSide && isAlive()) {
+        if (this.level().isClientSide() && isAlive()) {
             if (feetPos != null && feetPos.length > 0) {
                 feetPos[0] = position().add(0, 0.05f, 0);
                 if (tickCount % 4 == 0) {

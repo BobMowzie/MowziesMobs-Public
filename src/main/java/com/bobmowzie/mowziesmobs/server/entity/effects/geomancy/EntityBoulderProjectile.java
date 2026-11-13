@@ -139,7 +139,7 @@ public class EntityBoulderProjectile extends EntityBoulderBase {
             for (Entity entity : entitiesHit) {
                 if (entity.isRemoved()) continue;
                 if (entity instanceof LivingEntity livingEntity && livingEntity.isDeadOrDying()) continue;
-                if (level().isClientSide) continue;
+                if (level().isClientSide()) continue;
                 if (entity == getCaster()) continue;
                 if (entity.noPhysics) continue;
                 if (!entity.canBeHitByProjectile()) continue;

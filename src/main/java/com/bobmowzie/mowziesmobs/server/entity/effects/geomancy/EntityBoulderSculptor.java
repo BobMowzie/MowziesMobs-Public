@@ -375,9 +375,9 @@ public class EntityBoulderSculptor extends EntityBoulderProjectile {
     @Override
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
-        spawnedNextBoulders = compound.getBoolean("SpawnedNext");
-        descending = compound.getBoolean("Descending");
-        isMainPath = compound.getBoolean("MainPath");
+        spawnedNextBoulders = compound.getBooleanOr("SpawnedNext", false);
+        descending = compound.getBooleanOr("Descending", false);
+        isMainPath = compound.getBooleanOr("MainPath", false);
     }
 
     public static class EntityBoulderSculptorCrumbling extends EntityBoulderSculptor {
@@ -474,7 +474,7 @@ public class EntityBoulderSculptor extends EntityBoulderProjectile {
         @Override
         public void readAdditionalSaveData(CompoundTag compound) {
             super.readAdditionalSaveData(compound);
-            consecutiveCrumblers = compound.getInt("ConsecutiveCrumblers");
+            consecutiveCrumblers = compound.getIntOr("ConsecutiveCrumblers", 0);
         }
     }
 }

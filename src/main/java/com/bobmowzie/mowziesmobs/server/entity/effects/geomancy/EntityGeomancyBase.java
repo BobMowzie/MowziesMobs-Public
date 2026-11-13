@@ -73,7 +73,7 @@ public abstract class EntityGeomancyBase extends EntityMagicEffect implements Ge
 
     public EntityGeomancyBase(EntityType<? extends EntityMagicEffect> type, Level worldIn, LivingEntity caster, BlockState blockState, BlockPos pos) {
         super(type, worldIn, caster);
-        if (!worldIn.isClientSide && blockState != null && EffectGeomancy.isBlockUseable(blockState)) {
+        if (!worldIn.isClientSide() && blockState != null && EffectGeomancy.isBlockUseable(blockState)) {
             BlockState newBlock = changeBlock(blockState);
             setBlock(newBlock);
         }
@@ -289,12 +289,12 @@ public abstract class EntityGeomancyBase extends EntityMagicEffect implements Ge
         }
         if (compound.contains("deathTime")) {
             doRemoveTimer = true;
-            setDeathTime(compound.getInt("deathTime"));
+            setDeathTime(compound.getIntOr("deathTime", 0));
         }
         else {
             doRemoveTimer = false;
         }
-        setTier(GeomancyTier.values()[compound.getInt("tier")]);
+        setTier(GeomancyTier.values()[compound.getIntOr("tier", 0)]);
     }
 
     @Override

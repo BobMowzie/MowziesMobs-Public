@@ -81,7 +81,7 @@ public class SpawnPillarAbility extends PlayerAbility {
 
         pillar = new EntityPillar(EntityHandler.PILLAR.get(), getUser().level(), getUser(), spawnPillarBlock, spawnPillarPos);
         pillar.setPos(spawnPillarPos.getX() + 0.5F, spawnPillarPos.getY() + 1, spawnPillarPos.getZ() + 0.5F);
-        if (!getUser().level().isClientSide && pillar.checkCanSpawn()) {
+        if (!getUser().level().isClientSide() && pillar.checkCanSpawn()) {
             getUser().level().addFreshEntity(pillar);
         }
     }

@@ -92,7 +92,7 @@ import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animation.*;
 import software.bernie.geckolib.animation.AnimationState;
 
-import javax.annotation.Nullable;
+import org.jetbrains.annotations.Nullable;
 import java.util.*;
 
 public class EntityUmvuthi extends MowzieGeckoEntity implements LeaderSunstrikeImmune, Enemy {
@@ -190,7 +190,7 @@ public class EntityUmvuthi extends MowzieGeckoEntity implements LeaderSunstrikeI
         }
         xpReward = 45;
 
-        if (world.isClientSide) {
+        if (world.isClientSide()) {
             headPos = new Vec3[]{new Vec3(0, 0, 0)};
             betweenHandPos = new Vec3[]{new Vec3(0, 0, 0)};
             blessingPlayerPos = new Vec3[]{new Vec3(0, 0, 0)};
@@ -374,7 +374,7 @@ public class EntityUmvuthi extends MowzieGeckoEntity implements LeaderSunstrikeI
             }
         }
 
-        if (!level().isClientSide && getHealthLost() >= HEALTH_LOST_BETWEEN_SUNBLOCKERS && getActiveAbility() == null && !isNoAi() && getEntitiesNearby(EntityUmvuthanaCrane.class, 40).size() < 3) {
+        if (!level().isClientSide() && getHealthLost() >= HEALTH_LOST_BETWEEN_SUNBLOCKERS && getActiveAbility() == null && !isNoAi() && getEntitiesNearby(EntityUmvuthanaCrane.class, 40).size() < 3) {
             sendAbilityMessage(SPAWN_SUNBLOCKERS_ABILITY);
             setHealthLost(0);
         }
@@ -414,7 +414,7 @@ public class EntityUmvuthi extends MowzieGeckoEntity implements LeaderSunstrikeI
                 hurtByTargetAI.stop();
             }
         } else {
-            if (!level().isClientSide) {
+            if (!level().isClientSide()) {
                 this.setAngry(false);
             }
         }
@@ -454,12 +454,12 @@ public class EntityUmvuthi extends MowzieGeckoEntity implements LeaderSunstrikeI
 //                this.playSound(MMSounds.ENTITY_UMVUTHI_BURST, 1.7f, 1.5f);
 //            }
             if (getActiveAbility().getTicksInUse() == 10) {
-                if (level().isClientSide) {
+                if (level().isClientSide()) {
                     spawnExplosionParticles(30);
                 }
                 this.playSound(MMSounds.ENTITY_UMVUTHI_ATTACK.get(), 1.7f, 0.9f);
             }
-            if (getActiveAbility().getTicksInUse() <= 6 && level().isClientSide) {
+            if (getActiveAbility().getTicksInUse() <= 6 && level().isClientSide()) {
                 int particleCount = 8;
                 while (--particleCount != 0) {
                     double radius = 2f;
@@ -482,7 +482,7 @@ public class EntityUmvuthi extends MowzieGeckoEntity implements LeaderSunstrikeI
             if (getActiveAbility().getTicksInUse() == 1) {
                 blessingPlayer = getCustomer();
             }
-            if (level().isClientSide && blessingPlayer != null) {
+            if (level().isClientSide() && blessingPlayer != null) {
                 blessingPlayerPos[0] = blessingPlayer.position().add(new Vec3(0, blessingPlayer.getBbHeight() / 2f, 0));
                 if (getActiveAbility().getTicksInUse() > 5 && getActiveAbility().getTicksInUse() < 40) {
                     int particleCount = 2;
@@ -523,7 +523,7 @@ public class EntityUmvuthi extends MowzieGeckoEntity implements LeaderSunstrikeI
             }
         }
 
-        if (!level().isClientSide && getTarget() == null && getActiveAbilityType() != SOLAR_BEAM_ABILITY && getActiveAbilityType() != SUPERNOVA_ABILITY) {
+        if (!level().isClientSide() && getTarget() == null && getActiveAbilityType() != SOLAR_BEAM_ABILITY && getActiveAbilityType() != SUPERNOVA_ABILITY) {
             timeUntilHeal--;
             if (ConfigHandler.COMMON.MOBS.UMVUTHI.healsOutOfBattle.get() && timeUntilHeal <= 0) heal(0.3f);
             if (getHealth() == getMaxHealth()) setHealthLost(0);
@@ -736,19 +736,19 @@ public class EntityUmvuthi extends MowzieGeckoEntity implements LeaderSunstrikeI
     @Override
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
-        setDirection(compound.getInt("direction"));
+        setDirection(compound.getIntOr("direction", 0));
         ListTag players = compound.getList("players", Tag.TAG_INT_ARRAY);
         setTradedPlayersCompound(players);
-        int i = compound.getInt("HomePosX");
-        int j = compound.getInt("HomePosY");
-        int k = compound.getInt("HomePosZ");
+        int i = compound.getIntOr("HomePosX", 0);
+        int j = compound.getIntOr("HomePosY", 0);
+        int k = compound.getIntOr("HomePosZ", 0);
         this.restrictTo(new BlockPos(i, j, k), -1);
-        setHealthLost(compound.getInt("healthLost"));
+        setHealthLost(compound.getIntOr("healthLost", 0));
         UUID uuid;
         if (compound.hasUUID("MisbehavedPlayer")) {
             uuid = compound.getUUID("MisbehavedPlayer");
         } else {
-            String s = compound.getString("MisbehavedPlayer");
+            String s = compound.getStringOr("MisbehavedPlayer", "");
             uuid = OldUsersConverter.convertMobOwnerIfNecessary(this.getServer(), s);
         }
 
@@ -830,7 +830,7 @@ public class EntityUmvuthi extends MowzieGeckoEntity implements LeaderSunstrikeI
     public void openGUI(Player playerEntity) {
         setCustomer(playerEntity);
         MMCommon.PROXY.setReferencedMob(this);
-        if (!this.level().isClientSide && getTarget() == null && isAlive()) {
+        if (!this.level().isClientSide() && getTarget() == null && isAlive()) {
             playerEntity.openMenu(new MenuProvider() {
                 @Override
                 public AbstractContainerMenu createMenu(int id, Inventory playerInventory, Player player) {
@@ -1060,7 +1060,7 @@ public class EntityUmvuthi extends MowzieGeckoEntity implements LeaderSunstrikeI
             super.tickUsing();
             float radius1 = 0.8f;
             EntityUmvuthi entity = getUser();
-            if (getTicksInUse() == 4 && !entity.level().isClientSide) {
+            if (getTicksInUse() == 4 && !entity.level().isClientSide()) {
                 solarBeam = new EntitySolarBeam(EntityHandler.SOLAR_BEAM.get(), getUser().level(), entity, entity.getX() + radius1 * Math.sin(-entity.getYRot() * Math.PI / 180), entity.getY() + 1.4, entity.getZ() + radius1 * Math.cos(-entity.getYRot() * Math.PI / 180), (float) ((entity.yHeadRot + 90) * Math.PI / 180), (float) (-entity.getXRot() * Math.PI / 180), 55);
                 entity.level().addFreshEntity(solarBeam);
             }
@@ -1253,7 +1253,7 @@ public class EntityUmvuthi extends MowzieGeckoEntity implements LeaderSunstrikeI
                 getUser().playSound(MMSounds.ENTITY_UMVUTHI_ROAR.get(), 3f, 1f);
             }
 
-            if (getLevel().isClientSide) {
+            if (getLevel().isClientSide()) {
                 superNovaEffects(this, getUser().betweenHandPos, getLevel());
             }
         }
@@ -1262,7 +1262,7 @@ public class EntityUmvuthi extends MowzieGeckoEntity implements LeaderSunstrikeI
         protected void beginSection(AbilitySection section) {
             super.beginSection(section);
             if (section.sectionType == AbilitySection.AbilitySectionType.ACTIVE) {
-                if (!getUser().level().isClientSide) {
+                if (!getUser().level().isClientSide()) {
                     Vec3 offset = new Vec3(1.1f, 0, 0);
                     offset = offset.yRot((float) Math.toRadians(-getUser().getYRot() - 90));
                     EntitySuperNova superNova = new EntitySuperNova(EntityHandler.SUPER_NOVA.get(), getUser().level(), getUser(), getUser().getX() + offset.x, getUser().getY() + 0.05, getUser().getZ() + offset.z);

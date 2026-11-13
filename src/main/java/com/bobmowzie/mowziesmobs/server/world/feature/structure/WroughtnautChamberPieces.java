@@ -31,7 +31,7 @@ public class WroughtnautChamberPieces {
         }
 
         public Piece(StructurePieceSerializationContext context, CompoundTag tagCompound) {
-            super(StructureTypeHandler.WROUGHTNAUT_CHAMBER_PIECE.get(), tagCompound, context.structureTemplateManager(), (resourceLocation) -> makeSettings(Rotation.valueOf(tagCompound.contains("Rot") ? tagCompound.getString("Rot") : Rotation.NONE.name()), resourceLocation));
+            super(StructureTypeHandler.WROUGHTNAUT_CHAMBER_PIECE.get(), tagCompound, context.structureTemplateManager(), (resourceLocation) -> makeSettings(Rotation.valueOf(tagCompound.contains("Rot") ? tagCompound.getStringOr("Rot", "") : Rotation.NONE.name()), resourceLocation));
         }
 
         private static StructurePlaceSettings makeSettings(Rotation rotation, Identifier resourceLocation) {

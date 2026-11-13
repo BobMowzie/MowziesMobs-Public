@@ -503,10 +503,10 @@ public class PlayerData implements NbtSerializable {
 
     @Override
     public void deserializeNBT(CompoundTag compound) {
-        untilSunstrike = compound.getInt("untilSunstrike");
-        untilAxeSwing = compound.getInt("untilAxeSwing");
-        prevTime = compound.getInt("prevTime");
-        time = compound.getInt("time");
-        pawCooldownRemainingToLoad = compound.getInt("pawCooldownRemaining");
+        untilSunstrike = compound.getIntOr("untilSunstrike", 0);
+        untilAxeSwing = compound.getIntOr("untilAxeSwing", 0);
+        prevTime = compound.getIntOr("prevTime", 0);
+        time = compound.getIntOr("time", 0);
+        pawCooldownRemainingToLoad = compound.getIntOr("pawCooldownRemaining", 0);
     }
 }

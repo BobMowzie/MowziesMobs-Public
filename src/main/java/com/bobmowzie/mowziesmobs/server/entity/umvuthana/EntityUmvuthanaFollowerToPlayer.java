@@ -32,7 +32,7 @@ import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 public class EntityUmvuthanaFollowerToPlayer extends EntityUmvuthanaFollower<Player> {
     private static final EntityDataAccessor<ItemStack> MASK_STORED = SynchedEntityData.defineId(EntityUmvuthanaFollowerToPlayer.class, EntityDataSerializers.ITEM_STACK);
@@ -45,7 +45,7 @@ public class EntityUmvuthanaFollowerToPlayer extends EntityUmvuthanaFollower<Pla
     public EntityUmvuthanaFollowerToPlayer(EntityType<? extends EntityUmvuthanaFollowerToPlayer> type, Level world, Player leader) {
         super(type, world, Player.class, leader);
         xpReward = 0;
-        if (world.isClientSide) {
+        if (world.isClientSide()) {
             feetPos = new Vec3[]{new Vec3(0, 0, 0)};
         }
     }
@@ -80,7 +80,7 @@ public class EntityUmvuthanaFollowerToPlayer extends EntityUmvuthanaFollower<Pla
             deactivate();
         }
         super.tick();
-        if (level().isClientSide && feetPos != null && feetPos.length > 0 && active) {
+        if (level().isClientSide() && feetPos != null && feetPos.length > 0 && active) {
             feetPos[0] = position().add(0, 0.05f, 0);
             if (tickCount % 10 == 0) AdvancedParticleBase.spawnParticle(level(), ParticleHandler.RING2, feetPos[0].x(), feetPos[0].y(), feetPos[0].z(), 0, 0, 0, false, 0, Math.PI/2f, 0, 0, 1.5F, 1, 223 / 255f, 66 / 255f, 1, 1, 15, true, false, new ParticleComponent[]{
                     new ParticleComponent.PinLocation(feetPos),
@@ -181,7 +181,7 @@ public class EntityUmvuthanaFollowerToPlayer extends EntityUmvuthanaFollower<Pla
     @Override
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
-        CompoundTag compoundnbt = compound.getCompound("storedMask");
+        CompoundTag compoundnbt = compound.getCompoundOrEmpty("storedMask");
         this.setStoredMask(ItemStack.parse(registryAccess(), compoundnbt).orElse(ItemStack.EMPTY));
     }
 

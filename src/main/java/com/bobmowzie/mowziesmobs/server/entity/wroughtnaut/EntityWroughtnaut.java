@@ -52,7 +52,7 @@ import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nullable;
+import org.jetbrains.annotations.Nullable;
 import java.util.Optional;
 
 public class EntityWroughtnaut extends MowzieLLibraryEntity implements Enemy {
@@ -237,7 +237,7 @@ public class EntityWroughtnaut extends MowzieLLibraryEntity implements Enemy {
 
         if (getTarget() != null && (!getTarget().isAlive() || getTarget().getHealth() <= 0)) setTarget(null);
 
-        if (!level().isClientSide) {
+        if (!level().isClientSide()) {
             if (isAlwaysActive()) {
                 setActive(true);
                 active = true;
@@ -300,13 +300,13 @@ public class EntityWroughtnaut extends MowzieLLibraryEntity implements Enemy {
             walkAnim.decreaseTimer(2);
         }
 
-        if (this.level().isClientSide && frame % 20 == 1 && speed > 0.03 && getAnimation() == NO_ANIMATION && isActive()) {
+        if (this.level().isClientSide() && frame % 20 == 1 && speed > 0.03 && getAnimation() == NO_ANIMATION && isActive()) {
             this.level().playLocalSound(this.getX(), this.getY(), this.getZ(), MMSounds.ENTITY_WROUGHT_STEP.get(), this.getSoundSource(), 0.5F, 0.5F, false);
         }
 
         repelEntities(1.7F, 4, 1.7F, 1.7F);
 
-        if (!active && !level().isClientSide && getAnimation() != ACTIVATE_ANIMATION) {
+        if (!active && !level().isClientSide() && getAnimation() != ACTIVATE_ANIMATION) {
             if (ConfigHandler.COMMON.MOBS.FERROUS_WROUGHTNAUT.healsOutOfBattle.get()) heal(0.3f);
         }
 
@@ -588,9 +588,9 @@ public class EntityWroughtnaut extends MowzieLLibraryEntity implements Enemy {
     public void readAdditionalSaveData(@NotNull CompoundTag compound) {
         super.readAdditionalSaveData(compound);
         NbtUtils.readBlockPos(compound, "restPos").ifPresent(this::setRestPos);
-        setActive(compound.getBoolean("active"));
+        setActive(compound.getBooleanOr("active", false));
         active = isActive();
-        setAlwaysActive(compound.getBoolean("alwaysActive"));
+        setAlwaysActive(compound.getBooleanOr("alwaysActive", false));
     }
 
     @Override

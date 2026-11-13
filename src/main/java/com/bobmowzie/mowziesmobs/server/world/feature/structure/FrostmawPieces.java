@@ -49,7 +49,7 @@ public class FrostmawPieces {
 
 
         public FrostmawPiece(StructurePieceSerializationContext context, CompoundTag tag) {
-            super(StructureTypeHandler.FROSTMAW_PIECE.get(), tag, context.structureTemplateManager(), (resourceLocation) -> makeSettings(Rotation.valueOf(tag.getString("Rot")), resourceLocation));
+            super(StructureTypeHandler.FROSTMAW_PIECE.get(), tag, context.structureTemplateManager(), (resourceLocation) -> makeSettings(Rotation.valueOf(tag.getStringOr("Rot", "")), resourceLocation));
         }
 
         /**

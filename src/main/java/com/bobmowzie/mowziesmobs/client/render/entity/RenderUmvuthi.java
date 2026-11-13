@@ -123,7 +123,7 @@ public class RenderUmvuthi extends MowzieGeoEntityRenderer<EntityUmvuthi> {
 //            Vector3d pos = bone.getWorldPosition();
 //            Vec3 vec = new Vec3(pos.x,pos.y,pos.z);
 //            if(this.entity!=null){
-//                if(this.entity.level.isClientSide && this.entity.getRandom().nextFloat() < 0.5f){
+//                if(this.entity.level.isClientSide() && this.entity.getRandom().nextFloat() < 0.5f){
 //                    this.entity.level.addParticle(ParticleTypes.FLAME, vec.x, vec.y, vec.z, 0d, 0d, 0d );
 //                }
 //            }

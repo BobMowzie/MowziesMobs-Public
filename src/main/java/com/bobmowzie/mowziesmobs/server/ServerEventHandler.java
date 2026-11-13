@@ -147,7 +147,7 @@ public final class ServerEventHandler {
     @SubscribeEvent
     public void onLivingTick(EntityTickEvent.Post event) {
         if (event.getEntity() instanceof LivingEntity livingEntity) {
-            if (!livingEntity.level().isClientSide) {
+            if (!livingEntity.level().isClientSide()) {
                 Item headItemStack = livingEntity.getItemBySlot(EquipmentSlot.HEAD).getItem();
                 if (headItemStack instanceof ItemUmvuthanaMask mask) {
                     EffectHandler.addOrCombineEffect(livingEntity, mask.getPotion(), 50, 0, true, false);
@@ -481,7 +481,7 @@ public final class ServerEventHandler {
         }
 
         Player player = event.getEntity();
-        if (event.getLevel().isClientSide && player.getInventory().getSelected().isEmpty() && player.hasEffect(EffectHandler.SUNS_BLESSING)) {
+        if (event.getLevel().isClientSide() && player.getInventory().getSelected().isEmpty() && player.hasEffect(EffectHandler.SUNS_BLESSING)) {
             if (player.isShiftKeyDown()) {
                 AbilityHandler.INSTANCE.sendPlayerTryAbilityMessage(event.getEntity(), AbilityHandler.SOLAR_BEAM_ABILITY);
             } else {
@@ -895,7 +895,7 @@ public final class ServerEventHandler {
             if (EffectGeomancy.isBlockUseable(state)) {
                 EntityBoulderProjectile boulder = new EntityBoulderProjectile(EntityHandler.BOULDER_PROJECTILE.get(), player.level(), player, state, spawnBoulderPos, EntityGeomancyBase.GeomancyTier.SMALL);
                 boulder.setPos(spawnBoulderPos.getX() + 0.5F, spawnBoulderPos.getY() + 2, spawnBoulderPos.getZ() + 0.5F);
-                if (!player.level().isClientSide && boulder.checkCanSpawn()) {
+                if (!player.level().isClientSide() && boulder.checkCanSpawn()) {
                     player.level().addFreshEntity(boulder);
                     break;
                 }

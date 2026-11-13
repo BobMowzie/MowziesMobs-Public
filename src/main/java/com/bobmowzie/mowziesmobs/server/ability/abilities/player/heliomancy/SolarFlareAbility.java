@@ -36,7 +36,7 @@ public class SolarFlareAbility extends HeliomancyAbilityBase {
         super.start();
         getUser().playSound(MMSounds.ENTITY_UMVUTHI_BURST.get(), 1.7f, 1.5f);
         playAnimation(SOLAR_FLARE_ANIM);
-        if (getLevel().isClientSide) {
+        if (getLevel().isClientSide()) {
             heldItemMainHandVisualOverride = ItemStack.EMPTY;
             heldItemOffHandVisualOverride = ItemStack.EMPTY;
             firstPersonOffHandDisplay = HandDisplay.FORCE_RENDER;
@@ -57,7 +57,7 @@ public class SolarFlareAbility extends HeliomancyAbilityBase {
             getUser().addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 2, 2, false, false));
         }
 
-        if (getTicksInUse() <= 6 && getLevel().isClientSide) {
+        if (getTicksInUse() <= 6 && getLevel().isClientSide()) {
             int particleCount = 8;
             while (--particleCount != 0) {
                 double radius = 2f;
@@ -71,7 +71,7 @@ public class SolarFlareAbility extends HeliomancyAbilityBase {
         }
 
         if (getTicksInUse() == 10) {
-            if (getLevel().isClientSide) {
+            if (getLevel().isClientSide()) {
                 for (int i = 0; i < 30; i++) {
                     final float velocity = 0.25F;
                     float yaw = i * (MathUtils.TAU / 30);

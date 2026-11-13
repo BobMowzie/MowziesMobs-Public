@@ -103,7 +103,7 @@ public class EntityBabyFoliaath extends MowzieLLibraryEntity {
         }
         prevActivate = activate.getTimer();
 
-        if (!level().isClientSide && getHungry() && getAnimation() == NO_ANIMATION) {
+        if (!level().isClientSide() && getHungry() && getAnimation() == NO_ANIMATION) {
             for (ItemEntity meat : getMeatsNearby(0.4, 0.2, 0.4, 0.4)) {
                 ItemStack stack = meat.getItem().split(1);
                 if (!stack.isEmpty()) {
@@ -116,14 +116,14 @@ public class EntityBabyFoliaath extends MowzieLLibraryEntity {
                 }
             }
         }
-        if (level().isClientSide && getAnimation() == EAT_ANIMATION && (getAnimationTick() == 3 || getAnimationTick() == 7 || getAnimationTick() == 11 || getAnimationTick() == 15 || getAnimationTick() == 19)) {
+        if (level().isClientSide() && getAnimation() == EAT_ANIMATION && (getAnimationTick() == 3 || getAnimationTick() == 7 || getAnimationTick() == 11 || getAnimationTick() == 15 || getAnimationTick() == 19)) {
             for (int i = 0; i <= 5; i++) {
                 level().addParticle(new ItemParticleOption(ParticleTypes.ITEM, getEating()), getX(), getY() + 0.2, getZ(), random.nextFloat() * 0.2 - 0.1, random.nextFloat() * 0.2, random.nextFloat() * 0.2 - 0.1);
             }
         }
 
         //Growing
-        if (!level().isClientSide) {
+        if (!level().isClientSide()) {
             if (tickCount % 20 == 0 && !getHungry()) {
                 incrementGrowth();
             }
@@ -242,7 +242,7 @@ public class EntityBabyFoliaath extends MowzieLLibraryEntity {
     @Override
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
-        setGrowth(compound.getInt("tickGrowth"));
+        setGrowth(compound.getIntOr("tickGrowth", 0));
     }
 
     @Override

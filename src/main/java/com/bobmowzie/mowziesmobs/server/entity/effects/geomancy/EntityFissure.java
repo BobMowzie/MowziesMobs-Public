@@ -141,8 +141,8 @@ public class EntityFissure extends Projectile implements IGeomancyRumbler {
 
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
-        this.despawnTimer = compound.getShort("despawnTimer");
-        setTravelling(compound.getBoolean("travelling"));
+        this.despawnTimer = compound.getShortOr("despawnTimer", (short) 0);
+        setTravelling(compound.getBooleanOr("travelling", false));
     }
 
     @Override

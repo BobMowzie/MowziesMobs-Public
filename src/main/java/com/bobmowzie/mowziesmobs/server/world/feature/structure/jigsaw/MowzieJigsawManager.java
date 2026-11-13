@@ -176,8 +176,8 @@ public class MowzieJigsawManager {
     }
 
     public static Comparator<Pair<StructureBlockInfo, PieceState>> placeOrderComparator = (p1, p2) -> {
-        int p1Order = poolPlaceOrder.getOrDefault(p1.getFirst().nbt().getString("pool"), 0);
-        int p2Order = poolPlaceOrder.getOrDefault(p2.getFirst().nbt().getString("pool"), 0);
+        int p1Order = poolPlaceOrder.getOrDefault(p1.getFirst().nbt().getStringOr("pool", ""), 0);
+        int p2Order = poolPlaceOrder.getOrDefault(p2.getFirst().nbt().getStringOr("pool", ""), 0);
         int result = Integer.compare(p1Order, p2Order);
         if (result == 0) result = Integer.compare(p1.getSecond().depth, p2.getSecond().depth);
         if (result == 0) result = Integer.compare(p1.hashCode(), p2.hashCode());
@@ -225,7 +225,7 @@ public class MowzieJigsawManager {
         void tryPlacingChildren(StructureBlockInfo thisPieceJigsawBlock, PieceState pieceState, boolean villageBoundaryAdjust, LevelHeightAccessor heightAccessor, RandomState state) {
             if (skipJigsawBlock(thisPieceJigsawBlock, pieceState)) return;
 
-            if (thisPieceJigsawBlock.nbt().getString("target").equals(pathJigsawName)) {
+            if (thisPieceJigsawBlock.nbt().getStringOr("target", "").equals(pathJigsawName)) {
                 if (numPaths > 0) numPaths--;
             }
             String pool = selectPool(thisPieceJigsawBlock);
@@ -252,7 +252,7 @@ public class MowzieJigsawManager {
         }
 
         protected boolean skipJigsawBlock(StructureBlockInfo thisPieceJigsawBlock, PieceState pieceState) {
-            if (thisPieceJigsawBlock.nbt().getString("target").equals(interiorJigsawName)) {
+            if (thisPieceJigsawBlock.nbt().getStringOr("target", "").equals(interiorJigsawName)) {
                 interior.add(Pair.of(thisPieceJigsawBlock, pieceState));
                 return true;
             }
@@ -267,7 +267,7 @@ public class MowzieJigsawManager {
         }
 
         String selectPool(StructureBlockInfo thisPieceJigsawBlock) {
-            return thisPieceJigsawBlock.nbt().getString("pool");
+            return thisPieceJigsawBlock.nbt().getStringOr("pool", "");
         }
 
         List<StructurePoolElement> addPoolElements(PieceState pieceState, StructureTemplatePool pool, StructureTemplatePool fallbackPool) {
@@ -346,7 +346,7 @@ public class MowzieJigsawManager {
                             if (!nextPieceBoundingBoxOrigin.isInside(blockInfo.pos().relative(JigsawBlock.getFrontFacing(blockInfo.state())))) {
                                 return 0;
                             } else {
-                                Identifier resourcelocation2 = Identifier.tryParse(blockInfo.nbt().getString("pool"));
+                                Identifier resourcelocation2 = Identifier.tryParse(blockInfo.nbt().getStringOr("pool", ""));
                                 Optional<StructureTemplatePool> optional2 = this.pools.getOptional(resourcelocation2);
                                 Optional<StructureTemplatePool> optional3 = optional2.flatMap((p_210344_) -> {
                                     return this.pools.getOptional(p_210344_.getFallback().unwrapKey().get());
@@ -546,7 +546,7 @@ public class MowzieJigsawManager {
             }
             else {
                 for (StructureBlockInfo jigsaw : nextJigsaws) {
-                    if (jigsaw.nbt().getString("target").equals(pathJigsawName)) {
+                    if (jigsaw.nbt().getStringOr("target", "").equals(pathJigsawName)) {
                         numPaths++;
                     }
                 }
@@ -677,7 +677,7 @@ public class MowzieJigsawManager {
         }
 
         boolean jigsawMustConnect(StructureBlockInfo jigsaw) {
-            return mustConnectPools.contains(jigsaw.nbt().getString("pool"));
+            return mustConnectPools.contains(jigsaw.nbt().getStringOr("pool", ""));
         }
 
         @Override
@@ -737,7 +737,7 @@ public class MowzieJigsawManager {
                             if (!nextPieceBoundingBoxOrigin.isInside(blockInfo.pos().relative(JigsawBlock.getFrontFacing(blockInfo.state)))) {
                                 return 0;
                             } else {
-                                Identifier resourcelocation2 = new Identifier(blockInfo.nbt().getString("pool"));
+                                Identifier resourcelocation2 = new Identifier(blockInfo.nbt().getStringOr("pool", ""));
                                 Optional<StructureTemplatePool> optional2 = this.pools.getOptional(resourcelocation2);
                                 Optional<StructureTemplatePool> optional3 = optional2.flatMap((p_210344_) -> {
                                     return this.pools.getOptional(p_210344_.getFallback());

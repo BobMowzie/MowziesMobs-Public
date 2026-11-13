@@ -46,7 +46,7 @@ public class EntityIceBreath extends EntityMagicEffect {
     public void tick() {
         super.tick();
         if (tickCount == 1) {
-            if (level().isClientSide) {
+            if (level().isClientSide()) {
                 MMCommon.PROXY.playIceBreathSound(this);
             }
         }
@@ -68,7 +68,7 @@ public class EntityIceBreath extends EntityMagicEffect {
         float xComp = (float) (Math.sin(yaw) * Math.cos(pitch));
         float yComp = (float) (Math.sin(pitch));
         float zComp = (float) (Math.cos(yaw) * Math.cos(pitch));
-        if (level().isClientSide) {
+        if (level().isClientSide()) {
             Camera camera = Minecraft.getInstance().gameRenderer.getMainCamera();
             boolean overrideLimiter = camera.getPosition().distanceToSqr(getX(), getY(), getZ()) < 64 * 64;
             if (tickCount % 8 == 0) {

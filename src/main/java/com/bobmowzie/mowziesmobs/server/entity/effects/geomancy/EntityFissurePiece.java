@@ -9,7 +9,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
 
-import javax.annotation.Nullable;
+import org.jetbrains.annotations.Nullable;
 import java.util.UUID;
 
 public class EntityFissurePiece extends Entity {
@@ -66,7 +66,7 @@ public class EntityFissurePiece extends Entity {
         if (compound.hasUUID("Owner")) {
             this.ownerUUID = compound.getUUID("Owner");
         }
-        getEntityData().set(GROW_TICK, compound.getInt("growTick"));
+        getEntityData().set(GROW_TICK, compound.getIntOr("growTick", 0));
 
     }
 

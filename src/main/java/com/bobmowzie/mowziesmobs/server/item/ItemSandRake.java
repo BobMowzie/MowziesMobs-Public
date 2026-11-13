@@ -56,7 +56,7 @@ public class ItemSandRake extends Item {
                     BlockState blockState = origBlock.getStateForPlacement(blockPlaceContext);
                     if (blockState != null) {
                         level.playSound(player, blockpos, MMSounds.BLOCK_RAKE_SAND.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
-                        if (!level.isClientSide) {
+                        if (!level.isClientSide()) {
                             level.setBlock(blockpos, blockState, 11);
                             origBlock.onPlace(blockState, level, blockpos, blockstate, false);
                             origBlock.updateState(blockState, level, blockpos, false);
@@ -64,7 +64,7 @@ public class ItemSandRake extends Item {
                         }
                     }
 
-                    return InteractionResult.sidedSuccess(level.isClientSide);
+                    return InteractionResult.sidedSuccess(level.isClientSide());
                 } else {
                     return InteractionResult.PASS;
                 }

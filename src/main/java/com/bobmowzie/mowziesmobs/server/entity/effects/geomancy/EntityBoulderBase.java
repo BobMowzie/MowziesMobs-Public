@@ -159,7 +159,7 @@ public abstract class EntityBoulderBase extends EntityGeomancyBase {
                 playSound(MMSounds.EFFECT_GEOMANCY_RUMBLE_1.get(), 2, 0.8f);
                 EntityCameraShake.cameraShake(level(), position(), 15, 0.05f, 50, 30);
             }
-            if (level().isClientSide) {
+            if (level().isClientSide()) {
                 AdvancedParticleBase.spawnAlwaysVisibleParticle(level(), ParticleHandler.RING2, 64, getX(), getY() - 0.9f, getZ(), 0, 0, 0, false, 0, Math.PI / 2f, 0, 0, 3.5F, 0.83f, 1, 0.39f, 1, 1, (int) (5 + 2 * getBbWidth()), true, true, new ParticleComponent[]{
                         new ParticleComponent.PropertyControl(ParticleComponent.PropertyControl.EnumParticleProperty.ALPHA, ParticleComponent.KeyTrack.startAndEnd(1f, 0f), false),
                         new ParticleComponent.PropertyControl(ParticleComponent.PropertyControl.EnumParticleProperty.SCALE, ParticleComponent.KeyTrack.startAndEnd(0f, (1.0f + 0.5f * getBbWidth()) * 10f), false)
@@ -220,7 +220,7 @@ public abstract class EntityBoulderBase extends EntityGeomancyBase {
     @Override
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
-        setRisingTickData(compound.getInt("risingTick"));
+        setRisingTickData(compound.getIntOr("risingTick", 0));
     }
 
     @Override

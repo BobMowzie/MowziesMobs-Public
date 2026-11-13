@@ -125,7 +125,7 @@ public abstract class EntityUmvuthana extends MowzieGeckoEntity {
             super.end();
             getUser().discard();
             ItemUmvuthanaMask mask = getMaskFromType(getUser().getMaskType());
-            if (!getUser().level().isClientSide) {
+            if (!getUser().level().isClientSide()) {
                 ItemEntity itemEntity = getUser().spawnAtLocation(getUser().getDeactivatedMask(mask), 1.5f);
                 if (itemEntity != null) {
                     ItemStack item = itemEntity.getItem();
@@ -180,7 +180,7 @@ public abstract class EntityUmvuthana extends MowzieGeckoEntity {
         xpReward = 6;
         active = false;
 
-        if (world.isClientSide) {
+        if (world.isClientSide()) {
             staffPos = new Vec3[]{new Vec3(0, 0, 0)};
             barakoPos = new Vec3[]{new Vec3(0, 0, 0)};
             myPos = new Vec3[]{new Vec3(0, 0, 0)};
@@ -423,7 +423,7 @@ public abstract class EntityUmvuthana extends MowzieGeckoEntity {
 
         if (getActiveAbilityType() != BLOCK_ABILITY && blockCount > 0 && tickCount % 10 == 0) blockCount--;
 
-        if (!level().isClientSide && active && !getActive()) {
+        if (!level().isClientSide() && active && !getActive()) {
             setActive(true);
         }
         active = getActive();
@@ -624,8 +624,8 @@ public abstract class EntityUmvuthana extends MowzieGeckoEntity {
     @Override
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
-        setMask(MaskType.from(compound.getInt("mask")));
-        setWeapon(compound.getInt("weapon"));
+        setMask(MaskType.from(compound.getIntOr("mask", 0)));
+        setWeapon(compound.getIntOr("weapon", 0));
     }
 
     @Override
@@ -1012,7 +1012,7 @@ public abstract class EntityUmvuthana extends MowzieGeckoEntity {
 
             if (getUser().getTarget() != null) getUser().getLookControl().setLookAt(getUser().getTarget(), 30, 30);
 
-            if (getUser().level().isClientSide) {
+            if (getUser().level().isClientSide()) {
                 getUser().myPos[0] = getUser().position().add(0, 1.2f, 0);
                 if (getTicksInUse() == 5) {
                     ParticleComponent.KeyTrack keyTrack1 = ParticleComponent.KeyTrack.oscillate(0, 2, 24);
@@ -1094,7 +1094,7 @@ public abstract class EntityUmvuthana extends MowzieGeckoEntity {
                 EffectHandler.addOrCombineEffect(getUser(), MobEffects.GLOWING, 5, 0, false, false);
             }
 
-            if (getUser().level().isClientSide && getTicksInUse() == 5 && getUser().headPos != null && getUser().headPos.length >= 1)
+            if (getUser().level().isClientSide() && getTicksInUse() == 5 && getUser().headPos != null && getUser().headPos.length >= 1)
                 getUser().headPos[0] = getUser().position().add(0, getUser().getEyeHeight(), 0);
 
             if (getTicksInUse() == 12) {
@@ -1114,7 +1114,7 @@ public abstract class EntityUmvuthana extends MowzieGeckoEntity {
             if (getUser().getTarget() != null) {
                 getUser().setHealPos(getUser().getTarget().position().add(new Vec3(0, getUser().getTarget().getBbHeight() / 2f, 0)));
             }
-            if (getUser().level().isClientSide && getUser().barakoPos != null) {
+            if (getUser().level().isClientSide() && getUser().barakoPos != null) {
                 getUser().barakoPos[0] = getUser().getHealPos();
                 if (getUser().headPos != null && getUser().headPos[0] != null) {
                     double dist = Math.max(getUser().barakoPos[0].distanceTo(getUser().headPos[0]), 0.01);

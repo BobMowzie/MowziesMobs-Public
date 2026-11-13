@@ -35,7 +35,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nullable;
+import org.jetbrains.annotations.Nullable;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -189,7 +189,7 @@ public class EntityUmvuthanaMinion extends EntityUmvuthana implements LeaderSuns
     public void openGUI(Player playerEntity) {
         setCustomer(playerEntity);
         MMCommon.PROXY.setReferencedMob(this);
-        if (!this.level().isClientSide && getTarget() == null && isAlive()) {
+        if (!this.level().isClientSide() && getTarget() == null && isAlive()) {
             playerEntity.openMenu(new MenuProvider() {
                 @Override
                 public AbstractContainerMenu createMenu(int id, Inventory playerInventory, Player player) {
@@ -208,7 +208,7 @@ public class EntityUmvuthanaMinion extends EntityUmvuthana implements LeaderSuns
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
         if (canTradeWith(player) && getTarget() == null && isAlive()) {
             openGUI(player);
-            return InteractionResult.sidedSuccess(this.level().isClientSide);
+            return InteractionResult.sidedSuccess(this.level().isClientSide());
         }
         return InteractionResult.PASS;
     }
@@ -255,19 +255,19 @@ public class EntityUmvuthanaMinion extends EntityUmvuthana implements LeaderSuns
     @Override
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
-        tradeStore = TradeStore.deserialize(registryAccess(), compound.getCompound("tradeStore"));
-        setOfferingTrade(Trade.deserialize(registryAccess(), compound.getCompound("offeringTrade")));
-        timeOffering = compound.getInt("timeOffering");
-        int i = compound.getInt("HomePosX");
-        int j = compound.getInt("HomePosY");
-        int k = compound.getInt("HomePosZ");
-        int dist = compound.getInt("HomeDist");
+        tradeStore = TradeStore.deserialize(registryAccess(), compound.getCompoundOrEmpty("tradeStore"));
+        setOfferingTrade(Trade.deserialize(registryAccess(), compound.getCompoundOrEmpty("offeringTrade")));
+        timeOffering = compound.getIntOr("timeOffering", 0);
+        int i = compound.getIntOr("HomePosX", 0);
+        int j = compound.getIntOr("HomePosY", 0);
+        int k = compound.getIntOr("HomePosZ", 0);
+        int dist = compound.getIntOr("HomeDist", 0);
         this.restrictTo(new BlockPos(i, j, k), dist);
         UUID uuid;
         if (compound.hasUUID("MisbehavedPlayer")) {
             uuid = compound.getUUID("MisbehavedPlayer");
         } else {
-            String s = compound.getString("MisbehavedPlayer");
+            String s = compound.getStringOr("MisbehavedPlayer", "");
             uuid = OldUsersConverter.convertMobOwnerIfNecessary(this.getServer(), s);
         }
 

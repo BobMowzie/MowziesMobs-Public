@@ -31,7 +31,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nullable;
+import org.jetbrains.annotations.Nullable;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -58,7 +58,7 @@ public class EntityBlockSwapper extends Entity {
         setRestoreTime(duration);
         this.breakParticlesEnd = breakParticlesEnd;
         setPos(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
-        if (!world.isClientSide) {
+        if (!world.isClientSide()) {
             setOrigBlock(world.getBlockState(pos));
             if (breakParticlesStart) world.destroyBlock(pos, false);
             world.setBlock(pos, newBlock, 19);
@@ -78,7 +78,7 @@ public class EntityBlockSwapper extends Entity {
     }
 
     public static void swapBlock(Level world, BlockPos pos, BlockState newBlock, int duration, boolean breakParticlesStart, boolean breakParticlesEnd) {
-        if (!world.isClientSide) {
+        if (!world.isClientSide()) {
             EntityBlockSwapper swapper = new EntityBlockSwapper(EntityHandler.BLOCK_SWAPPER.get(), world, pos, newBlock, duration, breakParticlesStart, breakParticlesEnd);
             world.addFreshEntity(swapper);
         }
@@ -129,7 +129,7 @@ public class EntityBlockSwapper extends Entity {
 
     public void restoreBlock() {
         List<EntityBlockSwapper> swappers = level().getEntitiesOfClass(EntityBlockSwapper.class, getBoundingBox());
-        if (!level().isClientSide) {
+        if (!level().isClientSide()) {
             boolean canReplace = true;
             for (EntityBlockSwapper swapper : swappers) {
                 if (swapper == this) continue;
@@ -173,11 +173,11 @@ public class EntityBlockSwapper extends Entity {
             BlockState blockState = NbtUtils.readBlockState(this.level().holderLookup(Registries.BLOCK), (CompoundTag) blockNBT);
             setOrigBlock(blockState);
         }
-        setRestoreTime(compound.getInt("restoreTime"));
+        setRestoreTime(compound.getIntOr("restoreTime", 0));
         setStorePos(new BlockPos(
-                compound.getInt("storePosX"),
-                compound.getInt("storePosY"),
-                compound.getInt("storePosZ")
+                compound.getIntOr("storePosX", 0),
+                compound.getIntOr("storePosY", 0),
+                compound.getIntOr("storePosZ", 0)
         ));
     }
 
@@ -192,7 +192,7 @@ public class EntityBlockSwapper extends Entity {
         public EntityBlockSwapperTunneling(EntityType<? extends EntityBlockSwapperTunneling> type, Level world, BlockPos pos, BlockState newBlock, int duration, boolean breakParticlesStart, boolean breakParticlesEnd, LivingEntity tunneler) {
             super(type, world, pos, newBlock, duration, breakParticlesStart, breakParticlesEnd);
             cachedTunneler = tunneler;
-            if (!world.isClientSide && tunneler != null) {
+            if (!world.isClientSide() && tunneler != null) {
                 this.setTunnelerID(tunneler.getUUID());
             }
         }
@@ -321,7 +321,7 @@ public class EntityBlockSwapper extends Entity {
             List<EntityBlockSwapperSculptor> swapperSculptors = world.getEntitiesOfClass(EntityBlockSwapperSculptor.class, getBoundingBox());
 
             // Loop over the blocks inside this one and replace them
-            if (!world.isClientSide) {
+            if (!world.isClientSide()) {
                 for (int k = 0; k < height; k++) {
                     for (int i = -radius; i < radius; i++) {
                         for (int j = -radius; j < radius; j++) {
@@ -387,12 +387,12 @@ public class EntityBlockSwapper extends Entity {
 
         @Override
         public void restoreBlock() {
-            if (!level().isClientSide) {
+            if (!level().isClientSide()) {
                 List<EntityBlockSwapper> swappers = level().getEntitiesOfClass(EntityBlockSwapper.class, getBoundingBox());
                 for (int k = 0; k < height; k++) {
                     for (int i = -radius; i < radius; i++) {
                         for (int j = -radius; j < radius; j++) {
-                            if (!level().isClientSide) {
+                            if (!level().isClientSide()) {
                                 BlockPos thisPos = getStorePos().offset(i, k, j);
                                 if (isBlockPosInsideSwapper(thisPos)) {
                                     boolean canReplace = true;
@@ -442,11 +442,11 @@ public class EntityBlockSwapper extends Entity {
 
         @Override
         public void readAdditionalSaveData(CompoundTag compound) {
-            setRestoreTime(compound.getInt("restoreTime"));
+            setRestoreTime(compound.getIntOr("restoreTime", 0));
             setStorePos(new BlockPos(
-                    compound.getInt("storePosX"),
-                    compound.getInt("storePosY"),
-                    compound.getInt("storePosZ")
+                    compound.getIntOr("storePosX", 0),
+                    compound.getIntOr("storePosY", 0),
+                    compound.getIntOr("storePosZ", 0)
             ));
             for (int i = 0; i < radius * 2; i++) {
                 for (int j = 0; j < radius * 2; j++) {
