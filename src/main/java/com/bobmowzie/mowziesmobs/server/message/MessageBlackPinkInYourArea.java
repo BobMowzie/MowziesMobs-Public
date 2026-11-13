@@ -11,12 +11,12 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.vehicle.AbstractMinecart;
+import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
+import com.bobmowzie.mowziesmobs.platform.network.IPayloadContext;
 import org.jetbrains.annotations.NotNull;
 
 public record MessageBlackPinkInYourArea(int entityId) implements CustomPacketPayload {
@@ -40,7 +40,7 @@ public record MessageBlackPinkInYourArea(int entityId) implements CustomPacketPa
                 MMCommon.PROXY.playBlackPinkSound(minecart);
                 BlockPos pos = minecart.blockPosition();
                 BlockState state = Blocks.STONE.defaultBlockState();
-                SoundType sound = state.getBlock().getSoundType(state, world, pos, minecart);
+                SoundType sound = state.getSoundType();
                 final float scale = 0.75F;
                 double x = minecart.getX(),
                         y = minecart.getY() + 0.375F + 0.5F + (minecart.getDefaultDisplayOffset() - 8) / 16.0F * scale,

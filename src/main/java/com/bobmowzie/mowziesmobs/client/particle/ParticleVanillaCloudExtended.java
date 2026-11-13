@@ -13,7 +13,6 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.network.codec.NeoForgeStreamCodecs;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Arrays;
@@ -123,7 +122,7 @@ public class ParticleVanillaCloudExtended extends TextureSheetParticle {
                 ).apply(instance, ParticleVanillaCloudExtended.Data::new)
         );
 
-        public static final StreamCodec<RegistryFriendlyByteBuf, ParticleVanillaCloudExtended.Data> STREAM_CODEC = NeoForgeStreamCodecs.composite(
+        public static final StreamCodec<RegistryFriendlyByteBuf, ParticleVanillaCloudExtended.Data> STREAM_CODEC = StreamCodec.composite(
                 ByteBufCodecs.FLOAT, ParticleVanillaCloudExtended.Data::red,
                 ByteBufCodecs.FLOAT, ParticleVanillaCloudExtended.Data::green,
                 ByteBufCodecs.FLOAT, ParticleVanillaCloudExtended.Data::blue,

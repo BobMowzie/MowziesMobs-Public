@@ -1,7 +1,6 @@
 package com.bobmowzie.mowziesmobs.server.message;
 
 import com.bobmowzie.mowziesmobs.MMCommon;
-import net.minecraft.client.Minecraft;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -11,7 +10,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemCooldowns;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
+import com.bobmowzie.mowziesmobs.platform.network.IPayloadContext;
 import org.jetbrains.annotations.NotNull;
 
 public record MessageAddInProgressCooldown(Item item, Integer startTime, Integer endTime) implements CustomPacketPayload {
@@ -30,7 +29,7 @@ public record MessageAddInProgressCooldown(Item item, Integer startTime, Integer
         context.enqueueWork(() -> {
             Player player = MMCommon.PROXY.getLocalPlayer();
             if (player != null) {
-                player.getCooldowns().cooldowns.put(packet.item(), new ItemCooldowns.CooldownInstance(packet.startTime(), packet.endTime()));
+                player.getCooldowns().cooldowns.put(player.getCooldowns().getCooldownGroup(packet.item().getDefaultInstance()), new ItemCooldowns.CooldownInstance(packet.startTime(), packet.endTime()));
             }
         });
     }

@@ -14,7 +14,7 @@ import com.bobmowzie.mowziesmobs.server.message.MessagePlayerUseAbility;
 import com.bobmowzie.mowziesmobs.server.message.MessageUseAbility;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.neoforged.neoforge.network.PacketDistributor;
+import com.bobmowzie.mowziesmobs.platform.network.PacketDistributor;
 import org.apache.commons.lang3.ArrayUtils;
 
 import org.jetbrains.annotations.Nullable;

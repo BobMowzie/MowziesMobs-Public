@@ -4,51 +4,70 @@ import com.bobmowzie.mowziesmobs.server.message.mouse.MessageLeftMouseDown;
 import com.bobmowzie.mowziesmobs.server.message.mouse.MessageLeftMouseUp;
 import com.bobmowzie.mowziesmobs.server.message.mouse.MessageRightMouseDown;
 import com.bobmowzie.mowziesmobs.server.message.mouse.MessageRightMouseUp;
+import com.bobmowzie.mowziesmobs.platform.network.ClientPayloads;
+import com.bobmowzie.mowziesmobs.platform.network.ServerPayloads;
 import com.ilexiconn.llibrary.server.network.AnimationMessage;
 import com.mojang.datafixers.util.Function10;
 import com.mojang.datafixers.util.Function11;
 import com.mojang.datafixers.util.Function12;
 import com.mojang.datafixers.util.Function15;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.VarInt;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
-import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.function.Function;
 
-@EventBusSubscriber(bus = EventBusSubscriber.Bus.MOD)
 public class NetworkHandler {
-    public static final String PROTOCOL_VERSION = "1";
-
-    @SubscribeEvent
-    public static void register(final RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar registrar = event.registrar(PROTOCOL_VERSION);
-
+    public static void register() {
         // -> Client
-        registrar.playToClient(MessageUseAbility.TYPE, MessageUseAbility.STREAM_CODEC, MessageUseAbility::handleClient);
-        registrar.playToClient(MessageUpdateBossBar.TYPE, MessageUpdateBossBar.STREAM_CODEC, MessageUpdateBossBar::handleClient);
-        registrar.playToClient(MessageSunblockEffect.TYPE, MessageSunblockEffect.STREAM_CODEC, MessageSunblockEffect::handleClient);
-        registrar.playToClient(MessageLinkEntities.TYPE, MessageLinkEntities.STREAM_CODEC, MessageLinkEntities::handleClient);
-        registrar.playToClient(MessageInterruptAbility.TYPE, MessageInterruptAbility.STREAM_CODEC, MessageInterruptAbility::handleClient);
-        registrar.playToClient(MessageFreezeEffect.TYPE, MessageFreezeEffect.STREAM_CODEC, MessageFreezeEffect::handleClient);
-        registrar.playToClient(MessageBlackPinkInYourArea.TYPE, MessageBlackPinkInYourArea.STREAM_CODEC, MessageBlackPinkInYourArea::handleClient);
-        registrar.playToClient(MessageJumpToAbilitySectionServerToClient.TYPE, MessageJumpToAbilitySectionServerToClient.STREAM_CODEC, MessageJumpToAbilitySectionServerToClient::handleClient);
-        registrar.playToClient(AnimationMessage.TYPE, AnimationMessage.STREAM_CODEC, AnimationMessage::handleClient);
-        registrar.playToClient(MessageAddInProgressCooldown.TYPE, MessageAddInProgressCooldown.STREAM_CODEC, MessageAddInProgressCooldown::handleClient);
+        PayloadTypeRegistry<RegistryFriendlyByteBuf> toClient = PayloadTypeRegistry.clientboundPlay();
+        toClient.register(MessageUseAbility.TYPE, MessageUseAbility.STREAM_CODEC);
+        toClient.register(MessageUpdateBossBar.TYPE, MessageUpdateBossBar.STREAM_CODEC);
+        toClient.register(MessageSunblockEffect.TYPE, MessageSunblockEffect.STREAM_CODEC);
+        toClient.register(MessageLinkEntities.TYPE, MessageLinkEntities.STREAM_CODEC);
+        toClient.register(MessageInterruptAbility.TYPE, MessageInterruptAbility.STREAM_CODEC);
+        toClient.register(MessageFreezeEffect.TYPE, MessageFreezeEffect.STREAM_CODEC);
+        toClient.register(MessageBlackPinkInYourArea.TYPE, MessageBlackPinkInYourArea.STREAM_CODEC);
+        toClient.register(MessageJumpToAbilitySectionServerToClient.TYPE, MessageJumpToAbilitySectionServerToClient.STREAM_CODEC);
+        toClient.register(AnimationMessage.TYPE, AnimationMessage.STREAM_CODEC);
+        toClient.register(MessageAddInProgressCooldown.TYPE, MessageAddInProgressCooldown.STREAM_CODEC);
 
         // -> Server
-        registrar.playToServer(MessageUmvuthiTrade.TYPE, MessageUmvuthiTrade.STREAM_CODEC, MessageUmvuthiTrade::handleServer);
-        registrar.playToServer(MessageSculptorTrade.TYPE, MessageSculptorTrade.STREAM_CODEC, MessageSculptorTrade::handleServer);
-        registrar.playToServer(MessagePlayerUseAbility.TYPE, MessagePlayerUseAbility.STREAM_CODEC, MessagePlayerUseAbility::handleServer);
-        registrar.playToServer(MessageRightMouseUp.TYPE, MessageRightMouseUp.STREAM_CODEC, MessageRightMouseUp::handleServer);
-        registrar.playToServer(MessageRightMouseDown.TYPE, MessageRightMouseDown.STREAM_CODEC, MessageRightMouseDown::handleServer);
-        registrar.playToServer(MessageLeftMouseUp.TYPE, MessageLeftMouseUp.STREAM_CODEC, MessageLeftMouseUp::handleServer);
-        registrar.playToServer(MessageLeftMouseDown.TYPE, MessageLeftMouseDown.STREAM_CODEC, MessageLeftMouseDown::handleServer);
+        PayloadTypeRegistry<RegistryFriendlyByteBuf> toServer = PayloadTypeRegistry.serverboundPlay();
+        toServer.register(MessageUmvuthiTrade.TYPE, MessageUmvuthiTrade.STREAM_CODEC);
+        toServer.register(MessageSculptorTrade.TYPE, MessageSculptorTrade.STREAM_CODEC);
+        toServer.register(MessagePlayerUseAbility.TYPE, MessagePlayerUseAbility.STREAM_CODEC);
+        toServer.register(MessageRightMouseUp.TYPE, MessageRightMouseUp.STREAM_CODEC);
+        toServer.register(MessageRightMouseDown.TYPE, MessageRightMouseDown.STREAM_CODEC);
+        toServer.register(MessageLeftMouseUp.TYPE, MessageLeftMouseUp.STREAM_CODEC);
+        toServer.register(MessageLeftMouseDown.TYPE, MessageLeftMouseDown.STREAM_CODEC);
+
+        ServerPayloads.receive(MessageUmvuthiTrade.TYPE, MessageUmvuthiTrade::handleServer);
+        ServerPayloads.receive(MessageSculptorTrade.TYPE, MessageSculptorTrade::handleServer);
+        ServerPayloads.receive(MessagePlayerUseAbility.TYPE, MessagePlayerUseAbility::handleServer);
+        ServerPayloads.receive(MessageRightMouseUp.TYPE, MessageRightMouseUp::handleServer);
+        ServerPayloads.receive(MessageRightMouseDown.TYPE, MessageRightMouseDown::handleServer);
+        ServerPayloads.receive(MessageLeftMouseUp.TYPE, MessageLeftMouseUp::handleServer);
+        ServerPayloads.receive(MessageLeftMouseDown.TYPE, MessageLeftMouseDown::handleServer);
+    }
+
+    /** Call from the client entrypoint, after {@link #register()}. */
+    public static void registerClient() {
+        ClientPayloads.init();
+        ClientPayloads.receive(MessageUseAbility.TYPE, MessageUseAbility::handleClient);
+        ClientPayloads.receive(MessageUpdateBossBar.TYPE, MessageUpdateBossBar::handleClient);
+        ClientPayloads.receive(MessageSunblockEffect.TYPE, MessageSunblockEffect::handleClient);
+        ClientPayloads.receive(MessageLinkEntities.TYPE, MessageLinkEntities::handleClient);
+        ClientPayloads.receive(MessageInterruptAbility.TYPE, MessageInterruptAbility::handleClient);
+        ClientPayloads.receive(MessageFreezeEffect.TYPE, MessageFreezeEffect::handleClient);
+        ClientPayloads.receive(MessageBlackPinkInYourArea.TYPE, MessageBlackPinkInYourArea::handleClient);
+        ClientPayloads.receive(MessageJumpToAbilitySectionServerToClient.TYPE, MessageJumpToAbilitySectionServerToClient::handleClient);
+        ClientPayloads.receive(AnimationMessage.TYPE, AnimationMessage::handleClient);
+        ClientPayloads.receive(MessageAddInProgressCooldown.TYPE, MessageAddInProgressCooldown::handleClient);
     }
 
     public static StreamCodec<FriendlyByteBuf, Vec3[]> VEC3_ARRAY = new StreamCodec<>() {
@@ -65,7 +84,7 @@ public class NetworkHandler {
         VarInt.write(buffer, array.length);
 
         for (Vec3 vec3 : array) {
-            buffer.writeVec3(vec3);
+            Vec3.STREAM_CODEC.encode(buffer, vec3);
         }
     }
 
@@ -75,7 +94,7 @@ public class NetworkHandler {
 
         // should result in keeping the intended order
         for (int index = 0; index < size; index++) {
-            vec3s[index] = buffer.readVec3();
+            vec3s[index] = Vec3.STREAM_CODEC.decode(buffer);
         }
 
         return vec3s;

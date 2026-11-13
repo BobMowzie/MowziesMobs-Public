@@ -2,6 +2,12 @@ package com.bobmowzie.mowziesmobs.client;
 
 import com.bobmowzie.mowziesmobs.MMCommon;
 import com.bobmowzie.mowziesmobs.client.gui.CustomBossBar;
+import com.bobmowzie.mowziesmobs.platform.event.ComputeFovModifierEvent;
+import com.bobmowzie.mowziesmobs.platform.event.InputEvent;
+import com.bobmowzie.mowziesmobs.platform.event.LevelTickEvent;
+import com.bobmowzie.mowziesmobs.platform.event.MMClientEvents;
+import com.bobmowzie.mowziesmobs.platform.event.MMEvents;
+import com.bobmowzie.mowziesmobs.platform.event.PlayerTickEvent;
 import com.bobmowzie.mowziesmobs.client.model.entity.ModelGeckoPlayerFirstPerson;
 import com.bobmowzie.mowziesmobs.client.model.entity.ModelGeckoPlayerThirdPerson;
 import com.bobmowzie.mowziesmobs.client.render.MMRenderType;
@@ -43,21 +49,21 @@ import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.EventPriority;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.*;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.client.model.data.ModelData;
-import net.neoforged.neoforge.event.tick.LevelTickEvent;
-import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
-@EventBusSubscriber(value = Dist.CLIENT)
 public class ClientEventHandler {
+    /** Render, HUD and camera listeners are wired in the rendering phase. */
+    public static void register() {
+        MMEvents.PLAYER_TICK.register(ClientEventHandler::onPlayerTick);
+        MMClientEvents.LEVEL_TICK.register(ClientEventHandler::onLevelTick);
+        MMClientEvents.INTERACTION_KEY.register(ClientEventHandler::onInteractionKeyMappingTriggered);
+        MMClientEvents.COMPUTE_FOV_MODIFIER.register(ClientEventHandler::updateFOV);
+    }
+
     private static final Identifier FROZEN_BLUR = Identifier.withDefaultNamespace("textures/misc/powder_snow_outline.png");
 
-    @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onHandRender(RenderHandEvent event) {
         if (!ConfigHandler.CLIENT.customPlayerAnims.get()) return;
         LocalPlayer player = Minecraft.getInstance().player;
@@ -89,7 +95,6 @@ public class ClientEventHandler {
         }
     }
 
-    @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void renderLivingEvent(RenderLivingEvent.Pre<? extends LivingEntity, ? extends EntityModel<? extends LivingEntity>> event) {
         if (event.getEntity() instanceof Player player) {
             if (!ConfigHandler.CLIENT.customPlayerAnims.get()) return;
@@ -116,7 +121,6 @@ public class ClientEventHandler {
         }
     }
 
-    @SubscribeEvent
     public static void onPlayerTick(PlayerTickEvent.Post event) {
         Player player = event.getEntity();
 
@@ -140,7 +144,6 @@ public class ClientEventHandler {
 //        }
     }
 
-    @SubscribeEvent
     public static void onRenderTick(RenderFrameEvent.Pre event) {
         Player player = Minecraft.getInstance().player;
 
@@ -174,7 +177,6 @@ public class ClientEventHandler {
         }
     }
 
-    @SubscribeEvent
     public static void onRenderLiving(RenderLivingEvent.Pre<?, ?> event) {
         LivingEntity entity = event.getEntity();
         FrozenData data = DataHandler.getData(entity, DataHandler.FROZEN_DATA);
@@ -190,7 +192,6 @@ public class ClientEventHandler {
         }
     }
 
-    @SubscribeEvent
     public static void onRenderOverlay(RenderGuiLayerEvent.Post event) {
         if (event.getName() == VanillaGuiLayers.CAMERA_OVERLAYS) {
             if (Minecraft.getInstance().player != null) {
@@ -205,7 +206,6 @@ public class ClientEventHandler {
     }
 
     // Remove frozen overlay
-    @SubscribeEvent
     public static void onRenderHUD(RenderGuiLayerEvent.Pre event) {
         LocalPlayer player = Minecraft.getInstance().player;
         if (player != null && player.isPassenger()) {
@@ -218,7 +218,6 @@ public class ClientEventHandler {
         }
     }
 
-    @SubscribeEvent
     public static void updateFOV(ComputeFovModifierEvent event) {
         Player player = event.getPlayer();
         if (player.isUsingItem() && player.getUseItem().getItem() instanceof ItemBlowgun) {
@@ -234,7 +233,6 @@ public class ClientEventHandler {
         }
     }
 
-    @SubscribeEvent
     public static void onSetupCamera(ViewportEvent.ComputeCameraAngles event) {
         Player player = Minecraft.getInstance().player;
         float delta = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
@@ -254,7 +252,6 @@ public class ClientEventHandler {
         }
     }
 
-    @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onRenderBossBar(CustomizeGuiOverlayEvent.BossEventProgress event){
         if (!ConfigHandler.CLIENT.customBossBars.get()) return;
         Identifier bossRegistryName = ClientProxy.bossBarRegistryNames.getOrDefault(event.getBossEvent().getId(), null);
@@ -268,7 +265,6 @@ public class ClientEventHandler {
 
     private static Identifier SCULPTOR_BLOCK_GLOW = Identifier.fromNamespaceAndPath(MMCommon.MODID, "textures/entity/sculptor_highlight.png");
 
-    @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onRenderLevelStage(RenderLevelStageEvent event) {
         if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES) {
             ClientLevel level = Minecraft.getInstance().level;
@@ -303,7 +299,6 @@ public class ClientEventHandler {
         }
     }
 
-    @SubscribeEvent
     public static void onLevelTick(LevelTickEvent.Post event) {
         if (event.getLevel().isClientSide()) {
             MMCommon.PROXY.updateMarkedBlocks();
@@ -311,7 +306,6 @@ public class ClientEventHandler {
         }
     }
 
-    @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onInteractionKeyMappingTriggered(InputEvent.InteractionKeyMappingTriggered event) {
         LocalPlayer player = Minecraft.getInstance().player;
         if (player == null) return;

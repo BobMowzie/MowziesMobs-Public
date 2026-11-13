@@ -13,6 +13,7 @@
     "SpawnPlacementsMixin"
   ],
   "client": [
+    "client.AbstractClientPlayerMixin",
     "client.GeoModelMixin",
     "client.HumanoidArmorLayerAccess",
     "client.MinecraftMixin"

@@ -18,6 +18,7 @@ import com.bobmowzie.mowziesmobs.server.inventory.ContainerHandler;
 import com.bobmowzie.mowziesmobs.server.item.ItemHandler;
 import com.bobmowzie.mowziesmobs.server.item.MaterialHandler;
 import com.bobmowzie.mowziesmobs.server.loot.LootTableHandler;
+import com.bobmowzie.mowziesmobs.server.message.NetworkHandler;
 import com.bobmowzie.mowziesmobs.server.potion.EffectHandler;
 import com.bobmowzie.mowziesmobs.server.potion.PotionTypeHandler;
 import com.bobmowzie.mowziesmobs.server.sound.MMSounds;
@@ -93,6 +94,7 @@ public final class MMCommon implements ModInitializer {
         PROXY.init();
 
         MMEvents.init();
+        NetworkHandler.register();
         ServerEventHandler.register();
         AbilityCommonEventHandler.register();
 

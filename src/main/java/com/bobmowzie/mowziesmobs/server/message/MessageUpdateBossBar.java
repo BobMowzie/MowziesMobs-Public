@@ -10,7 +10,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.LivingEntity;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
+import com.bobmowzie.mowziesmobs.platform.network.IPayloadContext;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;
@@ -35,7 +35,7 @@ public record MessageUpdateBossBar(UUID bossId, boolean remove, Identifier regis
             return new MessageUpdateBossBar(bossId, true, NULL);
         }
 
-        Identifier registryName = entity.level().registryAccess().registryOrThrow(Registries.ENTITY_TYPE).getKey(entity.getType());
+        Identifier registryName = entity.level().registryAccess().lookupOrThrow(Registries.ENTITY_TYPE).getKey(entity.getType());
         return new MessageUpdateBossBar(bossId, false, registryName);
     }
 

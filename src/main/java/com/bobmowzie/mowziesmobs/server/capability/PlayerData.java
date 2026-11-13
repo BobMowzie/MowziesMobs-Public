@@ -41,7 +41,7 @@ import net.minecraft.world.phys.Vec3;
 import com.bobmowzie.mowziesmobs.platform.NbtSerializable;
 import com.bobmowzie.mowziesmobs.platform.event.EntityJoinLevelEvent;
 import com.bobmowzie.mowziesmobs.platform.event.PlayerTickEvent;
-import net.neoforged.neoforge.network.PacketDistributor;
+import com.bobmowzie.mowziesmobs.platform.network.PacketDistributor;
 import com.bobmowzie.mowziesmobs.platform.DeferredHolder;
 import org.jetbrains.annotations.NotNull;
 
@@ -470,7 +470,7 @@ public class PlayerData implements NbtSerializable {
     }
 
     public void setPawCooldownsForNBT(Player player) {
-        ItemCooldowns.CooldownInstance cooldownInstance = player.getCooldowns().cooldowns.get(ItemHandler.ELOKOSA_PAW_FULL.get());
+        ItemCooldowns.CooldownInstance cooldownInstance = player.getCooldowns().cooldowns.get(player.getCooldowns().getCooldownGroup(ItemHandler.ELOKOSA_PAW_FULL.get().getDefaultInstance()));
         if (cooldownInstance != null) {
             pawCooldownRemainingToSave = cooldownInstance.endTime - player.tickCount;
         }
@@ -482,9 +482,9 @@ public class PlayerData implements NbtSerializable {
             for (DeferredHolder<Item, ItemElokosaPaw> item : ItemHandler.ELOKOSA_PAWS) {
                 int startTime = -(cooldown - pawCooldownRemainingToLoad);
                 int endTime = pawCooldownRemainingToLoad;
-                player.getCooldowns().cooldowns.put(item.get(), new ItemCooldowns.CooldownInstance(startTime, endTime));
+                player.getCooldowns().cooldowns.put(player.getCooldowns().getCooldownGroup(item.get().getDefaultInstance()), new ItemCooldowns.CooldownInstance(startTime, endTime));
                 if (player instanceof ServerPlayer serverPlayer) {
-                    serverPlayer.connection.send(new MessageAddInProgressCooldown(item.get(), startTime, endTime));
+                    PacketDistributor.sendToPlayer(serverPlayer, new MessageAddInProgressCooldown(item.get(), startTime, endTime));
                 }
             }
         }

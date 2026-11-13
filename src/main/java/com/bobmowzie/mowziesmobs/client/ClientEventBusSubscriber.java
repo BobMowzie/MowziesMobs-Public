@@ -7,23 +7,16 @@ import com.bobmowzie.mowziesmobs.client.render.block.GongRenderer;
 import com.bobmowzie.mowziesmobs.client.render.entity.*;
 import com.bobmowzie.mowziesmobs.server.block.entity.BlockEntityHandler;
 import com.bobmowzie.mowziesmobs.server.entity.EntityHandler;
-import com.bobmowzie.mowziesmobs.server.entity.umvuthana.MaskType;
 import com.bobmowzie.mowziesmobs.server.inventory.ContainerHandler;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
 import net.minecraft.client.renderer.entity.EntityRenderers;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
-import net.neoforged.neoforge.client.event.ModelEvent;
-import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+import net.minecraft.client.gui.screens.MenuScreens;
 
-@EventBusSubscriber(bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+/** Called from {@link com.bobmowzie.mowziesmobs.MMClient}; vanilla register methods are opened by the access widener. */
 public class ClientEventBusSubscriber {
 
-    @SubscribeEvent
-    public static void onClientSetup(FMLClientSetupEvent event) {
-        event.enqueueWork(() -> {
+    public static void onClientSetup() {
+        {
             EntityRenderers.register(EntityHandler.BABY_FOLIAATH.get(), RenderFoliaathBaby::new);
             EntityRenderers.register(EntityHandler.FOLIAATH.get(), RenderFoliaath::new);
             EntityRenderers.register(EntityHandler.WROUGHTNAUT.get(), RenderWroughtnaut::new);
@@ -68,26 +61,12 @@ public class ClientEventBusSubscriber {
             EntityRenderers.register(EntityHandler.EARTH_SPIKE.get(), RenderEarthSpike::new);
 
             BlockEntityRenderers.register(BlockEntityHandler.GONG_BLOCK_ENTITY.get(), GongRenderer::new);
-        });
+        }
     }
 
-    @SubscribeEvent
-    public static void onRegisterMenuScreens(RegisterMenuScreensEvent event) {
-        event.register(ContainerHandler.CONTAINER_UMVUTHANA_TRADE.get(), GuiUmvuthanaTrade::new);
-        event.register(ContainerHandler.CONTAINER_UMVUTHI_TRADE.get(), GuiUmvuthiTrade::new);
-        event.register(ContainerHandler.CONTAINER_SCULPTOR_TRADE.get(), GuiSculptorTrade::new);
-    }
-
-    @SubscribeEvent
-    public static void onRegisterModels(ModelEvent.RegisterAdditional modelRegistryEvent) {
-        for (String item : MMModels.HAND_MODEL_ITEMS) {
-        	modelRegistryEvent.register(MMModels.prefixed(item + "_in_hand"));
-        }
-
-        for (MaskType type : MaskType.values()) {
-        	modelRegistryEvent.register(MMModels.prefixed("umvuthana_mask_" + type.name + "_frame"));
-        }
-
-        modelRegistryEvent.register(MMModels.prefixed("sol_visage_frame"));
+    public static void onRegisterMenuScreens() {
+        MenuScreens.register(ContainerHandler.CONTAINER_UMVUTHANA_TRADE.get(), GuiUmvuthanaTrade::new);
+        MenuScreens.register(ContainerHandler.CONTAINER_UMVUTHI_TRADE.get(), GuiUmvuthiTrade::new);
+        MenuScreens.register(ContainerHandler.CONTAINER_SCULPTOR_TRADE.get(), GuiSculptorTrade::new);
     }
 }

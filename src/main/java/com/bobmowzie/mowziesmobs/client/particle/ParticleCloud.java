@@ -14,7 +14,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.StringRepresentable;
-import net.neoforged.neoforge.network.codec.NeoForgeStreamCodecs;
+import com.bobmowzie.mowziesmobs.platform.network.NeoForgeStreamCodecs;
 import org.jetbrains.annotations.NotNull;
 
 /**
@@ -115,7 +115,7 @@ public class ParticleCloud extends TextureSheetParticle {
                 ).apply(instance, Data::new)
         );
 
-        public static final StreamCodec<RegistryFriendlyByteBuf, Data> STREAM_CODEC = NeoForgeStreamCodecs.composite(
+        public static final StreamCodec<RegistryFriendlyByteBuf, Data> STREAM_CODEC = StreamCodec.composite(
                 ByteBufCodecs.FLOAT, Data::red,
                 ByteBufCodecs.FLOAT, Data::green,
                 ByteBufCodecs.FLOAT, Data::blue,

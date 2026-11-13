@@ -87,7 +87,7 @@ import com.bobmowzie.mowziesmobs.platform.event.MMEvents;
 import com.bobmowzie.mowziesmobs.platform.event.BlockEvent;
 import com.bobmowzie.mowziesmobs.platform.event.EntityTickEvent;
 import com.bobmowzie.mowziesmobs.platform.event.PlayerTickEvent;
-import net.neoforged.neoforge.network.PacketDistributor;
+import com.bobmowzie.mowziesmobs.platform.network.PacketDistributor;
 
 import java.util.ArrayList;
 import java.util.List;
