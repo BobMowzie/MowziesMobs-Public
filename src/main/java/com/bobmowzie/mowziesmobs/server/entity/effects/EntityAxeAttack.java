@@ -41,7 +41,6 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.CommonHooks;
 import net.neoforged.neoforge.entity.PartEntity;
-import net.neoforged.neoforge.event.EventHooks;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
@@ -321,7 +320,6 @@ public class EntityAxeAttack extends EntityMagicEffect {
                     }
 
                     if (newStack.isEmpty()) {
-                        EventHooks.onPlayerDestroyItem(player, copy, InteractionHand.MAIN_HAND);
                         player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
                     }
                 }

@@ -27,7 +27,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
-import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import com.bobmowzie.mowziesmobs.platform.event.PlayerInteractEvent;
 import software.bernie.geckolib.animation.Animation;
 
 public class SpawnBoulderAbility extends PlayerAbility {

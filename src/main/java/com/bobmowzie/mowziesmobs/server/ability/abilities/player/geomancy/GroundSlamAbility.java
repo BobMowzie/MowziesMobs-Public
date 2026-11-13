@@ -12,7 +12,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import com.bobmowzie.mowziesmobs.platform.event.PlayerInteractEvent;
 import software.bernie.geckolib.animation.RawAnimation;
 
 public class GroundSlamAbility extends PlayerAbility {

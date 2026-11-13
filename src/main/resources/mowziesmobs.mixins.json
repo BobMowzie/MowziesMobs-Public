@@ -5,11 +5,17 @@
   "compatibilityLevel": "JAVA_25",
   "mixins": [
     "ArmorMaterialMixin",
-    "BlockBehaviourMixin"
+    "BlockBehaviourMixin",
+    "BlockItemMixin",
+    "EntityMixin",
+    "LivingEntityMixin",
+    "PlayerMixin",
+    "SpawnPlacementsMixin"
   ],
   "client": [
     "client.GeoModelMixin",
-    "client.HumanoidArmorLayerAccess"
+    "client.HumanoidArmorLayerAccess",
+    "client.MinecraftMixin"
   ],
   "injectors": {
     "defaultRequire": 1

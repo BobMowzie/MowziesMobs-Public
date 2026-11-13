@@ -4,11 +4,11 @@ import com.bobmowzie.mowziesmobs.server.capability.PlayerData;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
-import net.neoforged.neoforge.event.entity.living.LivingEvent;
-import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
-import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
-import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import com.bobmowzie.mowziesmobs.platform.event.LivingDamageEvent;
+import com.bobmowzie.mowziesmobs.platform.event.LivingEvent;
+import com.bobmowzie.mowziesmobs.platform.event.AttackEntityEvent;
+import com.bobmowzie.mowziesmobs.platform.event.PlayerInteractEvent;
+import com.bobmowzie.mowziesmobs.platform.event.PlayerTickEvent;
 
 import java.util.List;
 

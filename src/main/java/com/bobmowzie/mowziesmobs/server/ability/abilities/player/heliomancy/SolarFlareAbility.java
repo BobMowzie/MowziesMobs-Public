@@ -17,8 +17,8 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
-import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import com.bobmowzie.mowziesmobs.platform.event.AttackEntityEvent;
+import com.bobmowzie.mowziesmobs.platform.event.PlayerInteractEvent;
 import software.bernie.geckolib.animation.RawAnimation;
 
 import java.util.List;

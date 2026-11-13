@@ -11,7 +11,6 @@ import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.*;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.event.EventHooks;
 import org.jetbrains.annotations.NotNull;
 
 import org.jetbrains.annotations.Nullable;
@@ -32,7 +31,6 @@ public class ItemBlowgun extends BowItem {
 
             if (!itemstack.isEmpty()) {
                 int duration = this.getUseDuration(stack, entityLiving) - timeLeft;
-                duration = EventHooks.onArrowLoose(stack, level, player, duration, !itemstack.isEmpty());
 
                 if (duration < 0) {
                     return;

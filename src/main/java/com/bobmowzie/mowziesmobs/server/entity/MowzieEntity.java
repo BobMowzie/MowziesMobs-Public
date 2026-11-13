@@ -47,7 +47,6 @@ import net.minecraft.world.level.chunk.ChunkGeneratorStructureState;
 import net.minecraft.world.level.levelgen.structure.StructureSet;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.entity.IEntityWithComplexSpawn;
-import net.neoforged.neoforge.event.EventHooks;
 import com.bobmowzie.mowziesmobs.platform.DeferredHolder;
 import org.jetbrains.annotations.NotNull;
 
@@ -251,7 +250,6 @@ public abstract class MowzieEntity extends PathfinderMob implements IEntityWithC
 
     @Override // Copied from Mob class file
     public void checkDespawn() {
-        if (EventHooks.checkMobDespawn(this)) return;
         if (this.level().getDifficulty() == Difficulty.PEACEFUL && this.shouldDespawnInPeaceful()) {
             this.discard();
         } else if (!this.isPersistenceRequired() && !this.requiresCustomPersistence()) {

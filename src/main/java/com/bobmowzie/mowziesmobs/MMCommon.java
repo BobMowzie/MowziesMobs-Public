@@ -3,6 +3,7 @@ package com.bobmowzie.mowziesmobs;
 import com.bobmowzie.mowziesmobs.client.ClientProxy;
 import com.bobmowzie.mowziesmobs.client.model.tools.MowzieModelFactory;
 import com.bobmowzie.mowziesmobs.client.particle.ParticleHandler;
+import com.bobmowzie.mowziesmobs.platform.event.MMEvents;
 import com.bobmowzie.mowziesmobs.server.ServerEventHandler;
 import com.bobmowzie.mowziesmobs.server.ServerProxy;
 import com.bobmowzie.mowziesmobs.server.ability.AbilityCommonEventHandler;
@@ -91,6 +92,7 @@ public final class MMCommon implements ModInitializer {
 
         PROXY.init();
 
+        MMEvents.init();
         ServerEventHandler.register();
         AbilityCommonEventHandler.register();
 
