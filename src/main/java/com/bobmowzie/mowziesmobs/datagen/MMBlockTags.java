@@ -4,7 +4,7 @@ import com.bobmowzie.mowziesmobs.MMCommon;
 import com.bobmowzie.mowziesmobs.server.block.BlockHandler;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.block.Block;
@@ -203,6 +203,6 @@ public class MMBlockTags extends BlockTagsProvider {
     }
 
     private static TagKey<Block> key(String path) {
-        return BlockTags.create(ResourceLocation.fromNamespaceAndPath(MMCommon.MODID, path));
+        return BlockTags.create(Identifier.fromNamespaceAndPath(MMCommon.MODID, path));
     }
 }

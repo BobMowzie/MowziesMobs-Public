@@ -34,7 +34,7 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.LivingEntity;
@@ -55,7 +55,7 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 @EventBusSubscriber(value = Dist.CLIENT)
 public class ClientEventHandler {
-    private static final ResourceLocation FROZEN_BLUR = ResourceLocation.withDefaultNamespace("textures/misc/powder_snow_outline.png");
+    private static final Identifier FROZEN_BLUR = Identifier.withDefaultNamespace("textures/misc/powder_snow_outline.png");
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onHandRender(RenderHandEvent event) {
@@ -257,7 +257,7 @@ public class ClientEventHandler {
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onRenderBossBar(CustomizeGuiOverlayEvent.BossEventProgress event){
         if (!ConfigHandler.CLIENT.customBossBars.get()) return;
-        ResourceLocation bossRegistryName = ClientProxy.bossBarRegistryNames.getOrDefault(event.getBossEvent().getId(), null);
+        Identifier bossRegistryName = ClientProxy.bossBarRegistryNames.getOrDefault(event.getBossEvent().getId(), null);
         if (bossRegistryName == null) return;
         CustomBossBar customBossBar = CustomBossBar.customBossBars.getOrDefault(bossRegistryName, null);
         if (customBossBar == null) return;
@@ -266,7 +266,7 @@ public class ClientEventHandler {
         customBossBar.renderBossBar(event);
     }
 
-    private static ResourceLocation SCULPTOR_BLOCK_GLOW = ResourceLocation.fromNamespaceAndPath(MMCommon.MODID, "textures/entity/sculptor_highlight.png");
+    private static Identifier SCULPTOR_BLOCK_GLOW = Identifier.fromNamespaceAndPath(MMCommon.MODID, "textures/entity/sculptor_highlight.png");
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onRenderLevelStage(RenderLevelStageEvent event) {

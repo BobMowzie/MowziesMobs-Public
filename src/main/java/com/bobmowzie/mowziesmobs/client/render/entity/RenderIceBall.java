@@ -11,10 +11,10 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public class RenderIceBall extends EntityRenderer<EntityIceBall> {
-    public static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(MMCommon.MODID, "textures/effects/ice_ball.png");
+    public static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(MMCommon.MODID, "textures/effects/ice_ball.png");
     public ModelIceBall model;
 
     public RenderIceBall(EntityRendererProvider.Context mgr) {
@@ -23,7 +23,7 @@ public class RenderIceBall extends EntityRenderer<EntityIceBall> {
     }
 
     @Override
-    public ResourceLocation getTextureLocation(EntityIceBall entity) {
+    public Identifier getTextureLocation(EntityIceBall entity) {
         return TEXTURE;
     }
 

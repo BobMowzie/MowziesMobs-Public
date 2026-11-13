@@ -1,13 +1,14 @@
 package com.bobmowzie.mowziesmobs.server.advancement;
 
+import net.minecraft.core.registries.BuiltInRegistries;
 import com.bobmowzie.mowziesmobs.MMCommon;
 import net.minecraft.advancements.CriterionTrigger;
 import net.minecraft.core.registries.Registries;
-import net.neoforged.neoforge.registries.DeferredHolder;
-import net.neoforged.neoforge.registries.DeferredRegister;
+import com.bobmowzie.mowziesmobs.platform.DeferredHolder;
+import com.bobmowzie.mowziesmobs.platform.DeferredRegister;
 
 public class AdvancementHandler {
-    public static final DeferredRegister<CriterionTrigger<?>> MM_TRIGGERS = DeferredRegister.create(Registries.TRIGGER_TYPE, MMCommon.MODID);
+    public static final DeferredRegister<CriterionTrigger<?>> MM_TRIGGERS = DeferredRegister.create(BuiltInRegistries.TRIGGER_TYPE, MMCommon.MODID);
 
     public static final DeferredHolder<CriterionTrigger<?>, StealIceCrystalTrigger> STEAL_ICE_CRYSTAL_TRIGGER = MM_TRIGGERS.register("steal_ice_crystal", StealIceCrystalTrigger::new);
     public static final DeferredHolder<CriterionTrigger<?>, GrottolKillFortuneTrigger> GROTTOL_KILL_FORTUNE_TRIGGER = MM_TRIGGERS.register("kill_grottol_fortune", GrottolKillFortuneTrigger::new);

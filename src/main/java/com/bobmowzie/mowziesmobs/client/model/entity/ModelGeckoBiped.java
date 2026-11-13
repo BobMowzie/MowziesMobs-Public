@@ -9,7 +9,7 @@ import com.bobmowzie.mowziesmobs.server.capability.DataHandler;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.player.AbstractClientPlayer;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
@@ -17,7 +17,7 @@ import net.minecraft.world.entity.player.Player;
 import software.bernie.geckolib.cache.object.GeoBone;
 
 public class ModelGeckoBiped extends MowzieGeoModel<GeckoPlayer> {
-	private ResourceLocation textureLocation;
+	private Identifier textureLocation;
 
 	public boolean isSitting = false;
 	public boolean isChild = true;
@@ -31,17 +31,17 @@ public class ModelGeckoBiped extends MowzieGeoModel<GeckoPlayer> {
 	protected boolean useSmallArms = false;
 	
 	@Override
-	public ResourceLocation getAnimationResource(GeckoPlayer animatable) {
-		return ResourceLocation.fromNamespaceAndPath(MMCommon.MODID, "animations/animated_player.animation.json");
+	public Identifier getAnimationResource(GeckoPlayer animatable) {
+		return Identifier.fromNamespaceAndPath(MMCommon.MODID, "animations/animated_player.animation.json");
 	}
 
 	@Override
-	public ResourceLocation getModelResource(GeckoPlayer animatable) {
-		return ResourceLocation.fromNamespaceAndPath(MMCommon.MODID, "geo/animated_player.geo.json");
+	public Identifier getModelResource(GeckoPlayer animatable) {
+		return Identifier.fromNamespaceAndPath(MMCommon.MODID, "geo/animated_player.geo.json");
 	}
 
 	@Override
-	public ResourceLocation getTextureResource(GeckoPlayer animatable) {
+	public Identifier getTextureResource(GeckoPlayer animatable) {
 		return textureLocation;
 	}
 

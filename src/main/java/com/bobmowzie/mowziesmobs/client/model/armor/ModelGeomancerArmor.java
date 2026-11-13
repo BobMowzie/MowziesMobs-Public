@@ -3,7 +3,7 @@ package com.bobmowzie.mowziesmobs.client.model.armor;
 import com.bobmowzie.mowziesmobs.MMCommon;
 import com.bobmowzie.mowziesmobs.server.item.ItemGeomancerArmor;
 import net.minecraft.client.renderer.RenderType;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
@@ -14,22 +14,22 @@ import software.bernie.geckolib.model.GeoModel;
 
 public class ModelGeomancerArmor extends GeoModel<ItemGeomancerArmor> {
     @Override
-    public ResourceLocation getModelResource(ItemGeomancerArmor object) {
-        return ResourceLocation.fromNamespaceAndPath(MMCommon.MODID, "geo/geomancer_armor.geo.json");
+    public Identifier getModelResource(ItemGeomancerArmor object) {
+        return Identifier.fromNamespaceAndPath(MMCommon.MODID, "geo/geomancer_armor.geo.json");
     }
 
     @Override
-    public ResourceLocation getTextureResource(ItemGeomancerArmor object) {
-        return ResourceLocation.fromNamespaceAndPath(MMCommon.MODID, "textures/item/geomancer_armor.png");
+    public Identifier getTextureResource(ItemGeomancerArmor object) {
+        return Identifier.fromNamespaceAndPath(MMCommon.MODID, "textures/item/geomancer_armor.png");
     }
 
     @Override
-    public ResourceLocation getAnimationResource(ItemGeomancerArmor animatable) {
-        return ResourceLocation.fromNamespaceAndPath(MMCommon.MODID, "animations/empty.animation.json");
+    public Identifier getAnimationResource(ItemGeomancerArmor animatable) {
+        return Identifier.fromNamespaceAndPath(MMCommon.MODID, "animations/empty.animation.json");
     }
 
     @Override
-    public RenderType getRenderType(ItemGeomancerArmor animatable, ResourceLocation texture) {
+    public RenderType getRenderType(ItemGeomancerArmor animatable, Identifier texture) {
         return RenderType.entityCutoutNoCull(texture);
     }
 

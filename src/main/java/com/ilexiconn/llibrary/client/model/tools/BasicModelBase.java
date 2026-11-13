@@ -3,7 +3,7 @@ package com.ilexiconn.llibrary.client.model.tools;
 import com.google.common.collect.Lists;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.renderer.RenderType;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 
 import java.util.List;
@@ -18,7 +18,7 @@ public abstract class BasicModelBase<T extends Entity> extends EntityModel<T> {
         this(RenderType::entityCutoutNoCull);
     }
 
-    protected BasicModelBase(Function<ResourceLocation, RenderType> p_102613_) {
+    protected BasicModelBase(Function<Identifier, RenderType> p_102613_) {
         super(p_102613_);
     }
 

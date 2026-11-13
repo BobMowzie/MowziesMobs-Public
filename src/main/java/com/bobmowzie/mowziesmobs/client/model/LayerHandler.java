@@ -4,7 +4,7 @@ import com.bobmowzie.mowziesmobs.MMCommon;
 import com.bobmowzie.mowziesmobs.client.model.armor.WroughtHelmModel;
 import com.bobmowzie.mowziesmobs.client.render.block.GongRenderer;
 import net.minecraft.client.model.geom.ModelLayerLocation;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -22,6 +22,6 @@ public class LayerHandler {
     }
 
     private static ModelLayerLocation register(String model, String layer) {
-        return new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(MMCommon.MODID, model), layer);
+        return new ModelLayerLocation(Identifier.fromNamespaceAndPath(MMCommon.MODID, model), layer);
     }
 }

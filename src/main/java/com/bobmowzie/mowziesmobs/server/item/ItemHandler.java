@@ -1,5 +1,6 @@
 package com.bobmowzie.mowziesmobs.server.item;
 
+import net.minecraft.core.registries.BuiltInRegistries;
 import com.bobmowzie.mowziesmobs.MMCommon;
 import com.bobmowzie.mowziesmobs.server.config.ConfigHandler;
 import com.bobmowzie.mowziesmobs.server.entity.EntityHandler;
@@ -19,9 +20,9 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.*;
 import net.minecraft.world.level.block.DispenserBlock;
 import net.neoforged.neoforge.common.DeferredSpawnEggItem;
-import net.neoforged.neoforge.event.ModifyDefaultComponentsEvent;
-import net.neoforged.neoforge.registries.DeferredHolder;
-import net.neoforged.neoforge.registries.DeferredRegister;
+import net.fabricmc.fabric.api.item.v1.DefaultItemComponentEvents;
+import com.bobmowzie.mowziesmobs.platform.DeferredHolder;
+import com.bobmowzie.mowziesmobs.platform.DeferredRegister;
 
 public class ItemHandler {
     // Default attribute values
@@ -30,7 +31,7 @@ public class ItemHandler {
 
     public static Style TOOLTIP_STYLE = Style.EMPTY.withColor(TextColor.fromLegacyFormat(ChatFormatting.GRAY));
 
-    public static final DeferredRegister<Item> REG = DeferredRegister.create(Registries.ITEM, MMCommon.MODID);
+    public static final DeferredRegister<Item> REG = DeferredRegister.create(BuiltInRegistries.ITEM, MMCommon.MODID);
 
     public static final DeferredHolder<Item, ItemFoliaathSeed> FOLIAATH_SEED = REG.register("foliaath_seed", () -> new ItemFoliaathSeed(new Item.Properties()));
     public static final DeferredHolder<Item, ItemMobRemover> MOB_REMOVER = REG.register("mob_remover", () -> new ItemMobRemover(new Item.Properties()));
@@ -93,7 +94,7 @@ public class ItemHandler {
 
 
     // TODO: Some tools missing
-    public static void modifyComponents(ModifyDefaultComponentsEvent event) {
+    public static void modifyComponents(DefaultItemComponentEvents.ModifyContext event) {
         if (!ConfigHandler.COMMON_CONFIG.isLoaded()) {
             // Should only be the case for data generation
             MMCommon.LOGGER.error("Could not modify default components due to config not being loaded yet");

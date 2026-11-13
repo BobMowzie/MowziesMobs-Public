@@ -1,17 +1,17 @@
 package com.bobmowzie.mowziesmobs.server.creativetab;
 
+import net.minecraft.core.registries.BuiltInRegistries;
 import com.bobmowzie.mowziesmobs.MMCommon;
 import com.bobmowzie.mowziesmobs.server.item.ItemHandler;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.registries.DeferredHolder;
-import net.neoforged.neoforge.registries.DeferredRegister;
+import com.bobmowzie.mowziesmobs.platform.DeferredHolder;
+import com.bobmowzie.mowziesmobs.platform.DeferredRegister;
 
 public class CreativeTabHandler {
-    public static final DeferredRegister<CreativeModeTab> REG = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MMCommon.MODID);
+    public static final DeferredRegister<CreativeModeTab> REG = DeferredRegister.create(BuiltInRegistries.CREATIVE_MODE_TAB, MMCommon.MODID);
 
     public static DeferredHolder<CreativeModeTab, CreativeModeTab> CREATIVE_TAB = REG.register("mowziesmobs_tab", () -> CreativeModeTab.builder()
             .icon(() -> ItemHandler.LOGO.get().getDefaultInstance())
@@ -24,7 +24,7 @@ public class CreativeTabHandler {
             })
             .build());
 
-    public static void register(IEventBus eventBus) {
-        REG.register(eventBus);
+    public static void register() {
+        REG.register();
     }
 }

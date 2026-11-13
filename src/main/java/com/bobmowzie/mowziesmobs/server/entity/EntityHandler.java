@@ -1,5 +1,7 @@
 package com.bobmowzie.mowziesmobs.server.entity;
 
+import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import com.bobmowzie.mowziesmobs.MMCommon;
 import com.bobmowzie.mowziesmobs.server.entity.bluff.EntityBluff;
 import com.bobmowzie.mowziesmobs.server.entity.effects.*;
@@ -21,23 +23,22 @@ import com.bobmowzie.mowziesmobs.server.entity.wroughtnaut.EntityWroughtnaut;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.syncher.EntityDataSerializer;
+import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
-import net.neoforged.neoforge.registries.DeferredHolder;
-import net.neoforged.neoforge.registries.DeferredRegister;
-import net.neoforged.neoforge.registries.NeoForgeRegistries;
+import com.bobmowzie.mowziesmobs.platform.DeferredHolder;
+import com.bobmowzie.mowziesmobs.platform.DeferredRegister;
 
 import java.util.Optional;
 
-@EventBusSubscriber(bus = EventBusSubscriber.Bus.MOD)
 public class EntityHandler {
-    public static final DeferredRegister<EntityDataSerializer<?>> SERIALIZER_REG = DeferredRegister.create(NeoForgeRegistries.ENTITY_DATA_SERIALIZERS, MMCommon.MODID);
-    public static DeferredHolder<EntityDataSerializer<?>, EntityDataSerializer<Optional<Trade>>> OPTIONAL_TRADE = SERIALIZER_REG.register("optional_trade", () -> EntityDataSerializer.forValueType(Trade.STREAM_CODEC.apply(ByteBufCodecs::optional)));
+    public static final EntityDataSerializer<Optional<Trade>> OPTIONAL_TRADE = EntityDataSerializer.forValueType(Trade.STREAM_CODEC.apply(ByteBufCodecs::optional));
 
-    public static final DeferredRegister<EntityType<?>> REG = DeferredRegister.create(Registries.ENTITY_TYPE, MMCommon.MODID);
+    public static void registerDataSerializers() {
+        EntityDataSerializers.registerSerializer(OPTIONAL_TRADE);
+    }
+
+    public static final DeferredRegister<EntityType<?>> REG = DeferredRegister.create(BuiltInRegistries.ENTITY_TYPE, MMCommon.MODID);
 
     public static final DeferredHolder<EntityType<?>, EntityType<EntityFoliaath>> FOLIAATH = REG.register("foliaath", () -> EntityType.Builder.of(EntityFoliaath::new, MobCategory.MONSTER).sized(0.5f, 2.5f).clientTrackingRange(8).build(MMCommon.resource("foliaath").toString()));
     public static final DeferredHolder<EntityType<?>, EntityType<EntityBabyFoliaath>> BABY_FOLIAATH = REG.register("baby_foliaath", () -> EntityType.Builder.of(EntityBabyFoliaath::new, MobCategory.MONSTER).clientTrackingRange(8).sized(0.4f, 0.4f).clientTrackingRange(8).build(MMCommon.resource("baby_foliaath").toString()));
@@ -164,25 +165,24 @@ public class EntityHandler {
     }
     public static final DeferredHolder<EntityType<?>, EntityType<EntityEarthSpike>> EARTH_SPIKE = REG.register("earth_spike", () -> earthSpikeBuilder().sized(1f, 1f).build(MMCommon.resource("earth_spike").toString()));
 
-    @SubscribeEvent
-    public static void onCreateAttributes(EntityAttributeCreationEvent event) {
-        event.put(EntityHandler.FOLIAATH.get(), EntityFoliaath.createAttributes().build());
-        event.put(EntityHandler.BABY_FOLIAATH.get(), EntityBabyFoliaath.createAttributes().build());
-        event.put(EntityHandler.WROUGHTNAUT.get(), EntityWroughtnaut.createAttributes().build());
-        event.put(EntityHandler.UMVUTHANA_RAPTOR.get(), EntityUmvuthanaRaptor.createAttributes().build());
-        event.put(EntityHandler.UMVUTHANA_MINION.get(), EntityUmvuthana.createAttributes().build());
-        event.put(EntityHandler.UMVUTHANA_FOLLOWER_TO_PLAYER.get(), EntityUmvuthanaFollowerToPlayer.createAttributes().build());
-        event.put(EntityHandler.UMVUTHANA_CRANE_TO_PLAYER.get(), EntityUmvuthanaFollowerToPlayer.createAttributes().build());
-        event.put(EntityHandler.UMVUTHANA_FOLLOWER_TO_RAPTOR.get(), EntityUmvuthana.createAttributes().build());
-        event.put(EntityHandler.UMVUTHANA_CRANE.get(), EntityUmvuthana.createAttributes().build());
-        event.put(EntityHandler.UMVUTHI.get(), EntityUmvuthi.createAttributes().build());
-        event.put(EntityHandler.FROSTMAW.get(), EntityFrostmaw.createAttributes().build());
-        event.put(EntityHandler.NAGA.get(), EntityNaga.createAttributes().build());
-        event.put(EntityHandler.LANTERN.get(), EntityLantern.createAttributes().build());
-        event.put(EntityHandler.GROTTOL.get(), EntityGrottol.createAttributes().build());
-        event.put(EntityHandler.SCULPTOR.get(), EntitySculptor.createAttributes().build());
-        event.put(EntityHandler.BLUFF.get(), EntityBluff.createAttributes().build());
-        event.put(EntityHandler.ELOKOSA_FOLLOWER_TO_HOWLER.get(), EntityElokosa.createAttributes().build());
-        event.put(EntityHandler.ELOKOSA_HOWLER.get(), EntityElokosaHowler.createAttributes().build());
+    public static void registerAttributes() {
+        FabricDefaultAttributeRegistry.register(EntityHandler.FOLIAATH.get(), EntityFoliaath.createAttributes().build());
+        FabricDefaultAttributeRegistry.register(EntityHandler.BABY_FOLIAATH.get(), EntityBabyFoliaath.createAttributes().build());
+        FabricDefaultAttributeRegistry.register(EntityHandler.WROUGHTNAUT.get(), EntityWroughtnaut.createAttributes().build());
+        FabricDefaultAttributeRegistry.register(EntityHandler.UMVUTHANA_RAPTOR.get(), EntityUmvuthanaRaptor.createAttributes().build());
+        FabricDefaultAttributeRegistry.register(EntityHandler.UMVUTHANA_MINION.get(), EntityUmvuthana.createAttributes().build());
+        FabricDefaultAttributeRegistry.register(EntityHandler.UMVUTHANA_FOLLOWER_TO_PLAYER.get(), EntityUmvuthanaFollowerToPlayer.createAttributes().build());
+        FabricDefaultAttributeRegistry.register(EntityHandler.UMVUTHANA_CRANE_TO_PLAYER.get(), EntityUmvuthanaFollowerToPlayer.createAttributes().build());
+        FabricDefaultAttributeRegistry.register(EntityHandler.UMVUTHANA_FOLLOWER_TO_RAPTOR.get(), EntityUmvuthana.createAttributes().build());
+        FabricDefaultAttributeRegistry.register(EntityHandler.UMVUTHANA_CRANE.get(), EntityUmvuthana.createAttributes().build());
+        FabricDefaultAttributeRegistry.register(EntityHandler.UMVUTHI.get(), EntityUmvuthi.createAttributes().build());
+        FabricDefaultAttributeRegistry.register(EntityHandler.FROSTMAW.get(), EntityFrostmaw.createAttributes().build());
+        FabricDefaultAttributeRegistry.register(EntityHandler.NAGA.get(), EntityNaga.createAttributes().build());
+        FabricDefaultAttributeRegistry.register(EntityHandler.LANTERN.get(), EntityLantern.createAttributes().build());
+        FabricDefaultAttributeRegistry.register(EntityHandler.GROTTOL.get(), EntityGrottol.createAttributes().build());
+        FabricDefaultAttributeRegistry.register(EntityHandler.SCULPTOR.get(), EntitySculptor.createAttributes().build());
+        FabricDefaultAttributeRegistry.register(EntityHandler.BLUFF.get(), EntityBluff.createAttributes().build());
+        FabricDefaultAttributeRegistry.register(EntityHandler.ELOKOSA_FOLLOWER_TO_HOWLER.get(), EntityElokosa.createAttributes().build());
+        FabricDefaultAttributeRegistry.register(EntityHandler.ELOKOSA_HOWLER.get(), EntityElokosaHowler.createAttributes().build());
     }
 }

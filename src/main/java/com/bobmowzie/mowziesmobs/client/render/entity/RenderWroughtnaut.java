@@ -13,7 +13,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
@@ -21,7 +21,7 @@ import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 
 public class RenderWroughtnaut extends MobRenderer<EntityWroughtnaut, ModelWroughtnaut<EntityWroughtnaut>> {
-    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(MMCommon.MODID, "textures/entity/wroughtnaut.png");
+    private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(MMCommon.MODID, "textures/entity/wroughtnaut.png");
 
     public RenderWroughtnaut(EntityRendererProvider.Context mgr) {
         super(mgr, new ModelWroughtnaut<>(), 1.0F);
@@ -59,7 +59,7 @@ public class RenderWroughtnaut extends MobRenderer<EntityWroughtnaut, ModelWroug
     }
 
     @Override
-    public ResourceLocation getTextureLocation(EntityWroughtnaut entity) {
+    public Identifier getTextureLocation(EntityWroughtnaut entity) {
         return RenderWroughtnaut.TEXTURE;
     }
 }

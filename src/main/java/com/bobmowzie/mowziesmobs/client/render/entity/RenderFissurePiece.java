@@ -13,7 +13,7 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
@@ -30,13 +30,13 @@ import java.util.Optional;
 import java.util.OptionalDouble;
 
 public class RenderFissurePiece extends EntityRenderer<EntityFissurePiece> {
-    private static final ResourceLocation TEXTURE0 = MMCommon.resource("textures/particle/crack_0.png");
-    private static final ResourceLocation TEXTURE1 = MMCommon.resource("textures/particle/crack_1.png");
-    private static final ResourceLocation TEXTURE2 = MMCommon.resource("textures/particle/crack_2.png");
-    private static final ResourceLocation TEXTURE3 = MMCommon.resource("textures/particle/crack_3.png");
-    private static final ResourceLocation TEXTURE4 = MMCommon.resource("textures/particle/crack_4.png");
-    private static final ResourceLocation TEXTURE5 = MMCommon.resource("textures/particle/crack_5.png");
-    private static final ResourceLocation[] TEXTURES = new ResourceLocation[] {
+    private static final Identifier TEXTURE0 = MMCommon.resource("textures/particle/crack_0.png");
+    private static final Identifier TEXTURE1 = MMCommon.resource("textures/particle/crack_1.png");
+    private static final Identifier TEXTURE2 = MMCommon.resource("textures/particle/crack_2.png");
+    private static final Identifier TEXTURE3 = MMCommon.resource("textures/particle/crack_3.png");
+    private static final Identifier TEXTURE4 = MMCommon.resource("textures/particle/crack_4.png");
+    private static final Identifier TEXTURE5 = MMCommon.resource("textures/particle/crack_5.png");
+    private static final Identifier[] TEXTURES = new Identifier[] {
             TEXTURE0,
             TEXTURE1,
             TEXTURE2,
@@ -51,7 +51,7 @@ public class RenderFissurePiece extends EntityRenderer<EntityFissurePiece> {
     }
 
     @Override
-    public ResourceLocation getTextureLocation(EntityFissurePiece entity) {
+    public Identifier getTextureLocation(EntityFissurePiece entity) {
         int fullGrownTick = EntityFissure.TICKS_PER_PIECE;
         if (entity.getGrowTick() < fullGrownTick) {
             int whichTex = (int) (5 * (double) entity.getGrowTick() / (double) fullGrownTick);

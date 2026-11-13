@@ -41,7 +41,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
@@ -190,11 +190,11 @@ public abstract class EntityElokosa extends MowzieGeckoEntity implements Enemy {
     protected MowzieAnimationController<MowzieGeckoEntity> walkRunController = new MowzieAnimationController<>(this, "walk_run_controller", 4, this::predicateWalkRun, 0);
     protected MowzieAnimationController<MowzieGeckoEntity> jawScreamController = new MowzieAnimationController<>(this, "jaw_scream_controller", 0, this::predicateJawScream, 0);
 
-    private static final ResourceLocation DAY_SPEED_MODIFIER_ID = ResourceLocation.withDefaultNamespace("day_form_speed");
+    private static final Identifier DAY_SPEED_MODIFIER_ID = Identifier.withDefaultNamespace("day_form_speed");
     private static final AttributeModifier SPEED_MODIFIER_DAY = new AttributeModifier(
             DAY_SPEED_MODIFIER_ID, -0.03F, AttributeModifier.Operation.ADD_VALUE
     );
-    private static final ResourceLocation DAY_HEALTH_MODIFIER_ID = ResourceLocation.withDefaultNamespace("day_form_health");
+    private static final Identifier DAY_HEALTH_MODIFIER_ID = Identifier.withDefaultNamespace("day_form_health");
     private static final AttributeModifier HEALTH_MODIFIER_DAY = new AttributeModifier(
             DAY_HEALTH_MODIFIER_ID, -14F, AttributeModifier.Operation.ADD_VALUE
     );

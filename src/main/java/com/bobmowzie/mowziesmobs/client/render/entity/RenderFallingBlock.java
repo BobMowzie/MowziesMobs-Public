@@ -9,7 +9,7 @@ import net.minecraft.client.renderer.block.BlockRenderDispatcher;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 
 public class RenderFallingBlock extends EntityRenderer<EntityFallingBlock> {
@@ -36,7 +36,7 @@ public class RenderFallingBlock extends EntityRenderer<EntityFallingBlock> {
     }
 
     @Override
-    public ResourceLocation getTextureLocation(EntityFallingBlock entity) {
+    public Identifier getTextureLocation(EntityFallingBlock entity) {
         return null;
     }
 }

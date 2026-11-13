@@ -4,7 +4,7 @@ import com.bobmowzie.mowziesmobs.MMCommon;
 import com.bobmowzie.mowziesmobs.client.model.tools.geckolib.MowzieGeoBone;
 import com.bobmowzie.mowziesmobs.client.model.tools.geckolib.MowzieGeoModel;
 import com.bobmowzie.mowziesmobs.server.entity.bluff.EntityBluff;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import software.bernie.geckolib.animation.AnimationState;
 import software.bernie.geckolib.constant.DataTickets;
@@ -16,17 +16,17 @@ public class ModelBluff extends MowzieGeoModel<EntityBluff> {
     }
 
     @Override
-    public ResourceLocation getModelResource(EntityBluff object) {
+    public Identifier getModelResource(EntityBluff object) {
         return MMCommon.resource("geo/bluff.geo.json");
     }
 
     @Override
-    public ResourceLocation getTextureResource(EntityBluff object) {
+    public Identifier getTextureResource(EntityBluff object) {
         return MMCommon.resource("textures/entity/bluff.png");
     }
 
     @Override
-    public ResourceLocation getAnimationResource(EntityBluff object) {
+    public Identifier getAnimationResource(EntityBluff object) {
         return MMCommon.resource("animations/bluff.animation.json");
     }
 

@@ -40,7 +40,7 @@ import com.bobmowzie.mowziesmobs.server.sound.MMSounds;
 import com.bobmowzie.mowziesmobs.server.world.feature.structure.StructureTypeHandler;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.stats.Stats;
 import net.minecraft.tags.BlockTags;
@@ -139,9 +139,9 @@ public final class ServerEventHandler {
         }
     }
 
-    private static final ResourceLocation GEOMANCY_BELT_DEFENSE = ResourceLocation.fromNamespaceAndPath(MMCommon.MODID, "geomancy_belt_defense_boost");
+    private static final Identifier GEOMANCY_BELT_DEFENSE = Identifier.fromNamespaceAndPath(MMCommon.MODID, "geomancy_belt_defense_boost");
     private static final AttributeModifier DEFENSE_MODIFIER_BELT = new AttributeModifier(GEOMANCY_BELT_DEFENSE, 4D, AttributeModifier.Operation.ADD_VALUE);
-    private static final ResourceLocation GEOMANCY_BELT_KNOCKBACK_RESISTANCE = ResourceLocation.fromNamespaceAndPath(MMCommon.MODID, "geomancy_belt_knockback_resistance_boost");
+    private static final Identifier GEOMANCY_BELT_KNOCKBACK_RESISTANCE = Identifier.fromNamespaceAndPath(MMCommon.MODID, "geomancy_belt_knockback_resistance_boost");
     private static final AttributeModifier KNOCKBACK_MODIFIER_BELT = new AttributeModifier(GEOMANCY_BELT_KNOCKBACK_RESISTANCE, 1D, AttributeModifier.Operation.ADD_VALUE);
 
     @SubscribeEvent
@@ -762,7 +762,7 @@ public final class ServerEventHandler {
 //        }
 //    }
 
-    private static final AttributeModifier ATTACK_MODIFIER_BEADS = new AttributeModifier(ResourceLocation.fromNamespaceAndPath(MMCommon.MODID, "geomancy_beads_attack_boost"), 3D, AttributeModifier.Operation.ADD_VALUE);
+    private static final AttributeModifier ATTACK_MODIFIER_BEADS = new AttributeModifier(Identifier.fromNamespaceAndPath(MMCommon.MODID, "geomancy_beads_attack_boost"), 3D, AttributeModifier.Operation.ADD_VALUE);
 
     @SubscribeEvent
     public void onEquipmentChanged(LivingEquipmentChangeEvent event) {

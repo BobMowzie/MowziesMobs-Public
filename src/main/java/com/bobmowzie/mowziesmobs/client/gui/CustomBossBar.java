@@ -8,7 +8,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.BossEvent;
 import net.neoforged.neoforge.client.event.CustomizeGuiOverlayEvent;
 
@@ -16,7 +16,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class CustomBossBar {
-    public static Map<ResourceLocation, CustomBossBar> customBossBars = new HashMap<>();
+    public static Map<Identifier, CustomBossBar> customBossBars = new HashMap<>();
     static {
         customBossBars.put(BuiltInRegistries.ENTITY_TYPE.getKey(EntityHandler.UMVUTHI.get()), new CustomBossBar(
                 MMCommon.resource("textures/gui/boss_bar/umvuthi_bar_base.png"),
@@ -32,8 +32,8 @@ public class CustomBossBar {
                 4, 8, 5, -5, -6, 256, 16, 25, ChatFormatting.RED));
     }
 
-    private final ResourceLocation baseTexture;
-    private final ResourceLocation overlayTexture;
+    private final Identifier baseTexture;
+    private final Identifier overlayTexture;
     private final boolean hasOverlay;
 
     private final int baseHeight;
@@ -48,7 +48,7 @@ public class CustomBossBar {
 
     private final ChatFormatting textColor;
 
-    public CustomBossBar(ResourceLocation baseTexture, ResourceLocation overlayTexture, int baseHeight, int baseTextureHeight, int baseOffsetY, int overlayOffsetX, int overlayOffsetY, int overlayWidth, int overlayHeight, int verticalIncrement, ChatFormatting textColor) {
+    public CustomBossBar(Identifier baseTexture, Identifier overlayTexture, int baseHeight, int baseTextureHeight, int baseOffsetY, int overlayOffsetX, int overlayOffsetY, int overlayWidth, int overlayHeight, int verticalIncrement, ChatFormatting textColor) {
         this.baseTexture = baseTexture;
         this.overlayTexture = overlayTexture;
         this.hasOverlay = overlayTexture != null;
@@ -63,11 +63,11 @@ public class CustomBossBar {
         this.textColor = textColor;
     }
 
-    public ResourceLocation getBaseTexture() {
+    public Identifier getBaseTexture() {
         return baseTexture;
     }
 
-    public ResourceLocation getOverlayTexture() {
+    public Identifier getOverlayTexture() {
         return overlayTexture;
     }
 

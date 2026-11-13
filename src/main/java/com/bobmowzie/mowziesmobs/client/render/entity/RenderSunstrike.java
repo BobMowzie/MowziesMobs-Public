@@ -13,7 +13,7 @@ import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -25,7 +25,7 @@ import org.joml.Matrix4f;
 import java.util.Random;
 
 public class RenderSunstrike extends EntityRenderer<EntitySunstrike> {
-    public static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(MMCommon.MODID, "textures/effects/sunstrike.png");
+    public static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(MMCommon.MODID, "textures/effects/sunstrike.png");
     private static final Random RANDOMIZER = new Random(0);
     private static final float TEXTURE_WIDTH = 256;
     private static final float TEXTURE_HEIGHT = 32;
@@ -54,7 +54,7 @@ public class RenderSunstrike extends EntityRenderer<EntitySunstrike> {
     }
 
     @Override
-    public ResourceLocation getTextureLocation(EntitySunstrike entity) {
+    public Identifier getTextureLocation(EntitySunstrike entity) {
         return RenderSunstrike.TEXTURE;
     }
 

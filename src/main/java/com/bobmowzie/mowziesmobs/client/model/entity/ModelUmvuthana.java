@@ -5,7 +5,7 @@ import com.bobmowzie.mowziesmobs.client.model.tools.geckolib.MowzieGeoBone;
 import com.bobmowzie.mowziesmobs.client.model.tools.geckolib.MowzieGeoModel;
 import com.bobmowzie.mowziesmobs.server.entity.umvuthana.EntityUmvuthana;
 import com.bobmowzie.mowziesmobs.server.entity.umvuthana.MaskType;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import software.bernie.geckolib.animation.AnimationState;
 import software.bernie.geckolib.constant.DataTickets;
@@ -17,19 +17,19 @@ public class ModelUmvuthana extends MowzieGeoModel<EntityUmvuthana> {
     }
 
     @Override
-    public ResourceLocation getModelResource(EntityUmvuthana object) {
-        return ResourceLocation.fromNamespaceAndPath(MMCommon.MODID, "geo/umvuthana.geo.json");
+    public Identifier getModelResource(EntityUmvuthana object) {
+        return Identifier.fromNamespaceAndPath(MMCommon.MODID, "geo/umvuthana.geo.json");
     }
 
     @Override
-    public ResourceLocation getTextureResource(EntityUmvuthana entity) {
+    public Identifier getTextureResource(EntityUmvuthana entity) {
         boolean isElite = entity.getMaskType() == MaskType.FAITH || entity.getMaskType() == MaskType.FURY;
-        return ResourceLocation.fromNamespaceAndPath(MMCommon.MODID, isElite ? "textures/entity/umvuthana_elite.png" : "textures/entity/umvuthana.png");
+        return Identifier.fromNamespaceAndPath(MMCommon.MODID, isElite ? "textures/entity/umvuthana_elite.png" : "textures/entity/umvuthana.png");
     }
 
     @Override
-    public ResourceLocation getAnimationResource(EntityUmvuthana object) {
-        return ResourceLocation.fromNamespaceAndPath(MMCommon.MODID, "animations/umvuthana.animation.json");
+    public Identifier getAnimationResource(EntityUmvuthana object) {
+        return Identifier.fromNamespaceAndPath(MMCommon.MODID, "animations/umvuthana.animation.json");
     }
 
     @Override

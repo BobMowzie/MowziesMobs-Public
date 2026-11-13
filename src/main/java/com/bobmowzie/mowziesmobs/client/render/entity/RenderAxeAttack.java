@@ -12,7 +12,7 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import org.joml.AxisAngle4f;
@@ -20,7 +20,7 @@ import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 public class RenderAxeAttack extends EntityRenderer<EntityAxeAttack> {
-    public static ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(MMCommon.MODID, "textures/entity/wroughtnaut.png");
+    public static Identifier TEXTURE = Identifier.fromNamespaceAndPath(MMCommon.MODID, "textures/entity/wroughtnaut.png");
 
     ModelAxeAttack model;
 
@@ -30,7 +30,7 @@ public class RenderAxeAttack extends EntityRenderer<EntityAxeAttack> {
     }
 
     @Override
-    public ResourceLocation getTextureLocation(EntityAxeAttack entity) {
+    public Identifier getTextureLocation(EntityAxeAttack entity) {
         return TEXTURE;
     }
 

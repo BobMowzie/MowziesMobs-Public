@@ -5,16 +5,16 @@ import com.bobmowzie.mowziesmobs.client.model.entity.ModelGrottol;
 import com.bobmowzie.mowziesmobs.server.entity.grottol.EntityGrottol;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * Created by BobMowzie on 5/8/2017.
  */
 public class RenderGrottol extends MobRenderer<EntityGrottol, ModelGrottol<EntityGrottol>> {
-    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(MMCommon.MODID, "textures/entity/grottol.png");
-    private static final ResourceLocation TEXTURE_DEEPSLATE = ResourceLocation.fromNamespaceAndPath(MMCommon.MODID, "textures/entity/grottol_deepslate.png");
-    private static final ResourceLocation TEXTURE_BLACKPINK = ResourceLocation.fromNamespaceAndPath(MMCommon.MODID, "textures/entity/grottol_blackpink.png");
-    private static final ResourceLocation TEXTURE_DEEPSLATE_BLACKPINK = ResourceLocation.fromNamespaceAndPath(MMCommon.MODID, "textures/entity/grottol_deepslate_blackpink.png");
+    private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(MMCommon.MODID, "textures/entity/grottol.png");
+    private static final Identifier TEXTURE_DEEPSLATE = Identifier.fromNamespaceAndPath(MMCommon.MODID, "textures/entity/grottol_deepslate.png");
+    private static final Identifier TEXTURE_BLACKPINK = Identifier.fromNamespaceAndPath(MMCommon.MODID, "textures/entity/grottol_blackpink.png");
+    private static final Identifier TEXTURE_DEEPSLATE_BLACKPINK = Identifier.fromNamespaceAndPath(MMCommon.MODID, "textures/entity/grottol_deepslate_blackpink.png");
 
     public RenderGrottol(EntityRendererProvider.Context mgr) {
         super(mgr, new ModelGrottol<>(), 0.6f);
@@ -26,7 +26,7 @@ public class RenderGrottol extends MobRenderer<EntityGrottol, ModelGrottol<Entit
     }
 
     @Override
-    public ResourceLocation getTextureLocation(EntityGrottol entity) {
+    public Identifier getTextureLocation(EntityGrottol entity) {
         if (entity.getBlackpink()) {
             return entity.getDeepslate() ? RenderGrottol.TEXTURE_DEEPSLATE_BLACKPINK : RenderGrottol.TEXTURE_BLACKPINK;
         } else {

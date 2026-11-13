@@ -5,7 +5,7 @@ import com.bobmowzie.mowziesmobs.client.model.tools.RigUtils;
 import com.bobmowzie.mowziesmobs.client.model.tools.geckolib.MowzieGeoBone;
 import com.bobmowzie.mowziesmobs.client.model.tools.geckolib.MowzieGeoModel;
 import com.bobmowzie.mowziesmobs.server.entity.sculptor.EntitySculptor;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
@@ -29,18 +29,18 @@ public class ModelSculptor extends MowzieGeoModel<EntitySculptor> {
     }
 
     @Override
-    public ResourceLocation getModelResource(EntitySculptor object) {
-        return ResourceLocation.fromNamespaceAndPath(MMCommon.MODID, "geo/sculptor.geo.json");
+    public Identifier getModelResource(EntitySculptor object) {
+        return Identifier.fromNamespaceAndPath(MMCommon.MODID, "geo/sculptor.geo.json");
     }
 
     @Override
-    public ResourceLocation getTextureResource(EntitySculptor object) {
-        return ResourceLocation.fromNamespaceAndPath(MMCommon.MODID, "textures/entity/sculptor.png");
+    public Identifier getTextureResource(EntitySculptor object) {
+        return Identifier.fromNamespaceAndPath(MMCommon.MODID, "textures/entity/sculptor.png");
     }
 
     @Override
-    public ResourceLocation getAnimationResource(EntitySculptor object) {
-        return ResourceLocation.fromNamespaceAndPath(MMCommon.MODID, "animations/sculptor.animation.json");
+    public Identifier getAnimationResource(EntitySculptor object) {
+        return Identifier.fromNamespaceAndPath(MMCommon.MODID, "animations/sculptor.animation.json");
     }
 
     @Override

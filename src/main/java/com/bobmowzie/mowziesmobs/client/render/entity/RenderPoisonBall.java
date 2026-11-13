@@ -11,10 +11,10 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public class RenderPoisonBall extends EntityRenderer<EntityPoisonBall> {
-    public static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(MMCommon.MODID, "textures/effects/poison_ball.png");
+    public static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(MMCommon.MODID, "textures/effects/poison_ball.png");
     public ModelPoisonBall model;
 
     public RenderPoisonBall(EntityRendererProvider.Context mgr) {
@@ -23,7 +23,7 @@ public class RenderPoisonBall extends EntityRenderer<EntityPoisonBall> {
     }
 
     @Override
-    public ResourceLocation getTextureLocation(EntityPoisonBall entity) {
+    public Identifier getTextureLocation(EntityPoisonBall entity) {
         return TEXTURE;
     }
 

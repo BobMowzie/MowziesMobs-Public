@@ -14,7 +14,7 @@ import net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.model.ModelManager;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ArmorItem;
@@ -69,7 +69,7 @@ public class GeckoArmorLayer<T extends LivingEntity, M extends HumanoidModel<T>,
                     int tintColor = extensions.getArmorLayerTintColor(itemstack, livingEntity, armormaterial$layer, layerIdx, fallbackColor);
 
                     if (tintColor != 0) {
-                        ResourceLocation texture = ClientHooks.getArmorTexture(livingEntity, itemstack, armormaterial$layer, usesInnerModel, slot);
+                        Identifier texture = ClientHooks.getArmorTexture(livingEntity, itemstack, armormaterial$layer, usesInnerModel, slot);
                         renderModel(poseStack, bufferSource, packedLight, model, tintColor, texture);
                     }
                 }
@@ -89,7 +89,7 @@ public class GeckoArmorLayer<T extends LivingEntity, M extends HumanoidModel<T>,
         }
     }
 
-    private void renderModel(PoseStack poseStack, MultiBufferSource buffer, int packedLight, Model model, int color, ResourceLocation armorResource) {
+    private void renderModel(PoseStack poseStack, MultiBufferSource buffer, int packedLight, Model model, int color, Identifier armorResource) {
         VertexConsumer vertexconsumer = buffer.getBuffer(RenderType.armorCutoutNoCull(armorResource));
 
         // Custom logic

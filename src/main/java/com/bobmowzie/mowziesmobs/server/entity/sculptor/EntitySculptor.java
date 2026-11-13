@@ -44,7 +44,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -289,7 +289,7 @@ public class EntitySculptor extends MowzieGeckoEntity {
     @Override
     protected void defineSynchedData(@NotNull SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
-        builder.define(DESIRES, new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.tryParse(ConfigHandler.COMMON.MOBS.SCULPTOR.whichItem.get())), ConfigHandler.COMMON.MOBS.SCULPTOR.howMany.get()));
+        builder.define(DESIRES, new ItemStack(BuiltInRegistries.ITEM.get(Identifier.tryParse(ConfigHandler.COMMON.MOBS.SCULPTOR.whichItem.get())), ConfigHandler.COMMON.MOBS.SCULPTOR.howMany.get()));
         builder.define(IS_TRADING, false);
         builder.define(IS_FIGHTING, false);
         builder.define(TESTING_PLAYER, Optional.empty());

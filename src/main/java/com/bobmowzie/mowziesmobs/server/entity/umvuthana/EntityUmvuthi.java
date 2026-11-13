@@ -51,7 +51,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.players.OldUsersConverter;
 import net.minecraft.sounds.SoundEvent;
@@ -629,7 +629,7 @@ public class EntityUmvuthi extends MowzieGeckoEntity implements LeaderSunstrikeI
         builder.define(DIRECTION, 0);
         builder.define(DIALOGUE, 0);
         builder.define(ANGRY, false);
-        builder.define(DESIRES, new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.tryParse(ConfigHandler.COMMON.MOBS.UMVUTHI.whichItem.get())), ConfigHandler.COMMON.MOBS.UMVUTHI.howMany.get()));
+        builder.define(DESIRES, new ItemStack(BuiltInRegistries.ITEM.get(Identifier.tryParse(ConfigHandler.COMMON.MOBS.UMVUTHI.whichItem.get())), ConfigHandler.COMMON.MOBS.UMVUTHI.howMany.get()));
         builder.define(TRADED_PLAYERS, new CompoundTag());
         builder.define(HEALTH_LOST, 0.f);
         builder.define(MISBEHAVED_PLAYER, Optional.empty());

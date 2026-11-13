@@ -10,7 +10,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.phys.Vec3;
 
@@ -18,7 +18,7 @@ import net.minecraft.world.phys.Vec3;
  * Created by BobMowzie on 5/8/2017.
  */
 public class RenderFrostmaw extends MobRenderer<EntityFrostmaw, ModelFrostmaw<EntityFrostmaw>> {
-    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(MMCommon.MODID, "textures/entity/frostmaw.png");
+    private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(MMCommon.MODID, "textures/entity/frostmaw.png");
 
     public RenderFrostmaw(EntityRendererProvider.Context mgr) {
         super(mgr, new ModelFrostmaw<>(), 3.5f);
@@ -32,7 +32,7 @@ public class RenderFrostmaw extends MobRenderer<EntityFrostmaw, ModelFrostmaw<En
     }
 
     @Override
-    public ResourceLocation getTextureLocation(EntityFrostmaw entity) {
+    public Identifier getTextureLocation(EntityFrostmaw entity) {
         return RenderFrostmaw.TEXTURE;
     }
 

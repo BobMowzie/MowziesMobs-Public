@@ -22,7 +22,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.EntityType;
@@ -98,7 +98,7 @@ public abstract class EntityGeomancyBase extends EntityMagicEffect implements Ge
                     baseBlockString += "s";
                 }
                 Registry<Block> blockRegistry = level().registryAccess().registryOrThrow(Registries.BLOCK);
-                Optional<Block> optional = blockRegistry.getOptional(ResourceLocation.tryParse(baseBlockString));
+                Optional<Block> optional = blockRegistry.getOptional(Identifier.tryParse(baseBlockString));
                 if (optional.isPresent()) {
                     blockState = optional.get().defaultBlockState();
                 }

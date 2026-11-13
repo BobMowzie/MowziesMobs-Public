@@ -10,12 +10,12 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.FastColor;
 import net.minecraft.world.entity.LivingEntity;
 
 public class SunblockLayer<T extends LivingEntity, M extends EntityModel<T>> extends RenderLayer<T,M> {
-    private static final ResourceLocation SUNBLOCK_ARMOR = ResourceLocation.fromNamespaceAndPath(MMCommon.MODID, "textures/entity/sunblock_glow.png");
+    private static final Identifier SUNBLOCK_ARMOR = Identifier.fromNamespaceAndPath(MMCommon.MODID, "textures/entity/sunblock_glow.png");
 
     public SunblockLayer(RenderLayerParent<T, M> entityRendererIn) {
         super(entityRendererIn);
@@ -37,7 +37,7 @@ public class SunblockLayer<T extends LivingEntity, M extends EntityModel<T>> ext
         return p_225634_1_ * 0.02F;
     }
 
-    protected ResourceLocation getTextureLocation() {
+    protected Identifier getTextureLocation() {
         return SUNBLOCK_ARMOR;
     }
 }

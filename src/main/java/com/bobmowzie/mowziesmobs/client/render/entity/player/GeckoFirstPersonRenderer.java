@@ -17,7 +17,7 @@ import net.minecraft.client.renderer.ItemInHandRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
@@ -160,7 +160,7 @@ public class GeckoFirstPersonRenderer extends ItemInHandRenderer implements GeoR
     }
 
     @Override
-    public ResourceLocation getTextureLocation(GeckoPlayer geckoPlayer) {
+    public Identifier getTextureLocation(GeckoPlayer geckoPlayer) {
         return ((AbstractClientPlayer)geckoPlayer.getPlayer()).getSkin().texture();
     }
 

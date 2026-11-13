@@ -11,7 +11,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.cache.object.GeoBone;
@@ -20,8 +20,8 @@ import software.bernie.geckolib.util.Color;
 import java.util.Optional;
 
 public class RenderSculptor extends MowzieGeoEntityRenderer<EntitySculptor> {
-    public final ResourceLocation staff_geo_location = ResourceLocation.fromNamespaceAndPath(MMCommon.MODID, "geo/sculptor_staff.geo.json");
-    public final ResourceLocation staff_tex_location = ResourceLocation.fromNamespaceAndPath(MMCommon.MODID, "textures/item/sculptor_staff.png");
+    public final Identifier staff_geo_location = Identifier.fromNamespaceAndPath(MMCommon.MODID, "geo/sculptor_staff.geo.json");
+    public final Identifier staff_tex_location = Identifier.fromNamespaceAndPath(MMCommon.MODID, "textures/item/sculptor_staff.png");
 
     public RenderSculptor(EntityRendererProvider.Context renderManager) {
         super(renderManager, new ModelSculptor());
@@ -83,7 +83,7 @@ public class RenderSculptor extends MowzieGeoEntityRenderer<EntitySculptor> {
     }
 
     @Override
-    public RenderType getRenderType(EntitySculptor animatable, ResourceLocation texture, @Nullable MultiBufferSource bufferSource, float partialTick) {
+    public RenderType getRenderType(EntitySculptor animatable, Identifier texture, @Nullable MultiBufferSource bufferSource, float partialTick) {
         if (animatable.disappearController > 0) {
             return RenderType.entityTranslucent(texture);
         }

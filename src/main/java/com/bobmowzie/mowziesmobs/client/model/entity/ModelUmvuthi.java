@@ -6,7 +6,7 @@ import com.bobmowzie.mowziesmobs.client.model.tools.geckolib.MowzieGeoModel;
 import com.bobmowzie.mowziesmobs.client.render.entity.RenderUmvuthi;
 import com.bobmowzie.mowziesmobs.server.entity.umvuthana.EntityUmvuthi;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import org.apache.commons.lang3.tuple.Triple;
 import software.bernie.geckolib.animation.AnimationState;
@@ -22,18 +22,18 @@ public class ModelUmvuthi extends MowzieGeoModel<EntityUmvuthi> {
     }
 
     @Override
-    public ResourceLocation getModelResource(EntityUmvuthi object) {
-        return ResourceLocation.fromNamespaceAndPath(MMCommon.MODID, "geo/umvuthi.geo.json");
+    public Identifier getModelResource(EntityUmvuthi object) {
+        return Identifier.fromNamespaceAndPath(MMCommon.MODID, "geo/umvuthi.geo.json");
     }
 
     @Override
-    public ResourceLocation getTextureResource(EntityUmvuthi object) {
+    public Identifier getTextureResource(EntityUmvuthi object) {
         return RenderUmvuthi.TEXTURE;
     }
 
     @Override
-    public ResourceLocation getAnimationResource(EntityUmvuthi object) {
-        return ResourceLocation.fromNamespaceAndPath(MMCommon.MODID, "animations/umvuthi.animation.json");
+    public Identifier getAnimationResource(EntityUmvuthi object) {
+        return Identifier.fromNamespaceAndPath(MMCommon.MODID, "animations/umvuthi.animation.json");
     }
 
     @Override

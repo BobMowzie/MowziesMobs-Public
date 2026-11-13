@@ -6,7 +6,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.FastColor;
 import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
@@ -19,7 +19,7 @@ public class ElokosaHandSymbolGeoLayer extends GeoRenderLayer<EntityElokosa> {
     }
 
     @Override
-    protected ResourceLocation getTextureResource(EntityElokosa animatable) {
+    protected Identifier getTextureResource(EntityElokosa animatable) {
         return switch (animatable.level().getMoonPhase()) {
             case 0 -> MMCommon.resource("textures/entity/elokosa_paw_full.png");
             case 1, 7 -> MMCommon.resource("textures/entity/elokosa_paw_gibbous.png");

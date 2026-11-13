@@ -13,7 +13,7 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix3f;
@@ -58,7 +58,7 @@ public class UmvuthanaSunLayer extends GeoRenderLayer<EntityUmvuthana> {
         float scale = (float) new Vec3(vecScale.x() - vecTranslation.x(), vecScale.y() - vecTranslation.y(), vecScale.z() - vecTranslation.z()).length();
         newPoseStack.scale(scale, scale, scale);
         newPoseStack.mulPose(Minecraft.getInstance().getEntityRenderDispatcher().cameraOrientation());
-        VertexConsumer ivertexbuilder = bufferSource.getBuffer(RenderType.entityTranslucent(ResourceLocation.fromNamespaceAndPath(MMCommon.MODID, "textures/particle/sun_no_glow.png"),true));
+        VertexConsumer ivertexbuilder = bufferSource.getBuffer(RenderType.entityTranslucent(Identifier.fromNamespaceAndPath(MMCommon.MODID, "textures/particle/sun_no_glow.png"),true));
         PoseStack.Pose matrixstack$entry2 = newPoseStack.last();
         Matrix4f matrix4f2 = matrixstack$entry2.pose();
         Matrix3f matrix3f = matrixstack$entry.normal();

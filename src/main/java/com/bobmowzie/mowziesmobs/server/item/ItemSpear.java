@@ -3,7 +3,7 @@ package com.bobmowzie.mowziesmobs.server.item;
 import com.bobmowzie.mowziesmobs.MMCommon;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.*;
@@ -13,7 +13,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import java.util.List;
 
 public class ItemSpear extends DiggerItem {
-    public static final ResourceLocation SPEAR_REACH_ID = ResourceLocation.fromNamespaceAndPath(MMCommon.MODID, "base_attack_damage");
+    public static final Identifier SPEAR_REACH_ID = Identifier.fromNamespaceAndPath(MMCommon.MODID, "base_attack_damage");
 
     public ItemSpear(Item.Properties properties) {
         super(Tiers.STONE, BlockTags.MINEABLE_WITH_HOE, properties);

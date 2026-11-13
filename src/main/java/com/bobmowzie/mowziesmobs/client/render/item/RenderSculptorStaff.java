@@ -5,7 +5,7 @@ import com.bobmowzie.mowziesmobs.server.item.ItemSculptorStaff;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
@@ -28,7 +28,7 @@ public class RenderSculptorStaff extends GeoItemRenderer<ItemSculptorStaff> {
     }
 
     @Override
-    public RenderType getRenderType(ItemSculptorStaff animatable, ResourceLocation texture, @Nullable MultiBufferSource bufferSource, float partialTick) {
+    public RenderType getRenderType(ItemSculptorStaff animatable, Identifier texture, @Nullable MultiBufferSource bufferSource, float partialTick) {
         if (disappearController > 0) {
             return RenderType.entityTranslucent(texture);
         }

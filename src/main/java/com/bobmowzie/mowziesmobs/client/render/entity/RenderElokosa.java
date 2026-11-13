@@ -11,7 +11,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
@@ -28,7 +28,7 @@ public class RenderElokosa extends MowzieGeoEntityRenderer<EntityElokosa> {
     }
 
     @Override
-    public @NotNull ResourceLocation getTextureLocation(EntityElokosa entity) {
+    public @NotNull Identifier getTextureLocation(EntityElokosa entity) {
         return this.getMowzieGeoModel().getTextureResource(entity);
     }
 

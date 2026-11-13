@@ -20,77 +20,85 @@ import com.bobmowzie.mowziesmobs.server.loot.LootTableHandler;
 import com.bobmowzie.mowziesmobs.server.potion.EffectHandler;
 import com.bobmowzie.mowziesmobs.server.potion.PotionTypeHandler;
 import com.bobmowzie.mowziesmobs.server.sound.MMSounds;
-import com.bobmowzie.mowziesmobs.server.world.BiomeModifiersHandler;
 import com.bobmowzie.mowziesmobs.server.world.feature.structure.StructureTypeHandler;
 import com.bobmowzie.mowziesmobs.server.world.feature.structure.jigsaw.JigsawHandler;
 import com.bobmowzie.mowziesmobs.server.world.feature.structure.processor.ProcessorHandler;
 import com.bobmowzie.mowziesmobs.server.world.spawn.SpawnHandler;
+import fuzs.forgeconfigapiport.fabric.api.v5.ConfigRegistry;
+import fuzs.forgeconfigapiport.fabric.api.v5.ModConfigEvents;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
+import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
+import net.fabricmc.fabric.api.biome.v1.ModificationPhase;
+import net.fabricmc.fabric.api.item.v1.DefaultItemComponentEvents;
+import net.fabricmc.fabric.api.registry.FabricBrewingRecipeRegistryBuilder;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.DefaultAttributes;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.fml.ModContainer;
-import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
-import net.neoforged.fml.event.config.ModConfigEvent;
-import net.neoforged.fml.event.lifecycle.FMLLoadCompleteEvent;
-import net.neoforged.fml.loading.FMLLoader;
-import net.neoforged.neoforge.common.NeoForge;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 import java.util.stream.Stream;
 
-@Mod(MMCommon.MODID)
-public final class MMCommon {
+public final class MMCommon implements ModInitializer {
     public static final String MODID = "mowziesmobs";
     public static final Logger LOGGER = LogManager.getLogger();
     public static ServerProxy PROXY;
 
-    public MMCommon(IEventBus modBus, ModContainer container) {
+    @Override
+    public void onInitialize() {
         GeckoLibUtil.addCustomBakedModelFactory(MODID, new MowzieModelFactory());
 
-        PROXY = FMLLoader.getDist().isClient() ? new ClientProxy() : new ServerProxy();
-        BlockHandler.REG.register(modBus);
-        EntityHandler.REG.register(modBus);
-        EntityHandler.SERIALIZER_REG.register(modBus);
-        MaterialHandler.MM_ARMOR_MATERIALS.register(modBus);
-        ItemHandler.REG.register(modBus);
-        MMSounds.REG.register(modBus);
-        BlockEntityHandler.REG.register(modBus);
-        ParticleHandler.REG.register(modBus);
-        JigsawHandler.MM_STRUCTURE_POOLS.register(modBus);
-        ProcessorHandler.MM_STRUCTURE_PROCESSORS.register(modBus);
-        StructureTypeHandler.STRUCTURE_TYPE_REG.register(modBus);
-        StructureTypeHandler.STRUCTURE_PIECE_TYPE_REG.register(modBus);
-        ContainerHandler.REG.register(modBus);
-        EffectHandler.REG.register(modBus);
-        PotionTypeHandler.REG.register(modBus);
-        BiomeModifiersHandler.REG.register(modBus);
-        LootTableHandler.LOOT_CONDITION_TYPE_REG.register(modBus);
-        LootTableHandler.LOOT_FUNCTION_TYPE_REG.register(modBus);
-        AdvancementHandler.MM_TRIGGERS.register(modBus);
-        DataHandler.MM_ATTACHMENT_TYPES.register(modBus);
-        CreativeTabHandler.register(modBus);
+        PROXY = FabricLoader.getInstance().getEnvironmentType() == EnvType.CLIENT ? new ClientProxy() : new ServerProxy();
+        ConfigRegistry.INSTANCE.register(MODID, ModConfig.Type.COMMON, ConfigHandler.COMMON_CONFIG);
+        ModConfigEvents.loading(MODID).register(this::onModConfigEvent);
+        ModConfigEvents.reloading(MODID).register(this::onModConfigEvent);
+
+        BlockHandler.REG.register();
+        EntityHandler.REG.register();
+        EntityHandler.registerDataSerializers();
+        MaterialHandler.MM_ARMOR_MATERIALS.register();
+        ItemHandler.REG.register();
+        MMSounds.REG.register();
+        BlockEntityHandler.REG.register();
+        ParticleHandler.REG.register();
+        JigsawHandler.MM_STRUCTURE_POOLS.register();
+        ProcessorHandler.MM_STRUCTURE_PROCESSORS.register();
+        StructureTypeHandler.STRUCTURE_TYPE_REG.register();
+        StructureTypeHandler.STRUCTURE_PIECE_TYPE_REG.register();
+        ContainerHandler.REG.register();
+        EffectHandler.REG.register();
+        PotionTypeHandler.REG.register();
+        LootTableHandler.LOOT_CONDITION_TYPE_REG.register();
+        LootTableHandler.LOOT_FUNCTION_TYPE_REG.register();
+        AdvancementHandler.MM_TRIGGERS.register();
+        DataHandler.init();
+        CreativeTabHandler.register();
+
+        EntityHandler.registerAttributes();
+        SpawnHandler.registerSpawnPlacementTypes();
+        SpawnHandler.registerBiomeSpawns();
+        BiomeModifications.create(resource("structure_biomes")).add(ModificationPhase.ADDITIONS, BiomeSelectors.all(),
+                (selection, modification) -> StructureTypeHandler.addBiomeSpawns(selection.getBiomeHolder()));
+        DefaultItemComponentEvents.MODIFY.register(ItemHandler::modifyComponents);
+        FabricBrewingRecipeRegistryBuilder.BUILD.register(PotionTypeHandler::addMixes);
 
         PROXY.init();
-        modBus.addListener(this::handleLoadComplete);
-        modBus.addListener(this::onModConfigEvent);
-        modBus.addListener(SpawnHandler::registerSpawnPlacementTypes);
-        modBus.addListener(ItemHandler::modifyComponents);
 
-        NeoForge.EVENT_BUS.register(new ServerEventHandler());
-        NeoForge.EVENT_BUS.register(new AbilityCommonEventHandler());
-        NeoForge.EVENT_BUS.addListener(PotionTypeHandler::addMixes);
+        ServerEventHandler.register();
+        AbilityCommonEventHandler.register();
 
-        container.registerConfig(ModConfig.Type.COMMON, ConfigHandler.COMMON_CONFIG);
+        ItemHandler.initializeDispenserBehaviors();
+        BlockHandler.init();
     }
 
-    public void onModConfigEvent(final ModConfigEvent event) {
-        final ModConfig config = event.getConfig();
+    private void onModConfigEvent(final ModConfig config) {
         // Rebake the configs when they change
         if (config.getSpec() == ConfigHandler.COMMON_CONFIG) {
         	ConfigHandler.COMMON.TOOLS_AND_ABILITIES.AXE_OF_A_THOUSAND_METALS.toolConfig.attackDamageValue = 
@@ -141,13 +149,8 @@ public final class MMCommon {
         }
     }
 
-    private void handleLoadComplete(FMLLoadCompleteEvent event) {
-        ItemHandler.initializeDispenserBehaviors();
-        BlockHandler.init();
-    }
-
-    public static ResourceLocation resource(String path) {
-        return ResourceLocation.fromNamespaceAndPath(MODID, path);
+    public static Identifier resource(String path) {
+        return Identifier.fromNamespaceAndPath(MODID, path);
     }
 
     public static Stream<EntityType<? extends LivingEntity>> getLivingEntityTypes() {

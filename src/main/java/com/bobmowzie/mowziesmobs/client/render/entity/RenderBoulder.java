@@ -13,7 +13,7 @@ import net.minecraft.client.renderer.block.BlockRenderDispatcher;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Blocks;
 import org.joml.Quaternionf;
 
@@ -21,11 +21,11 @@ import java.util.Map;
 import java.util.TreeMap;
 
 public class RenderBoulder extends EntityRenderer<EntityBoulderBase> {
-    private static final ResourceLocation TEXTURE_DIRT = ResourceLocation.withDefaultNamespace("textures/block/dirt.png");
-    private static final ResourceLocation TEXTURE_STONE = ResourceLocation.withDefaultNamespace("textures/block/stone.png");
-    private static final ResourceLocation TEXTURE_SANDSTONE = ResourceLocation.withDefaultNamespace("textures/block/sandstone.png");
-    private static final ResourceLocation TEXTURE_CLAY = ResourceLocation.withDefaultNamespace("textures/block/clay.png");
-    Map<String, ResourceLocation> texMap;
+    private static final Identifier TEXTURE_DIRT = Identifier.withDefaultNamespace("textures/block/dirt.png");
+    private static final Identifier TEXTURE_STONE = Identifier.withDefaultNamespace("textures/block/stone.png");
+    private static final Identifier TEXTURE_SANDSTONE = Identifier.withDefaultNamespace("textures/block/sandstone.png");
+    private static final Identifier TEXTURE_CLAY = Identifier.withDefaultNamespace("textures/block/clay.png");
+    Map<String, Identifier> texMap;
 
     ModelBoulder model;
 
@@ -40,13 +40,13 @@ public class RenderBoulder extends EntityRenderer<EntityBoulderBase> {
     }
 
     @Override
-    public ResourceLocation getTextureLocation(EntityBoulderBase entity) {
+    public Identifier getTextureLocation(EntityBoulderBase entity) {
 //        if (entity.storedBlock != null) {
 //            return Minecraft.getInstance().getBlockRendererDispatcher().getModelForState(entity.storedBlock).;
 //        }
 //        else return TEXTURE_DIRT;
         if (entity.storedBlock != null) {
-            ResourceLocation tex = texMap.get(entity.storedBlock.getBlock().getDescriptionId());
+            Identifier tex = texMap.get(entity.storedBlock.getBlock().getDescriptionId());
             if (tex != null) return tex;
         }
         return TEXTURE_DIRT;

@@ -12,21 +12,21 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.block.BlockRenderDispatcher;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.cache.object.GeoBone;
 import software.bernie.geckolib.cache.object.GeoCube;
 import software.bernie.geckolib.util.RenderUtil;
 
 public class RenderPillar extends RenderGeomancyBase<EntityPillar> {
-    private static final ResourceLocation TEXTURE_DIRT = ResourceLocation.withDefaultNamespace("textures/block/dirt.png");
+    private static final Identifier TEXTURE_DIRT = Identifier.withDefaultNamespace("textures/block/dirt.png");
 
     public RenderPillar(EntityRendererProvider.Context mgr) {
         super(mgr, new ModelPillar());
     }
 
     @Override
-    public ResourceLocation getTextureLocation(EntityPillar entity) {
+    public Identifier getTextureLocation(EntityPillar entity) {
         return TEXTURE_DIRT;
     }
 

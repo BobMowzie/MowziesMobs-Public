@@ -6,11 +6,11 @@ import com.bobmowzie.mowziesmobs.client.model.tools.geckolib.MowzieGeoModel;
 import com.bobmowzie.mowziesmobs.client.render.entity.player.GeckoPlayer;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.player.AbstractClientPlayer;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import software.bernie.geckolib.animation.AnimationState;
 
 public class ModelGeckoPlayerFirstPerson extends MowzieGeoModel<GeckoPlayer> {
-	private ResourceLocation textureLocation;
+	private Identifier textureLocation;
 
 	public HumanoidModel.ArmPose leftArmPose = HumanoidModel.ArmPose.EMPTY;
 	public HumanoidModel.ArmPose rightArmPose = HumanoidModel.ArmPose.EMPTY;
@@ -18,17 +18,17 @@ public class ModelGeckoPlayerFirstPerson extends MowzieGeoModel<GeckoPlayer> {
 	protected boolean useSmallArms;
 	
 	@Override
-	public ResourceLocation getAnimationResource(GeckoPlayer animatable) {
-		return ResourceLocation.fromNamespaceAndPath(MMCommon.MODID, "animations/animated_player_first_person.animation.json");
+	public Identifier getAnimationResource(GeckoPlayer animatable) {
+		return Identifier.fromNamespaceAndPath(MMCommon.MODID, "animations/animated_player_first_person.animation.json");
 	}
 
 	@Override
-	public ResourceLocation getModelResource(GeckoPlayer animatable) {
-		return ResourceLocation.fromNamespaceAndPath(MMCommon.MODID, "geo/animated_player_first_person.geo.json");
+	public Identifier getModelResource(GeckoPlayer animatable) {
+		return Identifier.fromNamespaceAndPath(MMCommon.MODID, "geo/animated_player_first_person.geo.json");
 	}
 
 	@Override
-	public ResourceLocation getTextureResource(GeckoPlayer animatable) {
+	public Identifier getTextureResource(GeckoPlayer animatable) {
 		return textureLocation;
 	}
 

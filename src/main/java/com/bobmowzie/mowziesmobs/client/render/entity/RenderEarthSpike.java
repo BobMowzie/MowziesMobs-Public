@@ -7,12 +7,12 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import software.bernie.geckolib.cache.object.GeoCube;
 
 public class RenderEarthSpike extends RenderGeomancyBase<EntityEarthSpike> {
-    private static final ResourceLocation TEXTURE_DIRT = ResourceLocation.withDefaultNamespace("textures/block/dirt.png");
+    private static final Identifier TEXTURE_DIRT = Identifier.withDefaultNamespace("textures/block/dirt.png");
 
     public RenderEarthSpike(EntityRendererProvider.Context mgr) {
         super(mgr, new ModelEarthSpike());
@@ -26,7 +26,7 @@ public class RenderEarthSpike extends RenderGeomancyBase<EntityEarthSpike> {
     }
 
     @Override
-    public ResourceLocation getTextureLocation(EntityEarthSpike entity) {
+    public Identifier getTextureLocation(EntityEarthSpike entity) {
         return TEXTURE_DIRT;
     }
 

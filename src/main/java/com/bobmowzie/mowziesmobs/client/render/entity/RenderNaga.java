@@ -8,10 +8,10 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public class RenderNaga extends MobRenderer<EntityNaga, ModelNaga<EntityNaga>> {
-    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(MMCommon.MODID, "textures/entity/naga.png");
+    private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(MMCommon.MODID, "textures/entity/naga.png");
 
     public RenderNaga(EntityRendererProvider.Context mgr) {
         super(mgr, new ModelNaga<>(), 0);
@@ -23,7 +23,7 @@ public class RenderNaga extends MobRenderer<EntityNaga, ModelNaga<EntityNaga>> {
     }
 
     @Override
-    public ResourceLocation getTextureLocation(EntityNaga entity) {
+    public Identifier getTextureLocation(EntityNaga entity) {
         return TEXTURE;
     }
 

@@ -19,12 +19,12 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.common.util.INBTSerializable;
+import com.bobmowzie.mowziesmobs.platform.NbtSerializable;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;
 
-public class FrozenData implements INBTSerializable<CompoundTag> {
+public class FrozenData implements NbtSerializable {
     public static int MAX_FREEZE_DECAY_DELAY = 10;
 
     public boolean frozen;
@@ -280,7 +280,7 @@ public class FrozenData implements INBTSerializable<CompoundTag> {
     }
 
     @Override
-    public CompoundTag serializeNBT(@NotNull HolderLookup.Provider lookup) {
+    public CompoundTag serializeNBT() {
         CompoundTag compound = new CompoundTag();
         compound.putFloat("freezeProgress", getFreezeProgress());
         compound.putInt("freezeDecayDelay", getFreezeDecayDelay());
@@ -301,7 +301,7 @@ public class FrozenData implements INBTSerializable<CompoundTag> {
     }
 
     @Override
-    public void deserializeNBT(@NotNull HolderLookup.Provider lookup, CompoundTag compound) {
+    public void deserializeNBT(CompoundTag compound) {
         setFreezeProgress(compound.getFloat("freezeProgress"));
         setFreezeDecayDelay(compound.getInt("freezeDecayDelay"));
         setFrozenWalkAnimSpeed(compound.getFloat("frozenWalkAnimSpeed"));

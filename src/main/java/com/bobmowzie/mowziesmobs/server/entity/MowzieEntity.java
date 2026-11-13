@@ -19,7 +19,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -48,7 +48,7 @@ import net.minecraft.world.level.levelgen.structure.StructureSet;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.entity.IEntityWithComplexSpawn;
 import net.neoforged.neoforge.event.EventHooks;
-import net.neoforged.neoforge.registries.DeferredHolder;
+import com.bobmowzie.mowziesmobs.platform.DeferredHolder;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
@@ -84,8 +84,8 @@ public abstract class MowzieEntity extends PathfinderMob implements IEntityWithC
 
     protected final MMBossInfoServer bossInfo = initBossInfo();
 
-    private static final ResourceLocation HEALTH_CONFIG_MODIFIER = ResourceLocation.fromNamespaceAndPath(MMCommon.MODID, "health_config_modifier");
-    private static final ResourceLocation ATTACK_CONFIG_MODIFIER = ResourceLocation.fromNamespaceAndPath(MMCommon.MODID, "attack_config_modifier");
+    private static final Identifier HEALTH_CONFIG_MODIFIER = Identifier.fromNamespaceAndPath(MMCommon.MODID, "health_config_modifier");
+    private static final Identifier ATTACK_CONFIG_MODIFIER = Identifier.fromNamespaceAndPath(MMCommon.MODID, "attack_config_modifier");
 
     private static final EntityDataAccessor<Boolean> STRAFING = SynchedEntityData.defineId(MowzieEntity.class, EntityDataSerializers.BOOLEAN);
 
@@ -155,7 +155,7 @@ public abstract class MowzieEntity extends PathfinderMob implements IEntityWithC
                 if (world instanceof ServerLevel serverLevel) {
                     List<? extends String> dimensionNames = spawnConfig.dimensions.get();
                     if (serverLevel.dimension() != null) {
-                        ResourceLocation currDimensionName = serverLevel.dimension().location();
+                        Identifier currDimensionName = serverLevel.dimension().location();
                         if (!dimensionNames.contains(currDimensionName.toString())) {
                             return false;
                         }
@@ -180,7 +180,7 @@ public abstract class MowzieEntity extends PathfinderMob implements IEntityWithC
 
             // Block check
             BlockState block = world.getBlockState(spawnPos.below());
-            ResourceLocation blockName = block.getBlock().builtInRegistryHolder().key().location();
+            Identifier blockName = block.getBlock().builtInRegistryHolder().key().location();
             List<? extends String> allowedBlocks = spawnConfig.allowedBlocks.get();
             List<? extends String> allowedBlockTags = spawnConfig.allowedBlockTags.get();
             if (blockName == null) return false;
@@ -217,7 +217,7 @@ public abstract class MowzieEntity extends PathfinderMob implements IEntityWithC
             ChunkGeneratorStructureState generatorState = serverLevel.getChunkSource().getGeneratorState();
             ChunkPos chunkPos = new ChunkPos(spawnPos);
             for (String structureName : avoidStructures) {
-                Optional<StructureSet> structureSetOptional = structureSetRegistry.getOptional(ResourceLocation.tryParse(structureName));
+                Optional<StructureSet> structureSetOptional = structureSetRegistry.getOptional(Identifier.tryParse(structureName));
                 if (structureSetOptional.isEmpty()) continue;
                 Optional<ResourceKey<StructureSet>> resourceKeyOptional = structureSetRegistry.getResourceKey(structureSetOptional.get());
                 if (resourceKeyOptional.isEmpty()) continue;
@@ -233,7 +233,7 @@ public abstract class MowzieEntity extends PathfinderMob implements IEntityWithC
 
     private static boolean isBlockTagAllowed(List<? extends String> allowedBlockTags, BlockState block) {
         for (String allowedBlockTag : allowedBlockTags) {
-            ResourceLocation location = ResourceLocation.tryParse(allowedBlockTag);
+            Identifier location = Identifier.tryParse(allowedBlockTag);
 
             if (location == null) {
                 continue;

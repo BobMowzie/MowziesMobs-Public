@@ -21,7 +21,7 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.layers.*;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
@@ -412,7 +412,7 @@ public class GeckoRenderPlayer extends PlayerRenderer implements GeoRenderer<Gec
     }
 
     @Override
-    public ResourceLocation getTextureLocation(GeckoPlayer geckoPlayer) {
+    public Identifier getTextureLocation(GeckoPlayer geckoPlayer) {
         return getTextureLocation((AbstractClientPlayer) geckoPlayer.getPlayer());
     }
 

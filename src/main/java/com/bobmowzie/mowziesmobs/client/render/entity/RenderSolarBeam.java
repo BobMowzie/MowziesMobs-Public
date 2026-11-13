@@ -14,7 +14,7 @@ import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import org.joml.Matrix3f;
@@ -22,7 +22,7 @@ import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 
 public class RenderSolarBeam extends EntityRenderer<EntitySolarBeam> {
-    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(MMCommon.MODID, "textures/effects/solar_beam.png");
+    private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(MMCommon.MODID, "textures/effects/solar_beam.png");
     private static final float TEXTURE_WIDTH = 256;
     private static final float TEXTURE_HEIGHT = 32;
     private static final float START_RADIUS = 1.3f;
@@ -34,7 +34,7 @@ public class RenderSolarBeam extends EntityRenderer<EntitySolarBeam> {
     }
 
     @Override
-    public ResourceLocation getTextureLocation(EntitySolarBeam entity) {
+    public Identifier getTextureLocation(EntitySolarBeam entity) {
         return RenderSolarBeam.TEXTURE;
     }
 

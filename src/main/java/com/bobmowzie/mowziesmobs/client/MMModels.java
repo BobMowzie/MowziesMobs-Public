@@ -9,7 +9,7 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.level.block.state.BlockState;
@@ -30,7 +30,7 @@ public class MMModels {
         Map<ModelResourceLocation, BakedModel> models = event.getModels();
 
         for (String item : HAND_MODEL_ITEMS) {
-            ModelResourceLocation modelInventory = ModelResourceLocation.inventory(ResourceLocation.fromNamespaceAndPath(MMCommon.MODID, item));
+            ModelResourceLocation modelInventory = ModelResourceLocation.inventory(Identifier.fromNamespaceAndPath(MMCommon.MODID, item));
             ModelResourceLocation modelHand = prefixed(item + "_in_hand");
 
             BakedModel bakedModelDefault = models.get(modelInventory);
@@ -85,11 +85,11 @@ public class MMModels {
         }
 
         for (MaskType type : MaskType.values()) {
-            ModelResourceLocation maskModelInventory = ModelResourceLocation.inventory(ResourceLocation.fromNamespaceAndPath(MMCommon.MODID,"umvuthana_mask_" + type.name));
+            ModelResourceLocation maskModelInventory = ModelResourceLocation.inventory(Identifier.fromNamespaceAndPath(MMCommon.MODID,"umvuthana_mask_" + type.name));
             ModelResourceLocation maskModelFrame = prefixed("umvuthana_mask_" + type.name + "_frame");
             bakeMask(models, maskModelInventory, maskModelFrame);
         }
-        ModelResourceLocation maskModelInventory = ModelResourceLocation.inventory(ResourceLocation.fromNamespaceAndPath(MMCommon.MODID, "sol_visage"));
+        ModelResourceLocation maskModelInventory = ModelResourceLocation.inventory(Identifier.fromNamespaceAndPath(MMCommon.MODID, "sol_visage"));
         ModelResourceLocation maskModelFrame = prefixed("sol_visage_frame");
         bakeMask(models, maskModelInventory, maskModelFrame);
     }
@@ -147,6 +147,6 @@ public class MMModels {
     }
 
     public static ModelResourceLocation prefixed(String path) {
-        return ModelResourceLocation.standalone(ResourceLocation.fromNamespaceAndPath(MMCommon.MODID, PREFIX + path));
+        return ModelResourceLocation.standalone(Identifier.fromNamespaceAndPath(MMCommon.MODID, PREFIX + path));
     }
 }

@@ -7,13 +7,13 @@ import com.bobmowzie.mowziesmobs.server.entity.lantern.EntityLantern;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * Created by BobMowzie on 5/8/2017.
  */
 public class RenderLantern extends MobRenderer<EntityLantern, ModelLantern<EntityLantern>> {
-    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(MMCommon.MODID, "textures/entity/mmlantern.png");
+    private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(MMCommon.MODID, "textures/entity/mmlantern.png");
 
     public RenderLantern(EntityRendererProvider.Context mgr) {
         super(mgr, new ModelLantern<>(), 0.6f);
@@ -26,7 +26,7 @@ public class RenderLantern extends MobRenderer<EntityLantern, ModelLantern<Entit
     }
 
     @Override
-    public ResourceLocation getTextureLocation(EntityLantern entity) {
+    public Identifier getTextureLocation(EntityLantern entity) {
         return RenderLantern.TEXTURE;
     }
 

@@ -7,10 +7,10 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public class RenderFoliaath extends MobRenderer<EntityFoliaath, ModelFoliaath<EntityFoliaath>> {
-    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(MMCommon.MODID, "textures/entity/foliaath.png");
+    private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(MMCommon.MODID, "textures/entity/foliaath.png");
 
     public RenderFoliaath(EntityRendererProvider.Context mgr) {
         super(mgr, new ModelFoliaath<>(), 0);
@@ -22,7 +22,7 @@ public class RenderFoliaath extends MobRenderer<EntityFoliaath, ModelFoliaath<En
     }
 
     @Override
-    public ResourceLocation getTextureLocation(EntityFoliaath entity) {
+    public Identifier getTextureLocation(EntityFoliaath entity) {
         return RenderFoliaath.TEXTURE;
     }
 

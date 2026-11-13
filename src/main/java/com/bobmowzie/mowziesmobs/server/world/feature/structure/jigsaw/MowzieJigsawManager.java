@@ -6,7 +6,7 @@ import com.mojang.logging.LogUtils;
 import net.minecraft.core.*;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.Pools;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.biome.Biome;
@@ -229,7 +229,7 @@ public class MowzieJigsawManager {
                 if (numPaths > 0) numPaths--;
             }
             String pool = selectPool(thisPieceJigsawBlock);
-            ResourceLocation poolResourceLocation = ResourceLocation.tryParse(pool);
+            Identifier poolResourceLocation = Identifier.tryParse(pool);
             Optional<StructureTemplatePool> poolOptional = this.pools.getOptional(poolResourceLocation);
             // If pool exists and is not empty
             if (poolOptional.isPresent() && (poolOptional.get().size() != 0 || Objects.equals(poolResourceLocation, Pools.EMPTY.location()))) {
@@ -346,7 +346,7 @@ public class MowzieJigsawManager {
                             if (!nextPieceBoundingBoxOrigin.isInside(blockInfo.pos().relative(JigsawBlock.getFrontFacing(blockInfo.state())))) {
                                 return 0;
                             } else {
-                                ResourceLocation resourcelocation2 = ResourceLocation.tryParse(blockInfo.nbt().getString("pool"));
+                                Identifier resourcelocation2 = Identifier.tryParse(blockInfo.nbt().getString("pool"));
                                 Optional<StructureTemplatePool> optional2 = this.pools.getOptional(resourcelocation2);
                                 Optional<StructureTemplatePool> optional3 = optional2.flatMap((p_210344_) -> {
                                     return this.pools.getOptional(p_210344_.getFallback().unwrapKey().get());
@@ -737,7 +737,7 @@ public class MowzieJigsawManager {
                             if (!nextPieceBoundingBoxOrigin.isInside(blockInfo.pos().relative(JigsawBlock.getFrontFacing(blockInfo.state)))) {
                                 return 0;
                             } else {
-                                ResourceLocation resourcelocation2 = new ResourceLocation(blockInfo.nbt().getString("pool"));
+                                Identifier resourcelocation2 = new Identifier(blockInfo.nbt().getString("pool"));
                                 Optional<StructureTemplatePool> optional2 = this.pools.getOptional(resourcelocation2);
                                 Optional<StructureTemplatePool> optional3 = optional2.flatMap((p_210344_) -> {
                                     return this.pools.getOptional(p_210344_.getFallback());

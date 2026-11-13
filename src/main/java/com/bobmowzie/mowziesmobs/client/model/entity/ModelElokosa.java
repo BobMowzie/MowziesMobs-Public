@@ -6,7 +6,7 @@ import com.bobmowzie.mowziesmobs.client.model.tools.geckolib.MowzieGeoModel;
 import com.bobmowzie.mowziesmobs.server.entity.elokosa.EntityElokosa;
 import com.bobmowzie.mowziesmobs.server.entity.elokosa.EntityElokosaHowler;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import software.bernie.geckolib.animation.AnimationState;
 import software.bernie.geckolib.constant.DataTickets;
@@ -21,18 +21,18 @@ public class ModelElokosa extends MowzieGeoModel<EntityElokosa> {
     }
 
     @Override
-    public ResourceLocation getModelResource(EntityElokosa elokosa) {
+    public Identifier getModelResource(EntityElokosa elokosa) {
         return MMCommon.resource("geo/elokosa.geo.json");
     }
 
     @Override
-    public ResourceLocation getTextureResource(EntityElokosa elokosa) {
+    public Identifier getTextureResource(EntityElokosa elokosa) {
         boolean isElite = elokosa instanceof EntityElokosaHowler;
         return MMCommon.resource("textures/entity/" + (isElite ? "elokosa_elite.png" : "elokosa.png"));
     }
 
     @Override
-    public ResourceLocation getAnimationResource(EntityElokosa elokosa) {
+    public Identifier getAnimationResource(EntityElokosa elokosa) {
         return MMCommon.resource("animations/elokosa.animation.json");
     }
 

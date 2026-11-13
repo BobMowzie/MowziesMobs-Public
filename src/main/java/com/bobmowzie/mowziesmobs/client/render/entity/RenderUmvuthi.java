@@ -15,7 +15,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
@@ -23,8 +23,8 @@ import org.joml.Quaternionf;
 import org.joml.Vector3d;
 
 public class RenderUmvuthi extends MowzieGeoEntityRenderer<EntityUmvuthi> {
-    public static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(MMCommon.MODID, "textures/entity/umvuthi.png");
-    public static final ResourceLocation SUN = ResourceLocation.fromNamespaceAndPath(MMCommon.MODID, "textures/effects/sun_effect.png");
+    public static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(MMCommon.MODID, "textures/entity/umvuthi.png");
+    public static final Identifier SUN = Identifier.fromNamespaceAndPath(MMCommon.MODID, "textures/effects/sun_effect.png");
 
     public static final float BURST_RADIUS = 3.5f;
     public static final int BURST_FRAME_COUNT = 10;
@@ -43,7 +43,7 @@ public class RenderUmvuthi extends MowzieGeoEntityRenderer<EntityUmvuthi> {
     }
 
     @Override
-    public ResourceLocation getTextureLocation(EntityUmvuthi entity) {
+    public Identifier getTextureLocation(EntityUmvuthi entity) {
         return this.getMowzieGeoModel().getTextureResource(entity);
     }
 
@@ -68,7 +68,7 @@ public class RenderUmvuthi extends MowzieGeoEntityRenderer<EntityUmvuthi> {
         }
 
 //        matrixStackIn.pushPose();
-//        VertexConsumer ivertexbuilder = bufferIn.getBuffer(MMRenderType.getSolarFlare( ResourceLocation.fromNamespaceAndPath(MowziesMobs.MODID, "textures/effects/super_nova_8.png")));
+//        VertexConsumer ivertexbuilder = bufferIn.getBuffer(MMRenderType.getSolarFlare( Identifier.fromNamespaceAndPath(MowziesMobs.MODID, "textures/effects/super_nova_8.png")));
 //        PoseStack.Pose matrixstack$entry = matrixStackIn.last();
 //        matrixStackIn.scale(1.2f,1.2f,1.2f);
 //        Matrix4f matrix4f = matrixstack$entry.pose();

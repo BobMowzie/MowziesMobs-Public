@@ -8,7 +8,7 @@ import com.bobmowzie.mowziesmobs.server.config.ConfigHandler;
 import com.bobmowzie.mowziesmobs.server.item.*;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.client.renderer.item.ItemPropertyFunction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Items;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
@@ -34,8 +34,8 @@ public class MMClient {
     }
 
     private void init(FMLLoadCompleteEvent event) {
-        ItemPropertyFunction pulling = ItemProperties.getProperty(Items.BOW.getDefaultInstance(), ResourceLocation.withDefaultNamespace("pulling"));
-        ItemProperties.register(ItemHandler.BLOWGUN.get().asItem(), ResourceLocation.withDefaultNamespace("pulling"), pulling);
+        ItemPropertyFunction pulling = ItemProperties.getProperty(Items.BOW.getDefaultInstance(), Identifier.withDefaultNamespace("pulling"));
+        ItemProperties.register(ItemHandler.BLOWGUN.get().asItem(), Identifier.withDefaultNamespace("pulling"), pulling);
     }
 
     private void registerClientExtensions(RegisterClientExtensionsEvent event) {

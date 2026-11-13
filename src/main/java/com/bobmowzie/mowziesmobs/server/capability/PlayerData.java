@@ -38,17 +38,17 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemCooldowns;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.common.util.INBTSerializable;
+import com.bobmowzie.mowziesmobs.platform.NbtSerializable;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
-import net.neoforged.neoforge.registries.DeferredHolder;
+import com.bobmowzie.mowziesmobs.platform.DeferredHolder;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public class PlayerData implements INBTSerializable<CompoundTag> {
+public class PlayerData implements NbtSerializable {
     public boolean verticalSwing = false;
     public int untilSunstrike = 0;
     public int untilAxeSwing = 0;
@@ -491,7 +491,7 @@ public class PlayerData implements INBTSerializable<CompoundTag> {
     }
 
     @Override
-    public CompoundTag serializeNBT(@NotNull HolderLookup.Provider lookup) {
+    public CompoundTag serializeNBT() {
         CompoundTag compound = new CompoundTag();
         compound.putInt("untilSunstrike", untilSunstrike);
         compound.putInt("untilAxeSwing", untilAxeSwing);
@@ -502,7 +502,7 @@ public class PlayerData implements INBTSerializable<CompoundTag> {
     }
 
     @Override
-    public void deserializeNBT(@NotNull HolderLookup.Provider lookup, CompoundTag compound) {
+    public void deserializeNBT(CompoundTag compound) {
         untilSunstrike = compound.getInt("untilSunstrike");
         untilAxeSwing = compound.getInt("untilAxeSwing");
         prevTime = compound.getInt("prevTime");

@@ -6,7 +6,7 @@ import com.bobmowzie.mowziesmobs.server.item.ItemHandler;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.tags.ItemTagsProvider;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
@@ -32,8 +32,8 @@ public class MMItemTags extends ItemTagsProvider {
         addToCommonTags();
 
         tag(CAN_HIT_GROTTOL)
-                .addOptional(ResourceLocation.fromNamespaceAndPath("cagedmobs", "dnasamplerdiamond"))
-                .addOptional(ResourceLocation.fromNamespaceAndPath("cagedmobs", "dnasamplernetherite"));
+                .addOptional(Identifier.fromNamespaceAndPath("cagedmobs", "dnasamplerdiamond"))
+                .addOptional(Identifier.fromNamespaceAndPath("cagedmobs", "dnasamplernetherite"));
 
         tag(HAND_WEAPONS).add(ItemHandler.EARTHREND_GAUNTLET.value());
     }
@@ -93,6 +93,6 @@ public class MMItemTags extends ItemTagsProvider {
     }
 
     private static TagKey<Item> key(String path) {
-        return ItemTags.create(ResourceLocation.fromNamespaceAndPath(MMCommon.MODID, path));
+        return ItemTags.create(Identifier.fromNamespaceAndPath(MMCommon.MODID, path));
     }
 }

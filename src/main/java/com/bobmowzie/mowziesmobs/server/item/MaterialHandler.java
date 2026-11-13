@@ -1,24 +1,25 @@
 package com.bobmowzie.mowziesmobs.server.item;
 
+import net.minecraft.core.registries.BuiltInRegistries;
 import com.bobmowzie.mowziesmobs.MMCommon;
 import com.bobmowzie.mowziesmobs.server.config.ConfigHandler;
 import com.bobmowzie.mowziesmobs.server.config.ConfigurableArmorMaterial;
 import net.minecraft.Util;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.ArmorMaterials;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.neoforged.neoforge.registries.DeferredHolder;
-import net.neoforged.neoforge.registries.DeferredRegister;
+import com.bobmowzie.mowziesmobs.platform.DeferredHolder;
+import com.bobmowzie.mowziesmobs.platform.DeferredRegister;
 
 import java.util.EnumMap;
 import java.util.List;
 
 public class MaterialHandler { // FIXME 1.21 :: unsure if or where the layer resources are needed
-    public static final DeferredRegister<ArmorMaterial> MM_ARMOR_MATERIALS = DeferredRegister.create(Registries.ARMOR_MATERIAL, MMCommon.MODID);
+    public static final DeferredRegister<ArmorMaterial> MM_ARMOR_MATERIALS = DeferredRegister.create(BuiltInRegistries.ARMOR_MATERIAL, MMCommon.MODID);
 
     // Toughness and defense gets set as the base value, the configurable multipliers are applied through the 'ArmorMaterialMixin'
     public static final DeferredHolder<ArmorMaterial, ArmorMaterial> SOL_VISAGE_MATERIAL = MM_ARMOR_MATERIALS.register("sol_visage", () -> {
@@ -27,7 +28,7 @@ public class MaterialHandler { // FIXME 1.21 :: unsure if or where the layer res
         }), ArmorMaterials.GOLD.value().enchantmentValue(),
                 ArmorMaterials.GOLD.value().equipSound(),
                 ArmorMaterials.GOLD.value().repairIngredient(),
-                List.of(new ArmorMaterial.Layer(ResourceLocation.fromNamespaceAndPath(MMCommon.MODID, "sol_visage"))),
+                List.of(new ArmorMaterial.Layer(Identifier.fromNamespaceAndPath(MMCommon.MODID, "sol_visage"))),
                 ArmorMaterials.GOLD.value().toughness(),
                 ArmorMaterials.GOLD.value().knockbackResistance()
         );
@@ -45,7 +46,7 @@ public class MaterialHandler { // FIXME 1.21 :: unsure if or where the layer res
         }), ArmorMaterials.LEATHER.value().enchantmentValue(),
                 ArmorMaterials.LEATHER.value().equipSound(),
                 () -> Ingredient.of(Items.AIR),
-                List.of(new ArmorMaterial.Layer(ResourceLocation.fromNamespaceAndPath(MMCommon.MODID, "umvuthana_mask"))),
+                List.of(new ArmorMaterial.Layer(Identifier.fromNamespaceAndPath(MMCommon.MODID, "umvuthana_mask"))),
                 ArmorMaterials.LEATHER.value().toughness(),
                 ArmorMaterials.LEATHER.value().knockbackResistance()
         );
@@ -62,7 +63,7 @@ public class MaterialHandler { // FIXME 1.21 :: unsure if or where the layer res
         }), ArmorMaterials.IRON.value().enchantmentValue(),
                 ArmorMaterials.IRON.value().equipSound(),
                 ArmorMaterials.IRON.value().repairIngredient(),
-                List.of(new ArmorMaterial.Layer(ResourceLocation.fromNamespaceAndPath(MMCommon.MODID, "wrought_helm"))),
+                List.of(new ArmorMaterial.Layer(Identifier.fromNamespaceAndPath(MMCommon.MODID, "wrought_helm"))),
                 ArmorMaterials.IRON.value().toughness(),
                 0.1f
         );
@@ -82,7 +83,7 @@ public class MaterialHandler { // FIXME 1.21 :: unsure if or where the layer res
         }), ArmorMaterials.IRON.value().enchantmentValue(),
                 ArmorMaterials.IRON.value().equipSound(),
                 () -> Ingredient.of(ItemHandler.BLUFF_ROD.value()),
-                List.of(new ArmorMaterial.Layer(ResourceLocation.fromNamespaceAndPath(MMCommon.MODID, "geomancer_armor"))),
+                List.of(new ArmorMaterial.Layer(Identifier.fromNamespaceAndPath(MMCommon.MODID, "geomancer_armor"))),
                 ArmorMaterials.IRON.value().toughness(),
                 0
         );
