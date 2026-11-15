@@ -6,7 +6,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.Nullable;
-import software.bernie.geckolib.renderer.GeoItemRenderer;
+import com.geckolib.renderer.GeoItemRenderer;
 
 public class RenderSolVisageItem extends GeoItemRenderer<ItemSolVisage> {
 

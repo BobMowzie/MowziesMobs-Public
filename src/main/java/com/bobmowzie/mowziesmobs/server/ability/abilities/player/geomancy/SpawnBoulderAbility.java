@@ -1,5 +1,6 @@
 package com.bobmowzie.mowziesmobs.server.ability.abilities.player.geomancy;
 
+import com.geckolib.animation.object.LoopType;
 import com.bobmowzie.mowziesmobs.MMCommon;
 import com.bobmowzie.mowziesmobs.client.particle.ParticleHandler;
 import com.bobmowzie.mowziesmobs.client.particle.util.AdvancedParticleBase;
@@ -28,7 +29,7 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import com.bobmowzie.mowziesmobs.platform.event.PlayerInteractEvent;
-import software.bernie.geckolib.animation.Animation;
+import com.geckolib.cache.animation.Animation;
 
 public class SpawnBoulderAbility extends PlayerAbility {
     private static final int MAX_CHARGE = 60;
@@ -70,7 +71,7 @@ public class SpawnBoulderAbility extends PlayerAbility {
         super.start();
         boulderSize = EntityGeomancyBase.GeomancyTier.SMALL;
         if (getLevel().isClientSide()) {
-            playAnimation("spawn_boulder_start", Animation.LoopType.DEFAULT, true, false);
+            playAnimation("spawn_boulder_start", LoopType.DEFAULT, true, false);
             if (getUser().getUsedItemHand() == InteractionHand.MAIN_HAND) {
                 heldItemMainHandVisualOverride = getUser().getUseItem();
             }
@@ -157,10 +158,10 @@ public class SpawnBoulderAbility extends PlayerAbility {
 
     private void spawnBoulder() {
         if (spawnBoulderCharge <= 2) {
-            playAnimation("spawn_boulder_instant", Animation.LoopType.DEFAULT, true, false);
+            playAnimation("spawn_boulder_instant", LoopType.DEFAULT, true, false);
         }
         else {
-            playAnimation("spawn_boulder_end", Animation.LoopType.DEFAULT, true, false);
+            playAnimation("spawn_boulder_end", LoopType.DEFAULT, true, false);
         }
 
         EntityBoulderProjectile boulder = new EntityBoulderProjectile(EntityHandler.BOULDER_PROJECTILE.get(), getUser().level(), getUser(), spawnBoulderBlock, spawnBoulderPos, getBoulderSize());

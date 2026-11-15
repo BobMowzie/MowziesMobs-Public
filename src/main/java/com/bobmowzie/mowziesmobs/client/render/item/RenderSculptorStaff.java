@@ -9,9 +9,9 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
-import software.bernie.geckolib.cache.object.GeoBone;
-import software.bernie.geckolib.renderer.GeoItemRenderer;
-import software.bernie.geckolib.util.Color;
+import com.geckolib.cache.model.GeoBone;
+import com.geckolib.renderer.GeoItemRenderer;
+import com.geckolib.util.Color;
 
 import java.util.Optional;
 

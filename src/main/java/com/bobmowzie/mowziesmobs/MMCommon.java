@@ -43,7 +43,7 @@ import net.minecraft.world.entity.ai.attributes.DefaultAttributes;
 import net.neoforged.fml.config.ModConfig;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import software.bernie.geckolib.util.GeckoLibUtil;
+import com.geckolib.util.GeckoLibUtil;
 
 import java.util.stream.Stream;
 

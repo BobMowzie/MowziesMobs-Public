@@ -3,7 +3,7 @@ package com.bobmowzie.mowziesmobs.client.model.item;
 import com.bobmowzie.mowziesmobs.MMCommon;
 import com.bobmowzie.mowziesmobs.server.item.ItemEarthrendGauntlet;
 import net.minecraft.resources.Identifier;
-import software.bernie.geckolib.model.GeoModel;
+import com.geckolib.model.GeoModel;
 
 public class ModelEarthrendGauntlet extends GeoModel<ItemEarthrendGauntlet> {
     public static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(MMCommon.MODID, "textures/item/earthrend_gauntlet.png");

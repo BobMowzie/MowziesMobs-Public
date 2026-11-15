@@ -20,7 +20,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import com.bobmowzie.mowziesmobs.platform.event.LivingEvent;
-import software.bernie.geckolib.animation.RawAnimation;
+import com.geckolib.animation.RawAnimation;
 
 public class SpawnPillarAbility extends PlayerAbility {
     private static int MAX_DURATION = 120;

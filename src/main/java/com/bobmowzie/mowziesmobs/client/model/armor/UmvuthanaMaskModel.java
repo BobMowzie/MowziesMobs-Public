@@ -4,7 +4,7 @@ import com.bobmowzie.mowziesmobs.MMCommon;
 import com.bobmowzie.mowziesmobs.server.item.ItemUmvuthanaMask;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.Identifier;
-import software.bernie.geckolib.model.GeoModel;
+import com.geckolib.model.GeoModel;
 
 public class UmvuthanaMaskModel extends GeoModel<ItemUmvuthanaMask> {
 

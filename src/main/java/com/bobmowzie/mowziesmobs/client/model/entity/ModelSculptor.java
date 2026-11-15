@@ -11,10 +11,10 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3d;
-import software.bernie.geckolib.animation.AnimationState;
-import software.bernie.geckolib.cache.object.GeoBone;
-import software.bernie.geckolib.constant.DataTickets;
-import software.bernie.geckolib.model.data.EntityModelData;
+import com.geckolib.animation.state.AnimationTest;
+import com.geckolib.cache.model.GeoBone;
+import com.geckolib.constant.DataTickets;
+import com.geckolib.model.data.EntityModelData;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -44,7 +44,7 @@ public class ModelSculptor extends MowzieGeoModel<EntitySculptor> {
     }
 
     @Override
-    public void setCustomAnimations(EntitySculptor entity, long instanceId, AnimationState<EntitySculptor> animationState) {
+    public void setCustomAnimations(EntitySculptor entity, long instanceId, AnimationTest<EntitySculptor> animationState) {
         GeoBone head = this.getBone("head").get();
         GeoBone chestJoint = this.getBone("chestJoint").get();
         GeoBone handClosedL = this.getBone("handClosedLeft").get();
@@ -240,8 +240,8 @@ public class ModelSculptor extends MowzieGeoModel<EntitySculptor> {
         backItem.setScale(1.2f);
     }
 
-    private void idleAnim(EntitySculptor entity, AnimationState<?> animationState) {
-        float frame = entity.frame + animationState.getPartialTick();
+    private void idleAnim(EntitySculptor entity, AnimationTest<?> animationState) {
+        float frame = entity.frame + animationState.renderState().getPartialTick();
 
         MowzieGeoBone eyebrowRight = this.getMowzieBone("eyebrowRight");
         MowzieGeoBone eyebrowLeft = this.getMowzieBone("eyebrowLeft");

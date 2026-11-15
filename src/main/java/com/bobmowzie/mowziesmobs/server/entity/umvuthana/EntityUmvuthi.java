@@ -1,5 +1,6 @@
 package com.bobmowzie.mowziesmobs.server.entity.umvuthana;
 
+import com.geckolib.animation.object.LoopType;
 import com.bobmowzie.mowziesmobs.MMCommon;
 import com.bobmowzie.mowziesmobs.client.model.tools.ControlledAnimation;
 import com.bobmowzie.mowziesmobs.client.model.tools.MathUtils;
@@ -88,9 +89,13 @@ import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.scores.PlayerTeam;
 import org.jetbrains.annotations.NotNull;
-import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.animation.*;
-import software.bernie.geckolib.animation.AnimationState;
+import com.geckolib.animatable.GeoEntity;
+import com.geckolib.animation.*;
+import com.geckolib.animation.state.AnimationTest;
+import com.geckolib.animation.object.PlayState;
+import com.geckolib.animation.object.LoopType;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.animation.state.AnimationTest;
 
 import org.jetbrains.annotations.Nullable;
 import java.util.*;
@@ -138,8 +143,8 @@ public class EntityUmvuthi extends MowzieGeckoEntity implements LeaderSunstrikeI
     });
     public static final AbilityType<EntityUmvuthi, SupernovaAbility> SUPERNOVA_ABILITY = new AbilityType<>("umvuthi_supernova", SupernovaAbility::new);
 
-    protected AnimationController<MowzieGeckoEntity> maskController = new MowzieAnimationController<>(this, "mask_controller", 1, this::predicateMask, 0.0);
-    protected AnimationController<MowzieGeckoEntity> blinkController = new MowzieAnimationController<>(this, "blink_controller", 1, this::predicateBlink, 0.0);
+    protected AnimationController<MowzieGeckoEntity> maskController = new MowzieAnimationController<>("mask_controller", 1, this::predicateMask, 0.0);
+    protected AnimationController<MowzieGeckoEntity> blinkController = new MowzieAnimationController<>("blink_controller", 1, this::predicateBlink, 0.0);
 
     private static final int MAX_HEALTH = 150;
     private static final int SUNSTRIKE_PAUSE_MAX = 50;
@@ -258,10 +263,10 @@ public class EntityUmvuthi extends MowzieGeckoEntity implements LeaderSunstrikeI
 
     private static RawAnimation MASK_TWITCH_ANIM = RawAnimation.begin().thenLoop("mask_twitch");
 
-    protected <E extends GeoEntity> PlayState predicateMask(AnimationState<E> state)
+    protected <E extends GeoEntity> PlayState predicateMask(AnimationTest<E> state)
     {
         if (isAlive() && getActiveAbilityType() != SOLAR_BEAM_ABILITY && getActiveAbilityType() != SUPERNOVA_ABILITY && getActiveAbilityType() != SPAWN_ABILITY && getActiveAbilityType() != SPAWN_SUNBLOCKERS_ABILITY) {
-            state.getController().setAnimation(MASK_TWITCH_ANIM);
+            state.controller().setAnimation(MASK_TWITCH_ANIM);
             return PlayState.CONTINUE;
         }
         return PlayState.STOP;
@@ -269,18 +274,18 @@ public class EntityUmvuthi extends MowzieGeckoEntity implements LeaderSunstrikeI
 
     private static RawAnimation BLINK_ANIM = RawAnimation.begin().thenLoop("blink");
 
-    protected <E extends GeoEntity> PlayState predicateBlink(AnimationState<E> event)
+    protected <E extends GeoEntity> PlayState predicateBlink(AnimationTest<E> event)
     {
         if (isAlive() && getActiveAbilityType() != SOLAR_BEAM_ABILITY) {
-            event.getController().setAnimation(BLINK_ANIM);
+            event.controller().setAnimation(BLINK_ANIM);
             return PlayState.CONTINUE;
         }
         return PlayState.STOP;
     }
 
     @Override
-    protected <E extends GeoEntity> void loopingAnimations(AnimationState<E> event) {
-        event.getController().transitionLength(4);
+    protected <E extends GeoEntity> void loopingAnimations(AnimationTest<E> event) {
+        event.controller().transitionLength(4);
         super.loopingAnimations(event);
     }
 
@@ -965,7 +970,7 @@ public class EntityUmvuthi extends MowzieGeckoEntity implements LeaderSunstrikeI
             });
         }
 
-        private static final RawAnimation SUN_STRIKE_ANIM = RawAnimation.begin().then("sun_strike", Animation.LoopType.PLAY_ONCE);
+        private static final RawAnimation SUN_STRIKE_ANIM = RawAnimation.begin().then("sun_strike", LoopType.PLAY_ONCE);
 
         @Override
         public void start() {
@@ -1046,7 +1051,7 @@ public class EntityUmvuthi extends MowzieGeckoEntity implements LeaderSunstrikeI
             });
         }
 
-        private static final RawAnimation SOLAR_BEAM_ANIM = RawAnimation.begin().then("solar_beam", Animation.LoopType.PLAY_ONCE);
+        private static final RawAnimation SOLAR_BEAM_ANIM = RawAnimation.begin().then("solar_beam", LoopType.PLAY_ONCE);
 
         @Override
         public void start() {
@@ -1083,7 +1088,7 @@ public class EntityUmvuthi extends MowzieGeckoEntity implements LeaderSunstrikeI
             super(abilityType, user, SECTION_TRACK);
         }
 
-        private static final RawAnimation FLARE_ANIM = RawAnimation.begin().then("flare", Animation.LoopType.PLAY_ONCE);
+        private static final RawAnimation FLARE_ANIM = RawAnimation.begin().then("flare", LoopType.PLAY_ONCE);
 
         @Override
         public void start() {
@@ -1138,7 +1143,7 @@ public class EntityUmvuthi extends MowzieGeckoEntity implements LeaderSunstrikeI
             this.spawnSunblockers = spawnSunblockers;
         }
 
-        private static final RawAnimation SPAWN_STRIX_ANIM = RawAnimation.begin().then("spawn_strix", Animation.LoopType.PLAY_ONCE);
+        private static final RawAnimation SPAWN_STRIX_ANIM = RawAnimation.begin().then("spawn_strix", LoopType.PLAY_ONCE);
 
         @Override
         public void start() {
@@ -1216,7 +1221,7 @@ public class EntityUmvuthi extends MowzieGeckoEntity implements LeaderSunstrikeI
             super(abilityType, user, SECTION_TRACK);
         }
 
-        private static final RawAnimation SUPERNOVA_ANIM = RawAnimation.begin().then("supernova", Animation.LoopType.PLAY_ONCE);
+        private static final RawAnimation SUPERNOVA_ANIM = RawAnimation.begin().then("supernova", LoopType.PLAY_ONCE);
 
         @Override
         public void start() {

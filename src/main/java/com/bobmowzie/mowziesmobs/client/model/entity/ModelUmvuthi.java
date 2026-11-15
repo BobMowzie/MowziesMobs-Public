@@ -9,9 +9,9 @@ import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import org.apache.commons.lang3.tuple.Triple;
-import software.bernie.geckolib.animation.AnimationState;
-import software.bernie.geckolib.constant.DataTickets;
-import software.bernie.geckolib.model.data.EntityModelData;
+import com.geckolib.animation.state.AnimationTest;
+import com.geckolib.constant.DataTickets;
+import com.geckolib.model.data.EntityModelData;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -37,13 +37,13 @@ public class ModelUmvuthi extends MowzieGeoModel<EntityUmvuthi> {
     }
 
     @Override
-    public void setCustomAnimations(EntityUmvuthi entity, long instanceId, AnimationState<EntityUmvuthi> animationState) {
-        float frame = entity.frame + animationState.getPartialTick();
+    public void setCustomAnimations(EntityUmvuthi entity, long instanceId, AnimationTest<EntityUmvuthi> animationState) {
+        float frame = entity.frame + animationState.renderState().getPartialTick();
 
         MowzieGeoBone rightThigh = getMowzieBone("rightThigh");
         MowzieGeoBone leftThigh = getMowzieBone("leftThigh");
 
-        float liftLegs = entity.legsUp.getAnimationProgressSinSqrt(animationState.getPartialTick());
+        float liftLegs = entity.legsUp.getAnimationProgressSinSqrt(animationState.renderState().getPartialTick());
         leftThigh.addRotX(1f * liftLegs);
         rightThigh.addRotX(1f * liftLegs);
         leftThigh.addRotZ(1.5f * liftLegs);

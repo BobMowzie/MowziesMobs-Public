@@ -1,5 +1,6 @@
 package com.bobmowzie.mowziesmobs.server.entity.umvuthana;
 
+import com.geckolib.animation.object.LoopType;
 import com.bobmowzie.mowziesmobs.MMCommon;
 import com.bobmowzie.mowziesmobs.client.model.tools.MathUtils;
 import com.bobmowzie.mowziesmobs.client.model.tools.geckolib.MowzieAnimationController;
@@ -62,9 +63,13 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
-import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.animation.*;
-import software.bernie.geckolib.animation.AnimationState;
+import com.geckolib.animatable.GeoEntity;
+import com.geckolib.animation.*;
+import com.geckolib.animation.state.AnimationTest;
+import com.geckolib.animation.object.PlayState;
+import com.geckolib.animation.object.LoopType;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.animation.state.AnimationTest;
 
 import java.util.EnumSet;
 
@@ -166,8 +171,8 @@ public abstract class EntityUmvuthana extends MowzieGeckoEntity {
     private int footstepCounter = 0;
 
     int maskTimingOffset = this.random.nextInt(0, 150);
-    protected AnimationController<MowzieGeckoEntity> maskController = new MowzieAnimationController<>(this, "mask_controller", 1, this::predicateMask, maskTimingOffset);
-    protected MowzieAnimationController<MowzieGeckoEntity> walkRunController = new MowzieAnimationController<>(this, "walk_run_controller", 4, this::predicateWalkRun, 0);
+    protected AnimationController<MowzieGeckoEntity> maskController = new MowzieAnimationController<>("mask_controller", 1, this::predicateMask, maskTimingOffset);
+    protected MowzieAnimationController<MowzieGeckoEntity> walkRunController = new MowzieAnimationController<>("walk_run_controller", 4, this::predicateWalkRun, 0);
 
     private float prevMaskRot = 0;
     private boolean rattling = false;
@@ -245,10 +250,10 @@ public abstract class EntityUmvuthana extends MowzieGeckoEntity {
     }
 
     private static RawAnimation MASK_TWITCH_ANIM = RawAnimation.begin().thenLoop("mask_twitch");
-    protected <E extends GeoEntity> PlayState predicateMask(AnimationState<E> event)
+    protected <E extends GeoEntity> PlayState predicateMask(AnimationTest<E> event)
     {
         if (isAlive() && active && getActiveAbilityType() != HEAL_ABILITY) {
-            event.getController().setAnimation(MASK_TWITCH_ANIM);
+            event.controller().setAnimation(MASK_TWITCH_ANIM);
             return PlayState.CONTINUE;
         }
         return PlayState.STOP;
@@ -256,19 +261,19 @@ public abstract class EntityUmvuthana extends MowzieGeckoEntity {
 
     private static RawAnimation RUN_SWITCH_ANIM = RawAnimation.begin().thenLoop("run_switch");
     private static RawAnimation WALK_SWITCH_ANIM = RawAnimation.begin().thenLoop("walk_switch");
-    protected <E extends GeoEntity> PlayState predicateWalkRun(AnimationState<E> event)
+    protected <E extends GeoEntity> PlayState predicateWalkRun(AnimationTest<E> event)
     {
         float threshold = 0.9f;
-        AnimationProcessor.QueuedAnimation currentAnim = event.getController().getCurrentAnimation();
+        AnimationProcessor.QueuedAnimation currentAnim = event.controller().getCurrentAnimation();
         if (currentAnim != null && currentAnim.animation().name().equals("run_switch")) {
             threshold = 0.7f;
         }
 
         if (event.getLimbSwingAmount() > threshold && !isStrafing()) {
-            event.getController().setAnimation(RUN_SWITCH_ANIM);
+            event.controller().setAnimation(RUN_SWITCH_ANIM);
         }
         else {
-            event.getController().setAnimation(WALK_SWITCH_ANIM);
+            event.controller().setAnimation(WALK_SWITCH_ANIM);
         }
         return PlayState.CONTINUE;
     }
@@ -280,31 +285,31 @@ public abstract class EntityUmvuthana extends MowzieGeckoEntity {
     private static final RawAnimation INACTIVE_ANIM = RawAnimation.begin().thenLoop("inactive");
 
     @Override
-    protected <E extends GeoEntity> void loopingAnimations(AnimationState<E> event) {
+    protected <E extends GeoEntity> void loopingAnimations(AnimationTest<E> event) {
         if (active) {
             if (isAggressive()) {
-                event.getController().transitionLength(4);
+                event.controller().transitionLength(4);
                 if (event.isMoving()) {
-                    event.getController().setAnimation(WALK_AGGRESSIVE_ANIM);
+                    event.controller().setAnimation(WALK_AGGRESSIVE_ANIM);
                 } else {
-                    event.getController().setAnimation(IDLE_AGGRESSIVE_ANIM);
+                    event.controller().setAnimation(IDLE_AGGRESSIVE_ANIM);
                 }
             } else {
-                event.getController().transitionLength(4);
+                event.controller().transitionLength(4);
                 if (event.isMoving()) {
-                    event.getController().setAnimation(WALK_NEUTRAL_ANIM);
+                    event.controller().setAnimation(WALK_NEUTRAL_ANIM);
                 } else {
-                    event.getController().setAnimation(IDLE_NEUTRAL_ANIM);
+                    event.controller().setAnimation(IDLE_NEUTRAL_ANIM);
                 }
             }
         }
         else {
-            event.getController().transitionLength(0);
+            event.controller().transitionLength(0);
             if (!onGround() && !isInLava() && !isInWater()) {
-                event.getController().setAnimation(TUMBLE_ANIM);
+                event.controller().setAnimation(TUMBLE_ANIM);
             }
             else {
-                event.getController().setAnimation(INACTIVE_ANIM);
+                event.controller().setAnimation(INACTIVE_ANIM);
             }
         }
     }
@@ -965,9 +970,9 @@ public abstract class EntityUmvuthana extends MowzieGeckoEntity {
             });
         }
 
-        private static final RawAnimation TELEPORT_START_ANIM = RawAnimation.begin().then("teleport_start", Animation.LoopType.PLAY_ONCE);
+        private static final RawAnimation TELEPORT_START_ANIM = RawAnimation.begin().then("teleport_start", LoopType.PLAY_ONCE);
         private static final RawAnimation TELEPORT_LOOP_ANIM = RawAnimation.begin().thenLoop("teleport_loop");
-        private static final RawAnimation TELEPORT_END_ANIM = RawAnimation.begin().then("teleport_end", Animation.LoopType.PLAY_ONCE);
+        private static final RawAnimation TELEPORT_END_ANIM = RawAnimation.begin().then("teleport_end", LoopType.PLAY_ONCE);
 
         @Override
         protected void beginSection(AbilitySection section) {

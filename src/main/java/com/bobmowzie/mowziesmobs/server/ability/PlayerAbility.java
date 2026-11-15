@@ -11,11 +11,11 @@ import com.bobmowzie.mowziesmobs.platform.event.LivingEvent;
 import com.bobmowzie.mowziesmobs.platform.event.LivingFallEvent;
 import com.bobmowzie.mowziesmobs.platform.event.AttackEntityEvent;
 import com.bobmowzie.mowziesmobs.platform.event.PlayerInteractEvent;
-import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.animation.Animation;
-import software.bernie.geckolib.animation.AnimationState;
-import software.bernie.geckolib.animation.PlayState;
-import software.bernie.geckolib.animation.RawAnimation;
+import com.geckolib.animatable.GeoEntity;
+import com.geckolib.cache.animation.Animation;
+import com.geckolib.animation.state.AnimationTest;
+import com.geckolib.animation.object.PlayState;
+import com.geckolib.animation.RawAnimation;
 
 public class PlayerAbility extends Ability<Player> {
     protected RawAnimation activeFirstPersonAnimation;
@@ -65,7 +65,7 @@ public class PlayerAbility extends Ability<Player> {
         }
     }
 
-    public void playAnimation(String animationName, GeckoPlayer.Perspective perspective, Animation.LoopType loopType) {
+    public void playAnimation(String animationName, GeckoPlayer.Perspective perspective, LoopType loopType) {
         playAnimation(RawAnimation.begin().then(animationName, loopType), perspective);
     }
 
@@ -82,7 +82,7 @@ public class PlayerAbility extends Ability<Player> {
         return getUser().getUsedItemHand();
     }
 
-    public void playAnimation(String animationName, Animation.LoopType loopType, boolean separateLeftAndRight1stPerson, boolean separateLeftAndRight3rdPerson) {
+    public void playAnimation(String animationName, LoopType loopType, boolean separateLeftAndRight1stPerson, boolean separateLeftAndRight3rdPerson) {
         boolean usingMainHand = getActiveHand() == InteractionHand.MAIN_HAND;
         boolean isRightHanded = getUser().getMainArm() == HumanoidArm.RIGHT;
         // 1st person
@@ -123,7 +123,7 @@ public class PlayerAbility extends Ability<Player> {
         return super.canContinueUsing() && !getUser().isSpectator();
     }
 
-    public <E extends GeoEntity> PlayState animationPredicate(AnimationState<E> e, GeckoPlayer.Perspective perspective) {
+    public <E extends GeoEntity> PlayState animationPredicate(AnimationTest<E> e, GeckoPlayer.Perspective perspective) {
         RawAnimation whichAnimation;
         if (perspective == GeckoPlayer.Perspective.FIRST_PERSON) {
             whichAnimation = activeFirstPersonAnimation;
@@ -133,7 +133,7 @@ public class PlayerAbility extends Ability<Player> {
         }
         if (whichAnimation == null || whichAnimation.getAnimationStages().isEmpty())
             return PlayState.STOP;
-        e.getController().setAnimation(whichAnimation);
+        e.controller().setAnimation(whichAnimation);
         return PlayState.CONTINUE;
     }
 

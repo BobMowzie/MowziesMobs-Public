@@ -35,11 +35,11 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import com.bobmowzie.mowziesmobs.platform.event.LivingFallEvent;
-import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.animatable.GeoItem;
-import software.bernie.geckolib.animation.AnimationState;
-import software.bernie.geckolib.animation.PlayState;
-import software.bernie.geckolib.animation.RawAnimation;
+import com.geckolib.animatable.GeoEntity;
+import com.geckolib.animatable.GeoItem;
+import com.geckolib.animation.state.AnimationTest;
+import com.geckolib.animation.object.PlayState;
+import com.geckolib.animation.RawAnimation;
 
 import java.util.List;
 
@@ -270,15 +270,15 @@ public class TunnelingAbility extends PlayerAbility implements IGeomancyRumbler 
     private static final RawAnimation DRILL_ANIM = RawAnimation.begin().thenLoop("tunneling_drill");
 
     @Override
-    public <E extends GeoEntity> PlayState animationPredicate(AnimationState<E> e, GeckoPlayer.Perspective perspective) {
-        e.getController().transitionLength(4);
+    public <E extends GeoEntity> PlayState animationPredicate(AnimationTest<E> e, GeckoPlayer.Perspective perspective) {
+        e.controller().transitionLength(4);
         if (perspective == GeckoPlayer.Perspective.THIRD_PERSON) {
             float yMotionThreshold = getUser() == MMCommon.PROXY.getLocalPlayer() ? 1 : 2;
             if (!underground && getUser().getUseItem().getItem() != ItemHandler.EARTHREND_GAUNTLET.get() && getUser().getDeltaMovement().y() < yMotionThreshold) {
-                e.getController().setAnimation(FALL_ANIM);
+                e.controller().setAnimation(FALL_ANIM);
             }
             else {
-                e.getController().setAnimation(DRILL_ANIM);
+                e.controller().setAnimation(DRILL_ANIM);
             }
         }
         return PlayState.CONTINUE;

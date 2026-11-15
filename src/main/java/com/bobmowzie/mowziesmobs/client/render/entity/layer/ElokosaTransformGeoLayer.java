@@ -10,9 +10,9 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.FastColor;
 import org.jetbrains.annotations.Nullable;
-import software.bernie.geckolib.cache.object.BakedGeoModel;
-import software.bernie.geckolib.renderer.GeoRenderer;
-import software.bernie.geckolib.renderer.layer.GeoRenderLayer;
+import com.geckolib.cache.model.BakedGeoModel;
+import com.geckolib.renderer.base.GeoRenderer;
+import com.geckolib.renderer.layer.GeoRenderLayer;
 
 public class ElokosaTransformGeoLayer extends GeoRenderLayer<EntityElokosa> {
     public ElokosaTransformGeoLayer(GeoRenderer<EntityElokosa> entityRendererIn) {

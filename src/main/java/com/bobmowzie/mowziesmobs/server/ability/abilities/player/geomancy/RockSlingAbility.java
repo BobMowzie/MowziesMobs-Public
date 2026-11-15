@@ -1,5 +1,6 @@
 package com.bobmowzie.mowziesmobs.server.ability.abilities.player.geomancy;
 
+import com.geckolib.animation.object.LoopType;
 import com.bobmowzie.mowziesmobs.server.ability.Ability;
 import com.bobmowzie.mowziesmobs.server.ability.AbilitySection;
 import com.bobmowzie.mowziesmobs.server.ability.AbilityType;
@@ -15,7 +16,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import software.bernie.geckolib.animation.Animation;
+import com.geckolib.cache.animation.Animation;
 
 public class RockSlingAbility extends PlayerAbility {
     public static final double SPAWN_BOULDER_REACH = 5;
@@ -43,7 +44,7 @@ public class RockSlingAbility extends PlayerAbility {
 
         spawnBoulderPos = result.getBlockPos();
         this.spawnBoulderBlock = getUser().level().getBlockState(spawnBoulderPos);
-        playAnimation("rock_sling", Animation.LoopType.DEFAULT, true, true);
+        playAnimation("rock_sling", LoopType.DEFAULT, true, true);
 
         if (!getUser().level().isClientSide()) {
             for(int i = 0; i < 3; i++) {

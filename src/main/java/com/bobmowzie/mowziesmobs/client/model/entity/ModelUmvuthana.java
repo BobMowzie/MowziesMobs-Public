@@ -7,9 +7,9 @@ import com.bobmowzie.mowziesmobs.server.entity.umvuthana.EntityUmvuthana;
 import com.bobmowzie.mowziesmobs.server.entity.umvuthana.MaskType;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
-import software.bernie.geckolib.animation.AnimationState;
-import software.bernie.geckolib.constant.DataTickets;
-import software.bernie.geckolib.model.data.EntityModelData;
+import com.geckolib.animation.state.AnimationTest;
+import com.geckolib.constant.DataTickets;
+import com.geckolib.model.data.EntityModelData;
 
 public class ModelUmvuthana extends MowzieGeoModel<EntityUmvuthana> {
     public ModelUmvuthana() {
@@ -33,7 +33,7 @@ public class ModelUmvuthana extends MowzieGeoModel<EntityUmvuthana> {
     }
 
     @Override
-    public void setCustomAnimations(EntityUmvuthana entity, long instanceId, AnimationState<EntityUmvuthana> animationState) {
+    public void setCustomAnimations(EntityUmvuthana entity, long instanceId, AnimationTest<EntityUmvuthana> animationState) {
         super.setCustomAnimations(entity, instanceId, animationState);
 
         boolean isRaptor = entity.getMaskType() == MaskType.FURY;
@@ -93,10 +93,10 @@ public class ModelUmvuthana extends MowzieGeoModel<EntityUmvuthana> {
 //        Vec3 moveVec = new Vec3(1.0, 0, 0);
 //        moveVec = moveVec.yRot(angle);
 
-        double forward = Mth.lerp(animationState.getPartialTick(), entity.prevMoveDirForward, entity.moveDirForward);
-        double backward = Mth.lerp(animationState.getPartialTick(), entity.prevMoveDirBackward, entity.moveDirBackward);
-        double left = Mth.lerp(animationState.getPartialTick(), entity.prevMoveDirLeft, entity.moveDirLeft);
-        double right = Mth.lerp(animationState.getPartialTick(), entity.prevMoveDirRight, entity.moveDirRight);
+        double forward = Mth.lerp(animationState.renderState().getPartialTick(), entity.prevMoveDirForward, entity.moveDirForward);
+        double backward = Mth.lerp(animationState.renderState().getPartialTick(), entity.prevMoveDirBackward, entity.moveDirBackward);
+        double left = Mth.lerp(animationState.renderState().getPartialTick(), entity.prevMoveDirLeft, entity.moveDirLeft);
+        double right = Mth.lerp(animationState.renderState().getPartialTick(), entity.prevMoveDirRight, entity.moveDirRight);
         limbSwingAmount *= 2;
         limbSwingAmount = Math.min(0.7f, limbSwingAmount);
         float locomotionAnimController = getControllerValue("locomotionAnimController");

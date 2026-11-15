@@ -7,10 +7,10 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
-import software.bernie.geckolib.animation.AnimationState;
-import software.bernie.geckolib.cache.object.GeoBone;
-import software.bernie.geckolib.constant.DataTickets;
-import software.bernie.geckolib.model.GeoModel;
+import com.geckolib.animation.state.AnimationTest;
+import com.geckolib.cache.model.GeoBone;
+import com.geckolib.constant.DataTickets;
+import com.geckolib.model.GeoModel;
 
 public class ModelGeomancerArmor extends GeoModel<ItemGeomancerArmor> {
     @Override
@@ -34,7 +34,7 @@ public class ModelGeomancerArmor extends GeoModel<ItemGeomancerArmor> {
     }
 
     @Override
-    public void setCustomAnimations(ItemGeomancerArmor animatable, long instanceId, AnimationState<ItemGeomancerArmor> animationState) {
+    public void setCustomAnimations(ItemGeomancerArmor animatable, long instanceId, AnimationTest<ItemGeomancerArmor> animationState) {
         super.setCustomAnimations(animatable, instanceId, animationState);
         Entity entity = animationState.getData(DataTickets.ENTITY);
         if (entity instanceof Player playerEntity) {
@@ -57,8 +57,8 @@ public class ModelGeomancerArmor extends GeoModel<ItemGeomancerArmor> {
                 float f8_limbSwingAmount = 0.0F;
                 float f5_limbSwing = 0.0F;
                 if (!shouldSit && entity.isAlive()) {
-                    f8_limbSwingAmount = playerEntity.walkAnimation.speed(animationState.getPartialTick());
-                    f5_limbSwing = playerEntity.walkAnimation.position(animationState.getPartialTick());
+                    f8_limbSwingAmount = playerEntity.walkAnimation.speed(animationState.renderState().getPartialTick());
+                    f5_limbSwing = playerEntity.walkAnimation.position(animationState.renderState().getPartialTick());
                     if (playerEntity.isBaby()) {
                         f5_limbSwing *= 3.0F;
                     }
@@ -71,10 +71,10 @@ public class ModelGeomancerArmor extends GeoModel<ItemGeomancerArmor> {
             }
 
             if (backCloth != null) {
-                double d0 = Mth.lerp((double)animationState.getPartialTick(), playerEntity.xCloakO, playerEntity.xCloak) - Mth.lerp((double)animationState.getPartialTick(), playerEntity.xo, playerEntity.getX());
-                double d1 = Mth.lerp((double)animationState.getPartialTick(), playerEntity.yCloakO, playerEntity.yCloak) - Mth.lerp((double)animationState.getPartialTick(), playerEntity.yo, playerEntity.getY());
-                double d2 = Mth.lerp((double)animationState.getPartialTick(), playerEntity.zCloakO, playerEntity.zCloak) - Mth.lerp((double)animationState.getPartialTick(), playerEntity.zo, playerEntity.getZ());
-                float f = Mth.rotLerp(animationState.getPartialTick(), playerEntity.yBodyRotO, playerEntity.yBodyRot);
+                double d0 = Mth.lerp((double)animationState.renderState().getPartialTick(), playerEntity.xCloakO, playerEntity.xCloak) - Mth.lerp((double)animationState.renderState().getPartialTick(), playerEntity.xo, playerEntity.getX());
+                double d1 = Mth.lerp((double)animationState.renderState().getPartialTick(), playerEntity.yCloakO, playerEntity.yCloak) - Mth.lerp((double)animationState.renderState().getPartialTick(), playerEntity.yo, playerEntity.getY());
+                double d2 = Mth.lerp((double)animationState.renderState().getPartialTick(), playerEntity.zCloakO, playerEntity.zCloak) - Mth.lerp((double)animationState.renderState().getPartialTick(), playerEntity.zo, playerEntity.getZ());
+                float f = Mth.rotLerp(animationState.renderState().getPartialTick(), playerEntity.yBodyRotO, playerEntity.yBodyRot);
                 double d3 = (double)Mth.sin(f * ((float)Math.PI / 180F));
                 double d4 = (double)(-Mth.cos(f * ((float)Math.PI / 180F)));
                 float f1 = (float)d1 * 10.0F;
@@ -87,8 +87,8 @@ public class ModelGeomancerArmor extends GeoModel<ItemGeomancerArmor> {
                     f2 = 0.0F;
                 }
 
-                float f4 = Mth.lerp(animationState.getPartialTick(), playerEntity.oBob, playerEntity.bob);
-                f1 += Mth.sin(Mth.lerp(animationState.getPartialTick(), playerEntity.walkDistO, playerEntity.walkDist) * 6.0F) * 32.0F * f4;
+                float f4 = Mth.lerp(animationState.renderState().getPartialTick(), playerEntity.oBob, playerEntity.bob);
+                f1 += Mth.sin(Mth.lerp(animationState.renderState().getPartialTick(), playerEntity.walkDistO, playerEntity.walkDist) * 6.0F) * 32.0F * f4;
                 if (playerEntity.isCrouching()) {
                     f1 += 25.0F;
                 }

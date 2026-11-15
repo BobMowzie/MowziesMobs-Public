@@ -1,5 +1,6 @@
 package com.bobmowzie.mowziesmobs.server.entity.elokosa;
 
+import com.geckolib.animation.object.LoopType;
 import com.bobmowzie.mowziesmobs.client.model.tools.dynamics.GeckoDynamicChain;
 import com.bobmowzie.mowziesmobs.client.model.tools.geckolib.MowzieAnimationController;
 import com.bobmowzie.mowziesmobs.client.particle.ParticleHandler;
@@ -76,9 +77,13 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Vector3d;
-import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.animation.*;
-import software.bernie.geckolib.animation.AnimationState;
+import com.geckolib.animatable.GeoEntity;
+import com.geckolib.animation.*;
+import com.geckolib.animation.state.AnimationTest;
+import com.geckolib.animation.object.PlayState;
+import com.geckolib.animation.object.LoopType;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.animation.state.AnimationTest;
 
 import org.jetbrains.annotations.Nullable;
 import java.util.*;
@@ -93,10 +98,10 @@ public abstract class EntityElokosa extends MowzieGeckoEntity implements Enemy {
     protected static final int SCREAM_DURATION = 56;
     protected static final int SCREAM_CANCEL_TICK = 37;
 
-    private static final RawAnimation HURT_GROUND_ANIMATION = RawAnimation.begin().then("hurt_ground", Animation.LoopType.PLAY_ONCE);
+    private static final RawAnimation HURT_GROUND_ANIMATION = RawAnimation.begin().then("hurt_ground", LoopType.PLAY_ONCE);
     public static final AbilityType<EntityElokosa, HurtAbility<EntityElokosa>> HURT_ABILITY = new AbilityType<>("elokosa_hurt", (type, entity) -> new HurtAbility<>(type, entity, HURT_GROUND_ANIMATION, 12, 0) {
-        private static final RawAnimation HURT_WALL_ANIMATION = RawAnimation.begin().then("hurt_wall", Animation.LoopType.PLAY_ONCE);
-        private static final RawAnimation HURT_CEILING_ANIMATION = RawAnimation.begin().then("hurt_ceiling", Animation.LoopType.PLAY_ONCE);
+        private static final RawAnimation HURT_WALL_ANIMATION = RawAnimation.begin().then("hurt_wall", LoopType.PLAY_ONCE);
+        private static final RawAnimation HURT_CEILING_ANIMATION = RawAnimation.begin().then("hurt_ceiling", LoopType.PLAY_ONCE);
 
         @Override
         public RawAnimation getAnimation() {
@@ -130,9 +135,9 @@ public abstract class EntityElokosa extends MowzieGeckoEntity implements Enemy {
             getUser().screamTimer = SCREAM_DURATION;
         }
 
-        private static final RawAnimation SCREAM_GROUND_ANIMATION = RawAnimation.begin().then("scream_ground", Animation.LoopType.PLAY_ONCE);
-        private static final RawAnimation SCREAM_WALL_ANIMATION = RawAnimation.begin().then("scream_wall", Animation.LoopType.PLAY_ONCE);
-        private static final RawAnimation SCREAM_CEILING_ANIMATION = RawAnimation.begin().then("scream_ceiling", Animation.LoopType.PLAY_ONCE);
+        private static final RawAnimation SCREAM_GROUND_ANIMATION = RawAnimation.begin().then("scream_ground", LoopType.PLAY_ONCE);
+        private static final RawAnimation SCREAM_WALL_ANIMATION = RawAnimation.begin().then("scream_wall", LoopType.PLAY_ONCE);
+        private static final RawAnimation SCREAM_CEILING_ANIMATION = RawAnimation.begin().then("scream_ceiling", LoopType.PLAY_ONCE);
 
         @Override
         public RawAnimation getAnimation() {
@@ -187,8 +192,8 @@ public abstract class EntityElokosa extends MowzieGeckoEntity implements Enemy {
 
     private MMAIAvoidEntity<EntityElokosa, LivingEntity> fleeGoal;
 
-    protected MowzieAnimationController<MowzieGeckoEntity> walkRunController = new MowzieAnimationController<>(this, "walk_run_controller", 4, this::predicateWalkRun, 0);
-    protected MowzieAnimationController<MowzieGeckoEntity> jawScreamController = new MowzieAnimationController<>(this, "jaw_scream_controller", 0, this::predicateJawScream, 0);
+    protected MowzieAnimationController<MowzieGeckoEntity> walkRunController = new MowzieAnimationController<>("walk_run_controller", 4, this::predicateWalkRun, 0);
+    protected MowzieAnimationController<MowzieGeckoEntity> jawScreamController = new MowzieAnimationController<>("jaw_scream_controller", 0, this::predicateJawScream, 0);
 
     private static final Identifier DAY_SPEED_MODIFIER_ID = Identifier.withDefaultNamespace("day_form_speed");
     private static final AttributeModifier SPEED_MODIFIER_DAY = new AttributeModifier(
@@ -368,27 +373,27 @@ public abstract class EntityElokosa extends MowzieGeckoEntity implements Enemy {
 
     private static RawAnimation RUN_SWITCH_ANIM = RawAnimation.begin().thenLoop("run_switch");
     private static RawAnimation WALK_SWITCH_ANIM = RawAnimation.begin().thenLoop("walk_switch");
-    protected <E extends GeoEntity> PlayState predicateWalkRun(AnimationState<E> event)
+    protected <E extends GeoEntity> PlayState predicateWalkRun(AnimationTest<E> event)
     {
         float threshold = getNightForm() ? 0.9f : 0.7f;
-        AnimationProcessor.QueuedAnimation currentAnim = event.getController().getCurrentAnimation();
+        AnimationProcessor.QueuedAnimation currentAnim = event.controller().getCurrentAnimation();
         if (currentAnim != null && currentAnim.animation().name().equals("run_switch")) {
             threshold = threshold * 0.777f;
         }
 
         if (event.getLimbSwingAmount() > threshold && !isStrafing()) {
-            event.getController().setAnimation(RUN_SWITCH_ANIM);
+            event.controller().setAnimation(RUN_SWITCH_ANIM);
         }
         else {
-            event.getController().setAnimation(WALK_SWITCH_ANIM);
+            event.controller().setAnimation(WALK_SWITCH_ANIM);
         }
         return PlayState.CONTINUE;
     }
 
     private static RawAnimation SCREAM_JAW_ANIM = RawAnimation.begin().thenPlay("scream_jaw_only");
-    private PlayState predicateJawScream(AnimationState<MowzieGeckoEntity> event) {
+    private PlayState predicateJawScream(AnimationTest<MowzieGeckoEntity> event) {
         if (screamTimer > 0) {
-            event.getController().setAnimation(SCREAM_JAW_ANIM);
+            event.controller().setAnimation(SCREAM_JAW_ANIM);
             return PlayState.CONTINUE;
         }
         else {
@@ -396,22 +401,22 @@ public abstract class EntityElokosa extends MowzieGeckoEntity implements Enemy {
         }
     }
 
-    private static final RawAnimation IDLE_WALL_ANIMATION = RawAnimation.begin().then("idle_wall", Animation.LoopType.LOOP);
-    private static final RawAnimation IDLE_CEILING_ANIMATION = RawAnimation.begin().then("idle_ceiling", Animation.LoopType.LOOP);
+    private static final RawAnimation IDLE_WALL_ANIMATION = RawAnimation.begin().then("idle_wall", LoopType.LOOP);
+    private static final RawAnimation IDLE_CEILING_ANIMATION = RawAnimation.begin().then("idle_ceiling", LoopType.LOOP);
     private static final RawAnimation WALK_ANIM = RawAnimation.begin().thenLoop("walk");
 
     @Override
-    protected <E extends GeoEntity> void loopingAnimations(AnimationState<E> event) {
-        event.getController().transitionLength(4);
+    protected <E extends GeoEntity> void loopingAnimations(AnimationTest<E> event) {
+        event.controller().transitionLength(4);
         if (getClingDirection() != Direction.DOWN && getClingDirection() != Direction.UP) {
-            event.getController().setAnimation(IDLE_WALL_ANIMATION);
+            event.controller().setAnimation(IDLE_WALL_ANIMATION);
         }
         else if (getClingDirection() == Direction.UP) {
-            event.getController().setAnimation(IDLE_CEILING_ANIMATION);
+            event.controller().setAnimation(IDLE_CEILING_ANIMATION);
         }
         else {
             if (event.isMoving()) {
-                event.getController().setAnimation(WALK_ANIM);
+                event.controller().setAnimation(WALK_ANIM);
             }
             else {
                 super.loopingAnimations(event);
@@ -1017,13 +1022,13 @@ public abstract class EntityElokosa extends MowzieGeckoEntity implements Enemy {
                 new AbilitySection.AbilitySectionInfinite(AbilitySection.AbilitySectionType.ACTIVE),
                 new AbilitySection.AbilitySectionDuration(AbilitySection.AbilitySectionType.RECOVERY, 17)
         };
-        private static final RawAnimation LEAP_START_GROUND_ANIMATION = RawAnimation.begin().then("leap_start_ground", Animation.LoopType.HOLD_ON_LAST_FRAME);
-        private static final RawAnimation LEAP_END_GROUND_ANIMATION = RawAnimation.begin().then("leap_end_ground", Animation.LoopType.HOLD_ON_LAST_FRAME);
-        private static final RawAnimation LEAP_START_WALL_ANIMATION = RawAnimation.begin().then("leap_start_wall", Animation.LoopType.HOLD_ON_LAST_FRAME);
-        private static final RawAnimation LEAP_END_WALL_ANIMATION = RawAnimation.begin().then("leap_end_wall", Animation.LoopType.HOLD_ON_LAST_FRAME);
-        private static final RawAnimation LEAP_START_CEILING_ANIMATION = RawAnimation.begin().then("leap_start_ceiling", Animation.LoopType.HOLD_ON_LAST_FRAME);
-        private static final RawAnimation LEAP_END_CEILING_ANIMATION = RawAnimation.begin().then("leap_end_ceiling", Animation.LoopType.HOLD_ON_LAST_FRAME);
-        private static final RawAnimation LEAP_AIR_ANIMATION = RawAnimation.begin().then("leap_air", Animation.LoopType.LOOP);
+        private static final RawAnimation LEAP_START_GROUND_ANIMATION = RawAnimation.begin().then("leap_start_ground", LoopType.HOLD_ON_LAST_FRAME);
+        private static final RawAnimation LEAP_END_GROUND_ANIMATION = RawAnimation.begin().then("leap_end_ground", LoopType.HOLD_ON_LAST_FRAME);
+        private static final RawAnimation LEAP_START_WALL_ANIMATION = RawAnimation.begin().then("leap_start_wall", LoopType.HOLD_ON_LAST_FRAME);
+        private static final RawAnimation LEAP_END_WALL_ANIMATION = RawAnimation.begin().then("leap_end_wall", LoopType.HOLD_ON_LAST_FRAME);
+        private static final RawAnimation LEAP_START_CEILING_ANIMATION = RawAnimation.begin().then("leap_start_ceiling", LoopType.HOLD_ON_LAST_FRAME);
+        private static final RawAnimation LEAP_END_CEILING_ANIMATION = RawAnimation.begin().then("leap_end_ceiling", LoopType.HOLD_ON_LAST_FRAME);
+        private static final RawAnimation LEAP_AIR_ANIMATION = RawAnimation.begin().then("leap_air", LoopType.LOOP);
 
         private int ticksInAir;
         private boolean playedEndAnim = false;
@@ -1239,8 +1244,8 @@ public abstract class EntityElokosa extends MowzieGeckoEntity implements Enemy {
             }
         }
 
-        private static final RawAnimation TRANSFORM_WALL_ANIMATION = RawAnimation.begin().then("transform_day_to_night_wall", Animation.LoopType.PLAY_ONCE);
-        private static final RawAnimation TRANSFORM_CEILING_ANIMATION = RawAnimation.begin().then("transform_day_to_night_ceiling", Animation.LoopType.PLAY_ONCE);
+        private static final RawAnimation TRANSFORM_WALL_ANIMATION = RawAnimation.begin().then("transform_day_to_night_wall", LoopType.PLAY_ONCE);
+        private static final RawAnimation TRANSFORM_CEILING_ANIMATION = RawAnimation.begin().then("transform_day_to_night_ceiling", LoopType.PLAY_ONCE);
 
         @Override
         public RawAnimation getAnimation() {
@@ -1274,8 +1279,8 @@ public abstract class EntityElokosa extends MowzieGeckoEntity implements Enemy {
             }
         }
 
-        private static final RawAnimation TRANSFORM_WALL_ANIMATION = RawAnimation.begin().then("transform_night_to_day_wall", Animation.LoopType.PLAY_ONCE);
-        private static final RawAnimation TRANSFORM_CEILING_ANIMATION = RawAnimation.begin().then("transform_night_to_day_ceiling", Animation.LoopType.PLAY_ONCE);
+        private static final RawAnimation TRANSFORM_WALL_ANIMATION = RawAnimation.begin().then("transform_night_to_day_wall", LoopType.PLAY_ONCE);
+        private static final RawAnimation TRANSFORM_CEILING_ANIMATION = RawAnimation.begin().then("transform_night_to_day_ceiling", LoopType.PLAY_ONCE);
 
         @Override
         public RawAnimation getAnimation() {
@@ -1465,8 +1470,8 @@ public abstract class EntityElokosa extends MowzieGeckoEntity implements Enemy {
         }
         private static final RawAnimation BACKFLIP_ANIMATION = RawAnimation.begin().thenPlayAndHold("backflip");
         private static final RawAnimation BACKFLIP_LAND_ANIMATION = RawAnimation.begin().thenPlayAndHold("backflip_land");
-        private static final RawAnimation LEAP_END_WALL_ANIMATION = RawAnimation.begin().then("leap_end_wall", Animation.LoopType.HOLD_ON_LAST_FRAME);
-        private static final RawAnimation LEAP_END_CEILING_ANIMATION = RawAnimation.begin().then("leap_end_ceiling", Animation.LoopType.HOLD_ON_LAST_FRAME);
+        private static final RawAnimation LEAP_END_WALL_ANIMATION = RawAnimation.begin().then("leap_end_wall", LoopType.HOLD_ON_LAST_FRAME);
+        private static final RawAnimation LEAP_END_CEILING_ANIMATION = RawAnimation.begin().then("leap_end_ceiling", LoopType.HOLD_ON_LAST_FRAME);
 
         @Override
         public void start() {

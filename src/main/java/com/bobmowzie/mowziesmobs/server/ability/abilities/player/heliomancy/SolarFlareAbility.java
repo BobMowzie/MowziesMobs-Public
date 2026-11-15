@@ -19,7 +19,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import com.bobmowzie.mowziesmobs.platform.event.AttackEntityEvent;
 import com.bobmowzie.mowziesmobs.platform.event.PlayerInteractEvent;
-import software.bernie.geckolib.animation.RawAnimation;
+import com.geckolib.animation.RawAnimation;
 
 import java.util.List;
 

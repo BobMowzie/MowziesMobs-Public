@@ -30,12 +30,16 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.*;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
-import software.bernie.geckolib.animatable.GeoItem;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.*;
-import software.bernie.geckolib.constant.DataTickets;
-import software.bernie.geckolib.renderer.GeoArmorRenderer;
-import software.bernie.geckolib.util.GeckoLibUtil;
+import com.geckolib.animatable.GeoItem;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animation.*;
+import com.geckolib.animation.state.AnimationTest;
+import com.geckolib.animation.object.PlayState;
+import com.geckolib.animation.object.LoopType;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.constant.DataTickets;
+import com.geckolib.renderer.GeoArmorRenderer;
+import com.geckolib.util.GeckoLibUtil;
 
 import org.jetbrains.annotations.Nullable;
 import java.util.List;
@@ -121,20 +125,20 @@ public class ItemUmvuthanaMask extends Item implements UmvuthanaMask, GeoItem {
 
     private static final RawAnimation UMVUTHANA_ANIM = RawAnimation.begin().thenLoop("umvuthana");
     private static final RawAnimation PLAYER_ANIM = RawAnimation.begin().thenLoop("player");
-    public <P extends Item & GeoItem> PlayState predicate(AnimationState<P> event) {
+    public <P extends Item & GeoItem> PlayState predicate(AnimationTest<P> event) {
         Entity entity = event.getData(DataTickets.ENTITY);
         if (entity instanceof EntityUmvuthana) {
-            event.getController().setAnimation(UMVUTHANA_ANIM);
+            event.controller().setAnimation(UMVUTHANA_ANIM);
         }
         else {
-            event.getController().setAnimation(PLAYER_ANIM);
+            event.controller().setAnimation(PLAYER_ANIM);
         }
         return PlayState.CONTINUE;
     }
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<>(this, controllerName, 0, this::predicate));
+        controllers.add(new AnimationController<>(controllerName, 0, this::predicate));
     }
 
     @Override

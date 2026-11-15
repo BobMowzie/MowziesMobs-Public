@@ -5,7 +5,7 @@ import com.bobmowzie.mowziesmobs.server.entity.effects.geomancy.EntityRockSling;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Blocks;
-import software.bernie.geckolib.model.GeoModel;
+import com.geckolib.model.GeoModel;
 
 import java.util.Map;
 import java.util.TreeMap;

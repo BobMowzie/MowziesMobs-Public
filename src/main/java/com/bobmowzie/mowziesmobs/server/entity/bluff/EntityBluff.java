@@ -1,5 +1,6 @@
 package com.bobmowzie.mowziesmobs.server.entity.bluff;
 
+import com.geckolib.animation.object.LoopType;
 import com.bobmowzie.mowziesmobs.client.particle.AdvancedTerrainParticle;
 import com.bobmowzie.mowziesmobs.client.particle.ParticleHandler;
 import com.bobmowzie.mowziesmobs.client.particle.util.AdvancedParticleBase;
@@ -53,11 +54,11 @@ import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.animation.Animation;
-import software.bernie.geckolib.animation.AnimationState;
-import software.bernie.geckolib.animation.PlayState;
-import software.bernie.geckolib.animation.RawAnimation;
+import com.geckolib.animatable.GeoEntity;
+import com.geckolib.cache.animation.Animation;
+import com.geckolib.animation.state.AnimationTest;
+import com.geckolib.animation.object.PlayState;
+import com.geckolib.animation.RawAnimation;
 
 import java.util.EnumSet;
 import java.util.List;
@@ -144,9 +145,9 @@ public class EntityBluff extends MowzieGeckoEntity {
     }
 
     @Override
-    protected <E extends GeoEntity> void loopingAnimations(AnimationState<E> event) {
+    protected <E extends GeoEntity> void loopingAnimations(AnimationTest<E> event) {
         super.loopingAnimations(event);
-        event.getController().transitionLength(5);
+        event.controller().transitionLength(5);
     }
 
     @Override
@@ -301,8 +302,8 @@ public class EntityBluff extends MowzieGeckoEntity {
             super(abilityType, user, SECTION_TRACK);
         }
 
-        private static final RawAnimation ATTACK_START_ANIMATION = RawAnimation.begin().then("attack_start", Animation.LoopType.HOLD_ON_LAST_FRAME);
-        private static final RawAnimation ATTACK_END_ANIMATION = RawAnimation.begin().then("attack_end", Animation.LoopType.HOLD_ON_LAST_FRAME);
+        private static final RawAnimation ATTACK_START_ANIMATION = RawAnimation.begin().then("attack_start", LoopType.HOLD_ON_LAST_FRAME);
+        private static final RawAnimation ATTACK_END_ANIMATION = RawAnimation.begin().then("attack_end", LoopType.HOLD_ON_LAST_FRAME);
 
         @Override
         public void start() {
@@ -343,9 +344,9 @@ public class EntityBluff extends MowzieGeckoEntity {
         }
 
         @Override
-        public <E extends GeoEntity> PlayState animationPredicate(AnimationState<E> e, GeckoPlayer.Perspective perspective) {
+        public <E extends GeoEntity> PlayState animationPredicate(AnimationTest<E> e, GeckoPlayer.Perspective perspective) {
             if (getCurrentSection().sectionType == AbilitySection.AbilitySectionType.STARTUP) {
-                e.getController().transitionLength(4);
+                e.controller().transitionLength(4);
             }
             return super.animationPredicate(e, perspective);
         }

@@ -13,7 +13,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.state.BlockState;
 import com.bobmowzie.mowziesmobs.platform.event.PlayerInteractEvent;
-import software.bernie.geckolib.animation.RawAnimation;
+import com.geckolib.animation.RawAnimation;
 
 public class GroundSlamAbility extends PlayerAbility {
     public GroundSlamAbility(AbilityType<Player, ? extends Ability> abilityType, Player user) {

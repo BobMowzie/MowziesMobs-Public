@@ -8,9 +8,9 @@ import com.bobmowzie.mowziesmobs.server.entity.elokosa.EntityElokosaHowler;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
-import software.bernie.geckolib.animation.AnimationState;
-import software.bernie.geckolib.constant.DataTickets;
-import software.bernie.geckolib.model.data.EntityModelData;
+import com.geckolib.animation.state.AnimationTest;
+import com.geckolib.constant.DataTickets;
+import com.geckolib.model.data.EntityModelData;
 
 public class ModelElokosa extends MowzieGeoModel<EntityElokosa> {
     public MowzieGeoBone[] tailOriginal;
@@ -37,7 +37,7 @@ public class ModelElokosa extends MowzieGeoModel<EntityElokosa> {
     }
 
     @Override
-    public void setCustomAnimations(EntityElokosa entity, long instanceId, AnimationState<EntityElokosa> animationState) {
+    public void setCustomAnimations(EntityElokosa entity, long instanceId, AnimationTest<EntityElokosa> animationState) {
         super.setCustomAnimations(entity, instanceId, animationState);
 
         boolean isElite = entity instanceof EntityElokosaHowler;
@@ -99,7 +99,7 @@ public class ModelElokosa extends MowzieGeoModel<EntityElokosa> {
         if (rootNight != null && !entity.onGround() && entity.getClingDirection() == Direction.DOWN && entity.getActiveAbilityType() == EntityElokosa.LEAP_ABILITY) {
             rootNight.setRotX(entityData.headPitch() * Mth.DEG_TO_RAD * 0.2f);
         }
-        float frame = entity.frame + animationState.getPartialTick();
+        float frame = entity.frame + animationState.renderState().getPartialTick();
         float ticks = entity.tickCount;
 
         MowzieGeoBone headLook = getMowzieBone("headLook");
@@ -134,17 +134,17 @@ public class ModelElokosa extends MowzieGeoModel<EntityElokosa> {
         float limbSwing = animationState.getLimbSwing();
         float limbSwingAmount = animationState.getLimbSwingAmount();
 
-//        limbSwing = 0.5f * (entity.tickCount + animationState.getPartialTick());
+//        limbSwing = 0.5f * (entity.tickCount + animationState.renderState().getPartialTick());
 //        limbSwingAmount = 1f;
-////        float angle = 0.03f * (entity.tickCount + animationState.getPartialTick());
+////        float angle = 0.03f * (entity.tickCount + animationState.renderState().getPartialTick());
 //        Vec3 moveVec = new Vec3(1, 0, 0);
 ////        moveVec = moveVec.normalize();
 ////        moveVec = moveVec.yRot(angle);
 
-        double forward = Mth.lerp(animationState.getPartialTick(), entity.prevMoveDirForward, entity.moveDirForward);
-        double backward = Mth.lerp(animationState.getPartialTick(), entity.prevMoveDirBackward, entity.moveDirBackward);
-        double left = Mth.lerp(animationState.getPartialTick(), entity.prevMoveDirLeft, entity.moveDirLeft);
-        double right = Mth.lerp(animationState.getPartialTick(), entity.prevMoveDirRight, entity.moveDirRight);
+        double forward = Mth.lerp(animationState.renderState().getPartialTick(), entity.prevMoveDirForward, entity.moveDirForward);
+        double backward = Mth.lerp(animationState.renderState().getPartialTick(), entity.prevMoveDirBackward, entity.moveDirBackward);
+        double left = Mth.lerp(animationState.renderState().getPartialTick(), entity.prevMoveDirLeft, entity.moveDirLeft);
+        double right = Mth.lerp(animationState.renderState().getPartialTick(), entity.prevMoveDirRight, entity.moveDirRight);
         limbSwingAmount *= 2;
         limbSwingAmount = Math.min(0.7f, limbSwingAmount);
         double locomotionAnimController = getControllerValue("locomotionAnimController");

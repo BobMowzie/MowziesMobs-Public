@@ -15,14 +15,14 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.world.entity.player.Player;
-import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.AnimatableManager;
-import software.bernie.geckolib.animation.AnimationState;
-import software.bernie.geckolib.animation.PlayState;
-import software.bernie.geckolib.animation.RawAnimation;
-import software.bernie.geckolib.renderer.GeoRenderer;
-import software.bernie.geckolib.util.GeckoLibUtil;
+import com.geckolib.animatable.GeoEntity;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.animation.state.AnimationTest;
+import com.geckolib.animation.object.PlayState;
+import com.geckolib.animation.RawAnimation;
+import com.geckolib.renderer.base.GeoRenderer;
+import com.geckolib.util.GeckoLibUtil;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -51,7 +51,7 @@ public abstract class GeckoPlayer implements GeoEntity {
 
 	@Override
 	public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-		controller = new MowzieAnimationController<>(this, getControllerName(), 0, this::predicate, 0);
+		controller = new MowzieAnimationController<>(getControllerName(), 0, this::predicate, 0);
 		controllers.add(controller);
 	}
 
@@ -73,8 +73,8 @@ public abstract class GeckoPlayer implements GeoEntity {
 	}
 
 	private static RawAnimation IDLE_ANIMATION = RawAnimation.begin().thenLoop("idle");
-	public <E extends GeoEntity> PlayState predicate(AnimationState<E> e) {
-		e.getController().transitionLength(0);
+	public <E extends GeoEntity> PlayState predicate(AnimationTest<E> e) {
+		e.controller().transitionLength(0);
 		Player player = getPlayer();
 		if (player == null) {
 			return PlayState.STOP;
@@ -88,7 +88,7 @@ public abstract class GeckoPlayer implements GeoEntity {
 			return abilityData.animationPredicate(e, getPerspective());
 		}
 		else {
-			e.getController().setAnimation(IDLE_ANIMATION);
+			e.controller().setAnimation(IDLE_ANIMATION);
 			return PlayState.CONTINUE;
 		}
 	}

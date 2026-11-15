@@ -9,7 +9,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
-import software.bernie.geckolib.cache.object.GeoCube;
+import com.geckolib.cache.model.cuboid.GeoCube;
 
 public class RenderEarthSpike extends RenderGeomancyBase<EntityEarthSpike> {
     private static final Identifier TEXTURE_DIRT = Identifier.withDefaultNamespace("textures/block/dirt.png");

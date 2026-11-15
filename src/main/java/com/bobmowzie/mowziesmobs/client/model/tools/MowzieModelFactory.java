@@ -4,17 +4,17 @@ import com.bobmowzie.mowziesmobs.client.model.tools.geckolib.MowzieGeoBone;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
-import software.bernie.geckolib.cache.object.BakedGeoModel;
-import software.bernie.geckolib.cache.object.GeoBone;
-import software.bernie.geckolib.cache.object.GeoCube;
-import software.bernie.geckolib.cache.object.GeoQuad;
-import software.bernie.geckolib.loading.json.raw.Bone;
-import software.bernie.geckolib.loading.json.raw.Cube;
-import software.bernie.geckolib.loading.json.raw.ModelProperties;
-import software.bernie.geckolib.loading.object.BakedModelFactory;
-import software.bernie.geckolib.loading.object.BoneStructure;
-import software.bernie.geckolib.loading.object.GeometryTree;
-import software.bernie.geckolib.util.RenderUtil;
+import com.geckolib.cache.model.BakedGeoModel;
+import com.geckolib.cache.model.GeoBone;
+import com.geckolib.cache.model.cuboid.GeoCube;
+import com.geckolib.cache.model.GeoQuad;
+import com.geckolib.loading.json.raw.Bone;
+import com.geckolib.loading.json.raw.Cube;
+import com.geckolib.cache.model.ModelProperties;
+import com.geckolib.loading.object.BakedModelFactory;
+import com.geckolib.loading.object.BoneStructure;
+import com.geckolib.loading.object.GeometryTree;
+import com.geckolib.util.RenderUtil;
 
 import java.util.List;
 

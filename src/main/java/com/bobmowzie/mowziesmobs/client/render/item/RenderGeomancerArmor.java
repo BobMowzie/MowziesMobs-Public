@@ -4,8 +4,8 @@ import com.bobmowzie.mowziesmobs.client.model.armor.ModelGeomancerArmor;
 import com.bobmowzie.mowziesmobs.client.render.entity.MowzieGeoArmorRenderer;
 import com.bobmowzie.mowziesmobs.server.item.ItemGeomancerArmor;
 import net.minecraft.world.entity.EquipmentSlot;
-import software.bernie.geckolib.cache.object.BakedGeoModel;
-import software.bernie.geckolib.cache.object.GeoBone;
+import com.geckolib.cache.model.BakedGeoModel;
+import com.geckolib.cache.model.GeoBone;
 
 public class RenderGeomancerArmor extends MowzieGeoArmorRenderer<ItemGeomancerArmor> {
     protected GeoBone beads = null;

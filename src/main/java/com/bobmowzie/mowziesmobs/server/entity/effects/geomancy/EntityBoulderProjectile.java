@@ -27,7 +27,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Vector3f;
-import software.bernie.geckolib.animation.AnimatableManager;
+import com.geckolib.animatable.manager.AnimatableManager;
 
 import java.util.ArrayList;
 import java.util.List;

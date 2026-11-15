@@ -5,7 +5,7 @@ import com.bobmowzie.mowziesmobs.client.render.entity.RenderUmvuthi;
 import com.bobmowzie.mowziesmobs.server.item.ItemSolVisage;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.Identifier;
-import software.bernie.geckolib.model.GeoModel;
+import com.geckolib.model.GeoModel;
 
 public class SolVisageModel extends GeoModel<ItemSolVisage> {
 

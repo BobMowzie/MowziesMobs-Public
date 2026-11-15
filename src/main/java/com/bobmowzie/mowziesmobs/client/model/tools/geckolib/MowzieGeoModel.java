@@ -1,10 +1,10 @@
 package com.bobmowzie.mowziesmobs.client.model.tools.geckolib;
 
-import software.bernie.geckolib.animatable.GeoAnimatable;
-import software.bernie.geckolib.animation.AnimationState;
-import software.bernie.geckolib.animation.state.BoneSnapshot;
-import software.bernie.geckolib.cache.object.GeoBone;
-import software.bernie.geckolib.model.GeoModel;
+import com.geckolib.animatable.GeoAnimatable;
+import com.geckolib.animation.state.AnimationTest;
+import com.geckolib.animation.state.BoneSnapshot;
+import com.geckolib.cache.model.GeoBone;
+import com.geckolib.model.GeoModel;
 
 import java.util.Optional;
 
@@ -38,7 +38,7 @@ public abstract class MowzieGeoModel<T extends GeoAnimatable> extends GeoModel<T
     }
 
     @Override
-    public void applyMolangQueries(AnimationState<T> state, double animTime) {
+    public void applyMolangQueries(AnimationTest<T> state, double animTime) {
         getAnimationProcessor().getRegisteredBones().forEach(this::resetBoneToSnapshot);
         super.applyMolangQueries(state, animTime);
     }

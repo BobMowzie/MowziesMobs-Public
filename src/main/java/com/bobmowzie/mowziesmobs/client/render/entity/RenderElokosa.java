@@ -16,7 +16,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Vector3d;
-import software.bernie.geckolib.renderer.layer.AutoGlowingGeoLayer;
+import com.geckolib.renderer.layer.builtin.AutoGlowingGeoLayer;
 
 public class RenderElokosa extends MowzieGeoEntityRenderer<EntityElokosa> {
     public RenderElokosa(EntityRendererProvider.Context mgr) {

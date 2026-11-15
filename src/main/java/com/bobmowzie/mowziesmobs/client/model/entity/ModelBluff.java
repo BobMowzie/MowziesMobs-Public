@@ -6,9 +6,9 @@ import com.bobmowzie.mowziesmobs.client.model.tools.geckolib.MowzieGeoModel;
 import com.bobmowzie.mowziesmobs.server.entity.bluff.EntityBluff;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
-import software.bernie.geckolib.animation.AnimationState;
-import software.bernie.geckolib.constant.DataTickets;
-import software.bernie.geckolib.model.data.EntityModelData;
+import com.geckolib.animation.state.AnimationTest;
+import com.geckolib.constant.DataTickets;
+import com.geckolib.model.data.EntityModelData;
 
 public class ModelBluff extends MowzieGeoModel<EntityBluff> {
     public ModelBluff() {
@@ -32,9 +32,9 @@ public class ModelBluff extends MowzieGeoModel<EntityBluff> {
 
 
     @Override
-    public void setCustomAnimations(EntityBluff entity, long instanceId, AnimationState<EntityBluff> animationState) {
+    public void setCustomAnimations(EntityBluff entity, long instanceId, AnimationTest<EntityBluff> animationState) {
         super.setCustomAnimations(entity, instanceId, animationState);
-        float frame = entity.frame + animationState.getPartialTick();
+        float frame = entity.frame + animationState.renderState().getPartialTick();
         float ticks = entity.tickCount;
 
         MowzieGeoBone rotation1 = getMowzieBone("rotation1");

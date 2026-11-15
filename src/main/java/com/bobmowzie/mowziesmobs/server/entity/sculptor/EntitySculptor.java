@@ -1,5 +1,6 @@
 package com.bobmowzie.mowziesmobs.server.entity.sculptor;
 
+import com.geckolib.animation.object.LoopType;
 import com.bobmowzie.mowziesmobs.MMCommon;
 import com.bobmowzie.mowziesmobs.client.model.tools.dynamics.GeckoDynamicChain;
 import com.bobmowzie.mowziesmobs.client.particle.ParticleHandler;
@@ -87,12 +88,12 @@ import net.minecraft.world.scores.Team;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Matrix4f;
 import org.joml.Vector3d;
-import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.animatable.GeoItem;
-import software.bernie.geckolib.animation.AnimatableManager;
-import software.bernie.geckolib.animation.Animation;
-import software.bernie.geckolib.animation.AnimationState;
-import software.bernie.geckolib.animation.RawAnimation;
+import com.geckolib.animatable.GeoEntity;
+import com.geckolib.animatable.GeoItem;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.cache.animation.Animation;
+import com.geckolib.animation.state.AnimationTest;
+import com.geckolib.animation.RawAnimation;
 
 import org.jetbrains.annotations.Nullable;
 import java.util.*;
@@ -305,19 +306,19 @@ public class EntitySculptor extends MowzieGeckoEntity {
     private static RawAnimation TEST_OBSTRUCTED = RawAnimation.begin().thenLoop("test_obstructed");
 
     @Override
-    protected <E extends GeoEntity> void loopingAnimations(AnimationState<E> event) {
-        event.getController().transitionLength(10);
+    protected <E extends GeoEntity> void loopingAnimations(AnimationTest<E> event) {
+        event.controller().transitionLength(10);
         if (isTestObstructed && !isFighting()) {
             controller.setAnimation(TEST_OBSTRUCTED);
         }
         else {
             super.loopingAnimations(event);
         }
-//        if (event.getController() instanceof MowzieAnimationController mowzieAnimationController) {
+//        if (event.controller() instanceof MowzieAnimationController mowzieAnimationController) {
 //            mowzieAnimationController.checkAndReloadAnims();
 //        }
-//        event.getController().setAnimation(RawAnimation.begin().thenLoop("testStart"));
-//        event.getController().setAnimationSpeed(1.0f);
+//        event.controller().setAnimation(RawAnimation.begin().thenLoop("testStart"));
+//        event.controller().setAnimationSpeed(1.0f);
     }
 
     @Override
@@ -907,7 +908,7 @@ public class EntitySculptor extends MowzieGeckoEntity {
             return false;
         }
 
-        private static final RawAnimation TEST_START_ANIM = RawAnimation.begin().then("testStart", Animation.LoopType.PLAY_ONCE);
+        private static final RawAnimation TEST_START_ANIM = RawAnimation.begin().then("testStart", LoopType.PLAY_ONCE);
         @Override
         public void start() {
             super.start();
@@ -1049,7 +1050,7 @@ public class EntitySculptor extends MowzieGeckoEntity {
             super(abilityType, user, 30);
         }
 
-        private static final RawAnimation TEST_FAIL_START = RawAnimation.begin().then("test_fail_start", Animation.LoopType.HOLD_ON_LAST_FRAME);
+        private static final RawAnimation TEST_FAIL_START = RawAnimation.begin().then("test_fail_start", LoopType.HOLD_ON_LAST_FRAME);
         private static RawAnimation TEST_FAIL_END = RawAnimation.begin().thenLoop("test_fail_end");
 
         @Override
@@ -1147,7 +1148,7 @@ public class EntitySculptor extends MowzieGeckoEntity {
             return true;
         }
 
-        private static final RawAnimation TEST_PASS_START = RawAnimation.begin().then("test_pass_start", Animation.LoopType.HOLD_ON_LAST_FRAME);
+        private static final RawAnimation TEST_PASS_START = RawAnimation.begin().then("test_pass_start", LoopType.HOLD_ON_LAST_FRAME);
         private static RawAnimation TEST_PASS_END = RawAnimation.begin().thenLoop("test_pass_end");
 
         @Override

@@ -20,11 +20,15 @@ import net.minecraft.world.item.*;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import org.jetbrains.annotations.NotNull;
-import software.bernie.geckolib.animatable.GeoItem;
-import software.bernie.geckolib.animatable.SingletonGeoAnimatable;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.*;
-import software.bernie.geckolib.util.GeckoLibUtil;
+import com.geckolib.animatable.GeoItem;
+import com.geckolib.animatable.SingletonGeoAnimatable;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animation.*;
+import com.geckolib.animation.state.AnimationTest;
+import com.geckolib.animation.object.PlayState;
+import com.geckolib.animation.object.LoopType;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.util.GeckoLibUtil;
 
 import java.util.List;
 
@@ -84,15 +88,15 @@ public class ItemEarthrendGauntlet extends Item implements GeoItem, MMItemExtens
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<>(this, CONTROLLER_IDLE_NAME, 3, this::predicateIdle));
-        controllers.add(new AnimationController<>(this, CONTROLLER_NAME, 3, state -> PlayState.STOP)
+        controllers.add(new AnimationController<>(CONTROLLER_IDLE_NAME, 3, this::predicateIdle));
+        controllers.add(new AnimationController<>(CONTROLLER_NAME, 3, state -> PlayState.STOP)
                 .triggerableAnim(IDLE_ANIM_NAME, IDLE_ANIM)
                 .triggerableAnim(OPEN_ANIM_NAME, OPEN_ANIM)
                 .triggerableAnim(ATTACK_ANIM_NAME, ATTACK_ANIM));
     }
 
-    public <P extends Item & GeoItem> PlayState predicateIdle(AnimationState<P> event) {
-        event.getController().setAnimation(IDLE_ANIM);
+    public <P extends Item & GeoItem> PlayState predicateIdle(AnimationTest<P> event) {
+        event.controller().setAnimation(IDLE_ANIM);
         return PlayState.CONTINUE;
     }
 

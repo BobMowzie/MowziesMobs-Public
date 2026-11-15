@@ -5,7 +5,7 @@ import com.bobmowzie.mowziesmobs.server.entity.effects.geomancy.EntityRockSling;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import software.bernie.geckolib.renderer.GeoEntityRenderer;
+import com.geckolib.renderer.GeoEntityRenderer;
 
 public class RenderRockSling extends GeoEntityRenderer<EntityRockSling> {
 

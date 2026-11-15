@@ -6,7 +6,7 @@ import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
-import software.bernie.geckolib.cache.object.GeoBone;
+import com.geckolib.cache.model.GeoBone;
 
 public class RigUtils {
     public static Vec3 lerp(Vec3 v, Vec3 u, float alpha) {
