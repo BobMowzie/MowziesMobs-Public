@@ -1,7 +1,9 @@
 package com.bobmowzie.mowziesmobs.client.particle;
 
 import com.bobmowzie.mowziesmobs.client.render.MMRenderType;
-import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.renderer.state.level.QuadParticleRenderState;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.util.RandomSource;
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.*;
@@ -10,14 +12,14 @@ import net.minecraft.core.particles.SimpleParticleType;
 /**
  * Created by BobMowzie on 6/2/2017.
  */
-public class ParticleSparkle extends TextureSheetParticle {
+public class ParticleSparkle extends SingleQuadParticle {
     private final float red;
     private final float green;
     private final float blue;
     private final float scale;
 
-    public ParticleSparkle(ClientLevel world, double x, double y, double z, double vx, double vy, double vz, double r, double g, double b, double scale, int duration) {
-        super(world, x, y, z);
+    public ParticleSparkle(ClientLevel world, double x, double y, double z, double vx, double vy, double vz, double r, double g, double b, double scale, int duration, TextureAtlasSprite sprite) {
+        super(world, x, y, z, sprite);
         this.scale = (float) scale * 1f;
         lifetime = duration;
         xd = vx;
@@ -40,17 +42,17 @@ public class ParticleSparkle extends TextureSheetParticle {
     }
 
     @Override
-    public void render(VertexConsumer buffer, Camera renderInfo, float partialTicks) {
+    public void extract(QuadParticleRenderState buffer, Camera renderInfo, float partialTicks) {
         float a = ((float)age + partialTicks)/lifetime;
         alpha = -4 * a * a + 4 * a;
         if (alpha < 0.01) alpha = 0.01f;
         quadSize = (-4 * a * a + 4 * a) * scale;
 
-        super.render(buffer, renderInfo, partialTicks);
+        super.extract(buffer, renderInfo, partialTicks);
     }
 
     @Override
-    public ParticleRenderType getRenderType() {
+    protected Layer getLayer() {
         return MMRenderType.PARTICLE_SHEET_TRANSLUCENT_NO_DEPTH;
     }
 
@@ -63,9 +65,8 @@ public class ParticleSparkle extends TextureSheetParticle {
         }
 
         @Override
-        public Particle createParticle(SimpleParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
-            ParticleSparkle particle = new ParticleSparkle(worldIn, x, y, z, xSpeed, ySpeed, zSpeed, 1, 1, 1, 0.4d, 13);
-            particle.pickSprite(spriteSet);
+        public Particle createParticle(SimpleParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random) {
+            ParticleSparkle particle = new ParticleSparkle(worldIn, x, y, z, xSpeed, ySpeed, zSpeed, 1, 1, 1, 0.4d, 13, spriteSet.get(random));
             return particle;
         }
     }

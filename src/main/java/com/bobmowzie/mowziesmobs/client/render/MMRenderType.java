@@ -1,5 +1,7 @@
 package com.bobmowzie.mowziesmobs.client.render;
 
+import net.minecraft.client.particle.SingleQuadParticle;
+
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
@@ -32,23 +34,8 @@ public abstract class MMRenderType extends RenderType {
         return create("solar_flare", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 256, true, false, rendertype$state);
     }
 
-    public static ParticleRenderType PARTICLE_SHEET_TRANSLUCENT_NO_DEPTH = new ParticleRenderType() {
-        public BufferBuilder begin(@NotNull Tesselator tesselator, @NotNull TextureManager manager) {
-            Minecraft.getInstance().gameRenderer.lightTexture().turnOnLightLayer();
-            RenderSystem.enableDepthTest();
-            RenderSystem.depthMask(false);
-            RenderSystem.disableCull();
-            RenderSystem.setShaderTexture(0, TextureAtlas.LOCATION_PARTICLES);
-            RenderSystem.enableBlend();
-            RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
-//            RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
-            return tesselator.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.PARTICLE);
-        }
-
-        public String toString() {
-            return "PARTICLE_SHEET_TRANSLUCENT_NO_DEPTH";
-        }
-    };
+    // shortcut: vanilla translucent layer still writes depth, upstream did not; give it its own pipeline with the phase 6 render port.
+    public static final SingleQuadParticle.Layer PARTICLE_SHEET_TRANSLUCENT_NO_DEPTH = SingleQuadParticle.Layer.TRANSLUCENT;
 
     public static ParticleRenderType TERRAIN_SHEET_NO_CULL = new ParticleRenderType() {
         @Override

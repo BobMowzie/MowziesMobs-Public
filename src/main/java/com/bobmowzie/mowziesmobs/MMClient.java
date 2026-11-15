@@ -1,5 +1,6 @@
 package com.bobmowzie.mowziesmobs;
 
+import com.bobmowzie.mowziesmobs.client.particle.ParticleHandler;
 import com.bobmowzie.mowziesmobs.client.ClientEventBusSubscriber;
 import com.bobmowzie.mowziesmobs.client.ClientEventHandler;
 import com.bobmowzie.mowziesmobs.platform.event.MMClientEvents;
@@ -17,6 +18,7 @@ public final class MMClient implements ClientModInitializer {
         NetworkHandler.registerClient();
         MMClientEvents.init();
         ClientEventHandler.register();
+        ParticleHandler.registerParticles();
 
         ClientEventBusSubscriber.onClientSetup();
         ClientEventBusSubscriber.onRegisterMenuScreens();
