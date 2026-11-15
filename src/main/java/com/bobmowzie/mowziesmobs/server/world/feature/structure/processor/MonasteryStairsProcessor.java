@@ -12,11 +12,10 @@ import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessor;
-import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import org.jetbrains.annotations.NotNull;
 
-public class MonasteryStairsProcessor extends StructureProcessor {
+public class MonasteryStairsProcessor implements StructureProcessor {
     public static final MonasteryStairsProcessor INSTANCE = new MonasteryStairsProcessor();
     public static final MapCodec<MonasteryStairsProcessor> CODEC = MapCodec.unit(() -> INSTANCE);
 
@@ -29,7 +28,7 @@ public class MonasteryStairsProcessor extends StructureProcessor {
     private static final BlockState[] RAIL = { cobbledDeepslateWall, cobbledDeepslate };
 
     @Override
-    public StructureTemplate.StructureBlockInfo process(LevelReader levelReader, BlockPos jigsawPiecePos, BlockPos jigsawPieceBottomCenterPos, StructureTemplate.StructureBlockInfo blockInfoLocal, StructureTemplate.StructureBlockInfo blockInfoGlobal, StructurePlaceSettings structurePlacementData, StructureTemplate template) {
+    public StructureTemplate.StructureBlockInfo processBlock(LevelReader levelReader, BlockPos jigsawPiecePos, BlockPos jigsawPieceBottomCenterPos, BlockPos blockPosLocal, StructureTemplate.StructureBlockInfo blockInfoGlobal, StructurePlaceSettings structurePlacementData) {
         BlockState startingState = blockInfoGlobal.state();
         BlockState[] blocksToPlace;
         if (startingState.is(Blocks.END_STONE_BRICK_STAIRS) || startingState.is(Blocks.NETHER_BRICK_STAIRS)) {
@@ -46,7 +45,7 @@ public class MonasteryStairsProcessor extends StructureProcessor {
                 blocksToPlace = RAIL;
                 blockInfoGlobal = new StructureTemplate.StructureBlockInfo(blockInfoGlobal.pos(), cobbledDeepslate, blockInfoGlobal.nbt());
             }
-            if (levelReader instanceof WorldGenRegion worldGenRegion && !worldGenRegion.getCenter().equals(new ChunkPos(blockInfoGlobal.pos()))) {
+            if (levelReader instanceof WorldGenRegion worldGenRegion && !worldGenRegion.getCenter().equals(ChunkPos.containing(blockInfoGlobal.pos()))) {
                 return blockInfoGlobal;
             }
 
@@ -57,8 +56,8 @@ public class MonasteryStairsProcessor extends StructureProcessor {
 
                 int j = 0;
                 // Loop down to the ground
-                while (mutable.getY() > levelReader.getMinBuildHeight()
-                        && mutable.getY() < levelReader.getMaxBuildHeight()
+                while (mutable.getY() > levelReader.getMinY()
+                        && mutable.getY() <= levelReader.getMaxY()
                         && !currBlockState.isSolid()) {
                     BlockState newState;
                     // Use the array blocks for the first two, then switch to random base generation
@@ -69,7 +68,7 @@ public class MonasteryStairsProcessor extends StructureProcessor {
                     else {
                         newState = chooseRandomState(random);
                     }
-                    levelReader.getChunk(mutable).setBlockState(mutable, newState, false);
+                    levelReader.getChunk(mutable).setBlockState(mutable, newState);
 
                     // Update to next position
                     mutable.move(Direction.DOWN);
@@ -88,7 +87,7 @@ public class MonasteryStairsProcessor extends StructureProcessor {
     }
 
     @Override
-    protected @NotNull StructureProcessorType<?> getType() {
-        return ProcessorHandler.STAIRS_PROCESSOR.value();
+    public MapCodec<? extends StructureProcessor> codec() {
+        return CODEC;
     }
 }

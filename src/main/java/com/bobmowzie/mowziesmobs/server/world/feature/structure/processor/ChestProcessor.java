@@ -11,14 +11,13 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessor;
-import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.level.storage.loot.LootTable;
 
-public class ChestProcessor extends StructureProcessor {
+public class ChestProcessor implements StructureProcessor {
     public static final MapCodec<ChestProcessor> CODEC = RecordCodecBuilder.mapCodec(instance -> instance
             .group(
-                    Identifier.CODEC.fieldOf("loot_table").xmap(location -> ResourceKey.create(Registries.LOOT_TABLE, location), ResourceKey::location).forGetter(config -> config.lootTable)
+                    Identifier.CODEC.fieldOf("loot_table").xmap(location -> ResourceKey.create(Registries.LOOT_TABLE, location), ResourceKey::identifier).forGetter(config -> config.lootTable)
             ).apply(instance, instance.stable(ChestProcessor::new)));
 
     private final ResourceKey<LootTable> lootTable;
@@ -28,12 +27,12 @@ public class ChestProcessor extends StructureProcessor {
     }
 
     @Override
-    protected StructureProcessorType<?> getType() {
-        return ProcessorHandler.CHEST_PROCESSOR.value();
+    public MapCodec<? extends StructureProcessor> codec() {
+        return CODEC;
     }
 
     @Override
-    public StructureTemplate.StructureBlockInfo process(LevelReader levelReader, BlockPos jigsawPiecePos, BlockPos jigsawPieceBottomCenterPos, StructureTemplate.StructureBlockInfo blockInfoLocal, StructureTemplate.StructureBlockInfo blockInfoGlobal, StructurePlaceSettings structurePlacementData, StructureTemplate template) {
+    public StructureTemplate.StructureBlockInfo processBlock(LevelReader levelReader, BlockPos jigsawPiecePos, BlockPos jigsawPieceBottomCenterPos, BlockPos blockPosLocal, StructureTemplate.StructureBlockInfo blockInfoGlobal, StructurePlaceSettings structurePlacementData) {
         RandomSource random = structurePlacementData.getRandom(blockInfoGlobal.pos());
 
         if (levelReader.getBlockEntity(blockInfoGlobal.pos()) instanceof RandomizableContainerBlockEntity container) {

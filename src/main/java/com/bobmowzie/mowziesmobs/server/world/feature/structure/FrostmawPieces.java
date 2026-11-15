@@ -10,7 +10,7 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
-import net.minecraft.world.level.levelgen.structure.StructurePieceAccessor;
+import net.minecraft.world.level.levelgen.structure.pieces.StructurePiecesBuilder;
 import net.minecraft.world.level.levelgen.structure.TemplateStructurePiece;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
 import net.minecraft.world.level.levelgen.structure.templatesystem.BlockIgnoreProcessor;
@@ -27,7 +27,7 @@ public class FrostmawPieces {
             FROSTMAW, new BlockPos(0, 1, 0)
     );
 
-    public static void addPieces(StructureTemplateManager manager, BlockPos pos, Rotation rot, StructurePieceAccessor pieces, RandomSource rand) {
+    public static void addPieces(StructureTemplateManager manager, BlockPos pos, Rotation rot, StructurePiecesBuilder pieces, RandomSource rand) {
         BlockPos rotationOffset = new BlockPos(0, 0, 0).rotate(rot);
         BlockPos blockPos = rotationOffset.offset(pos);
         pieces.addPiece(new FrostmawPieces.FrostmawPiece(manager, FROSTMAW, blockPos, rot));

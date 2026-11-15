@@ -17,6 +17,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.biome.MobSpawnSettings;
 import net.minecraft.world.entity.SpawnPlacements;
 
+import net.minecraft.util.valueproviders.UniformInt;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -27,7 +28,7 @@ public class SpawnHandler {
     private static final SpawnPlacementType MM_SPAWN = (level, position, type) -> {
         BlockState below = level.getBlockState(position.below());
 
-        if (type == null || below.is(Blocks.BEDROCK) || below.is(Blocks.BARRIER) || !below.blocksMotion()) {
+        if (type == null || below.is(Blocks.BEDROCK) || below.is(Blocks.BARRIER) || !below.isSolid()) {
             return false;
         }
 
@@ -77,8 +78,8 @@ public class SpawnHandler {
         BiomeModifications.create(BuiltInRegistries.ENTITY_TYPE.getKey(entity).withSuffix("_spawns")).add(
                 ModificationPhase.ADDITIONS,
                 context -> spawnConfig.spawnRate.get() > 0 && new BiomeChecker(spawnConfig.biomeConfig).isBiomeInConfig(context.getBiomeHolder()),
-                modification -> modification.getSpawnSettings().addSpawn(classification,
-                        new MobSpawnSettings.SpawnerData(entity, spawnConfig.minGroupSize.get(), spawnConfig.maxGroupSize.get()),
+                modification -> modification.getMobSpawnSettings().addSpawn(classification,
+                        new MobSpawnSettings.SpawnerData(entity, UniformInt.of(spawnConfig.minGroupSize.get(), spawnConfig.maxGroupSize.get())),
                         spawnConfig.spawnRate.get()));
     }
 }

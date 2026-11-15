@@ -82,16 +82,14 @@ public class MowziePoolElement extends SinglePoolElement {
         this.priority = priority;
     }
 
-    public static boolean canAttachTwoWays(StructureTemplate.StructureBlockInfo p_54246_, StructureTemplate.StructureBlockInfo p_54247_) {
+    public static boolean canAttachTwoWays(StructureTemplate.JigsawBlockInfo p_54246_, StructureTemplate.JigsawBlockInfo p_54247_) {
         Direction direction = JigsawBlock.getFrontFacing(p_54246_.state());
         Direction direction1 = JigsawBlock.getFrontFacing(p_54247_.state());
         Direction direction2 = JigsawBlock.getTopFacing(p_54246_.state());
         Direction direction3 = JigsawBlock.getTopFacing(p_54247_.state());
-        JigsawBlockEntity.JointType jigsawblockentity$jointtype = JigsawBlockEntity.JointType.byName(p_54246_.nbt().getStringOr("joint", "")).orElseGet(() -> {
-            return direction.getAxis().isHorizontal() ? JigsawBlockEntity.JointType.ALIGNED : JigsawBlockEntity.JointType.ROLLABLE;
-        });
+        JigsawBlockEntity.JointType jigsawblockentity$jointtype = p_54246_.jointType();
         boolean flag = jigsawblockentity$jointtype == JigsawBlockEntity.JointType.ROLLABLE;
-        return direction == direction1 && (flag || direction2 == direction3) && p_54246_.nbt().getStringOr("target", "").equals(p_54247_.nbt().getStringOr("name", ""));
+        return direction == direction1 && (flag || direction2 == direction3) && p_54246_.target().equals(p_54247_.name());
     }
 
     public boolean ignoresBounds() {

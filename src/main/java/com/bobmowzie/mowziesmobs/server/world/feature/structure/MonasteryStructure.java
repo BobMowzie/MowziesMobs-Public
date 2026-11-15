@@ -47,6 +47,8 @@ public class MonasteryStructure extends MowzieStructure {
                 context.registryAccess(),
                 context.chunkGenerator(),
                 context.biomeSource(),
+                context.climateSampler(),
+                context.biomeResolver(),
                 context.randomState(),
                 context.structureTemplateManager(),
                 context.random(),
@@ -61,8 +63,8 @@ public class MonasteryStructure extends MowzieStructure {
         Optional<Structure.GenerationStub> structurePiecesGenerator =
                 MowzieJigsawManager.addPieces(
                         newContext, // Used for JigsawPlacement to get all the proper behaviors done.
-                        Holder.direct(context.registryAccess().registryOrThrow(Registries.TEMPLATE_POOL)
-                                .get(Identifier.fromNamespaceAndPath(MMCommon.MODID, "monastery/start_pool"))), blockpos, // Position of the structure. Y value is ignored if last parameter is set to true.
+                        Holder.direct(context.registryAccess().lookupOrThrow(Registries.TEMPLATE_POOL)
+                                .getValue(Identifier.fromNamespaceAndPath(MMCommon.MODID, "monastery/start_pool"))), blockpos, // Position of the structure. Y value is ignored if last parameter is set to true.
                         false,  // Special boundary adjustments for villages. It's... hard to explain. Keep this false and make your pieces not be partially intersecting.
                         // Either not intersecting or fully contained will make children pieces spawn just fine. It's easier that way.
                         true, // Place at heightmap (top land). Set this to false for structure to be place at the passed in blockpos's Y value instead.

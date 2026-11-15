@@ -31,7 +31,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.WorldgenRandom;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
-import net.minecraft.world.level.levelgen.structure.StructurePieceAccessor;
+import net.minecraft.world.level.levelgen.structure.pieces.StructurePiecesBuilder;
 import net.minecraft.world.level.levelgen.structure.TemplateStructurePiece;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
@@ -119,13 +119,13 @@ public class UmvuthanaGrovePieces {
             .put(THRONE, new Pair<>(new BlockPos(4, 0, 1), new BlockPos(-4, 0, -3)))
             .build();
 
-    public static StructurePiece addPiece(Identifier resourceLocation, StructureTemplateManager manager, BlockPos pos, Rotation rot, StructurePieceAccessor pieces, WorldgenRandom rand) {
+    public static StructurePiece addPiece(Identifier resourceLocation, StructureTemplateManager manager, BlockPos pos, Rotation rot, StructurePiecesBuilder pieces, WorldgenRandom rand) {
         StructurePiece newPiece = new UmvuthanaGrovePieces.Piece(manager, resourceLocation, rot, pos);
         pieces.addPiece(newPiece);
         return newPiece;
     }
 
-    public static StructurePiece addPieceCheckBounds(Identifier resourceLocation, StructureTemplateManager manager, BlockPos pos, Rotation rot, StructurePieceAccessor pieces, WorldgenRandom rand, List<StructurePiece> ignore) {
+    public static StructurePiece addPieceCheckBounds(Identifier resourceLocation, StructureTemplateManager manager, BlockPos pos, Rotation rot, StructurePiecesBuilder pieces, WorldgenRandom rand, List<StructurePiece> ignore) {
         UmvuthanaGrovePieces.Piece newPiece = new UmvuthanaGrovePieces.Piece(manager, resourceLocation, rot, pos);
         StructurePiece collisionPiece = pieces.findCollisionPiece(newPiece.getCollisionBoundingBox());
         if (collisionPiece != null && !ignore.contains(collisionPiece)) return null;
@@ -273,7 +273,7 @@ public class UmvuthanaGrovePieces {
                 offset = offset.rotate(rotation);
                 BlockPos firePitPos = pos.offset(offset);
                 firePitPos = worldIn.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, firePitPos);
-                barako.restrictTo(firePitPos, -1);
+                barako.setHomeTo(firePitPos, -1);
                 worldIn.addFreshEntity(barako);
             }
             else if ("chest".equals(function)) {
@@ -365,12 +365,12 @@ public class UmvuthanaGrovePieces {
             }
             worldIn.setBlock(pos, state, 2);
             if (BLOCKS_NEEDING_POSTPROCESSING.contains(state.getBlock())) {
-                worldIn.getChunk(pos).markPosForPostprocessing(pos);
+                worldIn.getChunk(pos).markPosForPostProcessing(pos);
             }
         }
 
         public BlockPos getGroundPos(LevelAccessor worldIn, BlockPos startPos) {
-            while(!Block.canSupportRigidBlock(worldIn, startPos) && startPos.getY() > worldIn.getMinBuildHeight()) {
+            while(!Block.canSupportRigidBlock(worldIn, startPos) && startPos.getY() > worldIn.getMinY()) {
                 startPos = startPos.below();
             }
             return startPos;
@@ -404,7 +404,7 @@ public class UmvuthanaGrovePieces {
             int k = startPos.getZ();
             while(!Block.canSupportRigidBlock(worldIn, new BlockPos(i, j, k)) && j > 1) {
                 BlockPos pos = new BlockPos(i, j, k);
-                setBlockState(worldIn, pos, rand.nextFloat() < 0.5 ? Blocks.STRIPPED_MANGROVE_LOG.defaultBlockState() : Blocks.RED_TERRACOTTA.defaultBlockState());
+                setBlockState(worldIn, pos, rand.nextFloat() < 0.5 ? Blocks.STRIPPED_MANGROVE_LOG.defaultBlockState() : Blocks.DYED_TERRACOTTA.red().defaultBlockState());
                 --j;
             }
         }
@@ -485,7 +485,7 @@ public class UmvuthanaGrovePieces {
                     umvuthana.setPos(bPos.getX(), bPos.getY(), bPos.getZ());
                     if (bPos.getY() > 0 && umvuthana.checkSpawnRules(worldIn, EntitySpawnReason.STRUCTURE) && worldIn.noCollision(umvuthana.getBoundingBox())) {
                         umvuthana.finalizeSpawn(worldIn, worldIn.getCurrentDifficultyAt(umvuthana.blockPosition()), EntitySpawnReason.STRUCTURE, null);
-                        umvuthana.restrictTo(centerPos, 25);
+                        umvuthana.setHomeTo(centerPos, 25);
                         worldIn.addFreshEntity(umvuthana);
                         break;
                     }

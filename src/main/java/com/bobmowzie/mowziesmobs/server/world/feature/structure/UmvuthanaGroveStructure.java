@@ -30,8 +30,8 @@ public class UmvuthanaGroveStructure extends MowzieStructure {
         Rotation rotation = Rotation.values()[context.random().nextInt(Rotation.values().length)];
 
         //Turns the chunk coordinates into actual coordinates we can use. (Gets center of that chunk)
-        int x = (context.chunkPos().x << 4) + 7;
-        int z = (context.chunkPos().z << 4) + 7;
+        int x = (context.chunkPos().x() << 4) + 7;
+        int z = (context.chunkPos().z() << 4) + 7;
         BlockPos centerPos = new BlockPos(x, 1, z);
 
         ChunkGenerator generator = context.chunkGenerator();

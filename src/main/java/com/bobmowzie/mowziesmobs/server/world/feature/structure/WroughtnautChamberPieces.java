@@ -9,7 +9,7 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
-import net.minecraft.world.level.levelgen.structure.StructurePieceAccessor;
+import net.minecraft.world.level.levelgen.structure.pieces.StructurePiecesBuilder;
 import net.minecraft.world.level.levelgen.structure.TemplateStructurePiece;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
 import net.minecraft.world.level.levelgen.structure.templatesystem.BlockIgnoreProcessor;
@@ -20,7 +20,7 @@ public class WroughtnautChamberPieces {
 
     private static final Identifier PART = Identifier.fromNamespaceAndPath(MMCommon.MODID, "wroughtnaut_chamber");
 
-    public static void start(StructureTemplateManager manager, BlockPos pos, Rotation rot, StructurePieceAccessor pieces) {
+    public static void start(StructureTemplateManager manager, BlockPos pos, Rotation rot, StructurePiecesBuilder pieces) {
         pieces.addPiece(new WroughtnautChamberPieces.Piece(manager, PART, pos, rot));
     }
 
