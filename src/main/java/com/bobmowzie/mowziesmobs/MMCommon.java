@@ -34,7 +34,6 @@ import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
 import net.fabricmc.fabric.api.biome.v1.ModificationPhase;
 import net.fabricmc.fabric.api.item.v1.DefaultItemComponentEvents;
-import net.fabricmc.fabric.api.registry.FabricBrewingRecipeRegistryBuilder;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -88,7 +87,6 @@ public final class MMCommon implements ModInitializer {
         BiomeModifications.create(resource("structure_biomes")).add(ModificationPhase.ADDITIONS, BiomeSelectors.all(),
                 (selection, modification) -> StructureTypeHandler.addBiomeSpawns(selection.getBiomeHolder()));
         DefaultItemComponentEvents.MODIFY.register(ItemHandler::modifyComponents);
-        FabricBrewingRecipeRegistryBuilder.BUILD.register(PotionTypeHandler::addMixes);
 
         PROXY.init();
 

@@ -42,7 +42,7 @@ public class ItemElokosaPaw extends Item {
         int cooldown = ConfigHandler.COMMON.TOOLS_AND_ABILITIES.ELOKOSA_PAW.cooldown.getAsInt();
         if (!player.hasInfiniteMaterials()) {
             for (DeferredHolder<Item, ItemElokosaPaw> item : ItemHandler.ELOKOSA_PAWS) {
-                player.getCooldowns().addCooldown(item.get(), cooldown);
+                player.getCooldowns().addCooldown(item.get().getDefaultInstance(), cooldown);
             }
         }
         itemstack.hurtAndBreak(1, player, usedHand.asEquipmentSlot());

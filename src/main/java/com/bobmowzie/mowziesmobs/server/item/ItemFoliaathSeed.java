@@ -32,7 +32,7 @@ public class ItemFoliaathSeed extends Item {
 
     public Entity spawnCreature(ServerLevelAccessor world, Mob entity, double x, double y, double z) {
         if (entity != null) {
-            entity.moveTo(x + 0.5, y, z + 0.5, world.getLevel().random.nextFloat() * 360 - 180, 0);
+            entity.snapTo(x + 0.5, y, z + 0.5, world.getLevel().getRandom().nextFloat() * 360 - 180, 0);
             entity.yHeadRot = entity.getYRot();
             entity.yBodyRot = entity.getYRot();
             entity.finalizeSpawn(world, world.getCurrentDifficultyAt(entity.blockPosition()), EntitySpawnReason.MOB_SUMMONED, null);

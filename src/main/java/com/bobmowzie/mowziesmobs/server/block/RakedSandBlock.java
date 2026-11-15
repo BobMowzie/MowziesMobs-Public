@@ -15,7 +15,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.Property;
-import net.minecraft.world.level.material.PushReaction;
+import net.minecraft.world.level.redstone.Orientation;
 
 import org.jetbrains.annotations.Nullable;
 import java.util.List;
@@ -32,7 +32,7 @@ public class RakedSandBlock extends ColoredFallingBlock {
     }
 
     public void tick(BlockState blockState, ServerLevel level, BlockPos pos, Random random) {
-        if (isFree(level.getBlockState(pos.below())) && pos.getY() >= level.getMinBuildHeight()) {
+        if (isFree(level.getBlockState(pos.below())) && pos.getY() >= level.getMinY()) {
             FallingBlockEntity fallingblockentity = FallingBlockEntity.fall(level, pos, Blocks.SAND.defaultBlockState());
             this.falling(fallingblockentity);
         }
@@ -59,7 +59,7 @@ public class RakedSandBlock extends ColoredFallingBlock {
         return state;
     }
 
-    public void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos pos1, boolean p_49382_) {
+    protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, @Nullable Orientation orientation, boolean p_49382_) {
         if (!level.isClientSide() && level.getBlockState(pos).is(this)) {
             this.updateState(state, level, pos, block);
         }
@@ -74,16 +74,6 @@ public class RakedSandBlock extends ColoredFallingBlock {
         } else {
             RakedSandShape RakedSandShape = state.getValue(this.getShapeProperty());
             return (new RakedSandState(level, pos, state)).place(level.hasNeighborSignal(pos), p_49371_, RakedSandShape).getState();
-        }
-    }
-
-    public PushReaction getPistonPushReaction(BlockState p_49415_) {
-        return PushReaction.NORMAL;
-    }
-
-    public void onRemove(BlockState p_49384_, Level p_49385_, BlockPos p_49386_, BlockState p_49387_, boolean p_49388_) {
-        if (!p_49388_) {
-            super.onRemove(p_49384_, p_49385_, p_49386_, p_49387_, p_49388_);
         }
     }
 
