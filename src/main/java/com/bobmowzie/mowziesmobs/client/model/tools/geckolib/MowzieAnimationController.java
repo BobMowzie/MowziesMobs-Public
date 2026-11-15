@@ -25,8 +25,4 @@ public class MowzieAnimationController<T extends GeoAnimatable> extends Animatio
             lastAnimatableAge = entity.tickCount + Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
         }
     }
-
-    public void transitionLength(int ticks) {
-        setTransitionTicks(ticks);
-    }
 }

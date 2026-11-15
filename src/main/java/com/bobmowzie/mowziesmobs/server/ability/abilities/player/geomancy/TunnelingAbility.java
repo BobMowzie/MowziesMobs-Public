@@ -271,7 +271,7 @@ public class TunnelingAbility extends PlayerAbility implements IGeomancyRumbler 
 
     @Override
     public <E extends GeoEntity> PlayState animationPredicate(AnimationTest<E> e, GeckoPlayer.Perspective perspective) {
-        e.controller().transitionLength(4);
+        e.controller().setTransitionTicks(4);
         if (perspective == GeckoPlayer.Perspective.THIRD_PERSON) {
             float yMotionThreshold = getUser() == MMCommon.PROXY.getLocalPlayer() ? 1 : 2;
             if (!underground && getUser().getUseItem().getItem() != ItemHandler.EARTHREND_GAUNTLET.get() && getUser().getDeltaMovement().y() < yMotionThreshold) {

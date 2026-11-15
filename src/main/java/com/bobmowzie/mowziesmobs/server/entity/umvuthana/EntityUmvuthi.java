@@ -285,7 +285,7 @@ public class EntityUmvuthi extends MowzieGeckoEntity implements LeaderSunstrikeI
 
     @Override
     protected <E extends GeoEntity> void loopingAnimations(AnimationTest<E> event) {
-        event.controller().transitionLength(4);
+        event.controller().setTransitionTicks(4);
         super.loopingAnimations(event);
     }
 

@@ -112,7 +112,7 @@ public abstract class MowzieGeckoEntity extends MowzieEntity implements GeoEntit
         }
 
         if (abilityData.getActiveAbility() != null) {
-            getController().transitionLength(0);
+            getController().setTransitionTicks(0);
             return abilityData.animationPredicate(state, null);
         }
         else {

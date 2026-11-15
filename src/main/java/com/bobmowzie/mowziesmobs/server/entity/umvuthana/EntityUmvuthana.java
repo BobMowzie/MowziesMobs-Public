@@ -288,14 +288,14 @@ public abstract class EntityUmvuthana extends MowzieGeckoEntity {
     protected <E extends GeoEntity> void loopingAnimations(AnimationTest<E> event) {
         if (active) {
             if (isAggressive()) {
-                event.controller().transitionLength(4);
+                event.controller().setTransitionTicks(4);
                 if (event.isMoving()) {
                     event.controller().setAnimation(WALK_AGGRESSIVE_ANIM);
                 } else {
                     event.controller().setAnimation(IDLE_AGGRESSIVE_ANIM);
                 }
             } else {
-                event.controller().transitionLength(4);
+                event.controller().setTransitionTicks(4);
                 if (event.isMoving()) {
                     event.controller().setAnimation(WALK_NEUTRAL_ANIM);
                 } else {
@@ -304,7 +304,7 @@ public abstract class EntityUmvuthana extends MowzieGeckoEntity {
             }
         }
         else {
-            event.controller().transitionLength(0);
+            event.controller().setTransitionTicks(0);
             if (!onGround() && !isInLava() && !isInWater()) {
                 event.controller().setAnimation(TUMBLE_ANIM);
             }

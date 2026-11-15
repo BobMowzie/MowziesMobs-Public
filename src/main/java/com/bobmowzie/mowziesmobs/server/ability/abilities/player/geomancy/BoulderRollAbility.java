@@ -31,7 +31,7 @@ public class BoulderRollAbility extends PlayerAbility {
 
     @Override
     public <E extends GeoEntity> PlayState animationPredicate(AnimationTest<E> e, GeckoPlayer.Perspective perspective) {
-        e.controller().transitionLength(0);
+        e.controller().setTransitionTicks(0);
         if (perspective == GeckoPlayer.Perspective.THIRD_PERSON) {
             e.controller().setAnimation(ROLL_ANIM);
         }

@@ -407,7 +407,7 @@ public abstract class EntityElokosa extends MowzieGeckoEntity implements Enemy {
 
     @Override
     protected <E extends GeoEntity> void loopingAnimations(AnimationTest<E> event) {
-        event.controller().transitionLength(4);
+        event.controller().setTransitionTicks(4);
         if (getClingDirection() != Direction.DOWN && getClingDirection() != Direction.UP) {
             event.controller().setAnimation(IDLE_WALL_ANIMATION);
         }

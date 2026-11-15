@@ -1,5 +1,6 @@
 package com.bobmowzie.mowziesmobs.server.ability;
 
+import com.geckolib.animation.object.LoopType;
 import com.bobmowzie.mowziesmobs.client.model.tools.geckolib.MowzieAnimationController;
 import com.bobmowzie.mowziesmobs.client.render.entity.player.GeckoPlayer;
 import net.minecraft.world.InteractionHand;

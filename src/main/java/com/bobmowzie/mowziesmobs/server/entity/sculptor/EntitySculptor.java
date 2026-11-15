@@ -307,7 +307,7 @@ public class EntitySculptor extends MowzieGeckoEntity {
 
     @Override
     protected <E extends GeoEntity> void loopingAnimations(AnimationTest<E> event) {
-        event.controller().transitionLength(10);
+        event.controller().setTransitionTicks(10);
         if (isTestObstructed && !isFighting()) {
             controller.setAnimation(TEST_OBSTRUCTED);
         }

@@ -74,7 +74,7 @@ public abstract class GeckoPlayer implements GeoEntity {
 
 	private static RawAnimation IDLE_ANIMATION = RawAnimation.begin().thenLoop("idle");
 	public <E extends GeoEntity> PlayState predicate(AnimationTest<E> e) {
-		e.controller().transitionLength(0);
+		e.controller().setTransitionTicks(0);
 		Player player = getPlayer();
 		if (player == null) {
 			return PlayState.STOP;

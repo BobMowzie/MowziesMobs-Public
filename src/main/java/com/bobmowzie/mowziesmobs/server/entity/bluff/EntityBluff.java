@@ -147,7 +147,7 @@ public class EntityBluff extends MowzieGeckoEntity {
     @Override
     protected <E extends GeoEntity> void loopingAnimations(AnimationTest<E> event) {
         super.loopingAnimations(event);
-        event.controller().transitionLength(5);
+        event.controller().setTransitionTicks(5);
     }
 
     @Override
@@ -346,7 +346,7 @@ public class EntityBluff extends MowzieGeckoEntity {
         @Override
         public <E extends GeoEntity> PlayState animationPredicate(AnimationTest<E> e, GeckoPlayer.Perspective perspective) {
             if (getCurrentSection().sectionType == AbilitySection.AbilitySectionType.STARTUP) {
-                e.controller().transitionLength(4);
+                e.controller().setTransitionTicks(4);
             }
             return super.animationPredicate(e, perspective);
         }
