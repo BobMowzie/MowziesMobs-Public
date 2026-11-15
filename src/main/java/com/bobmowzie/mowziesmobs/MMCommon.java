@@ -65,7 +65,6 @@ public final class MMCommon implements ModInitializer {
         BlockHandler.REG.register();
         EntityHandler.REG.register();
         EntityHandler.registerDataSerializers();
-        MaterialHandler.MM_ARMOR_MATERIALS.register();
         ItemHandler.REG.register();
         MMSounds.REG.register();
         BlockEntityHandler.REG.register();

@@ -9,7 +9,9 @@ import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
+import com.bobmowzie.mowziesmobs.platform.item.MMItemExtensions;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.item.ItemStack;
 
 /**
  * Event buses standing in for NeoForge's game bus. Mixins and Fabric callbacks post here;
@@ -64,8 +66,12 @@ public final class MMEvents {
                 result(ENTITY_INTERACT.post(new PlayerInteractEvent.EntityInteract(player, hand, entity))));
         AttackBlockCallback.EVENT.register((player, level, hand, pos, direction) ->
                 result(LEFT_CLICK_BLOCK.post(new PlayerInteractEvent.LeftClickBlock(player, hand, pos, direction))));
-        AttackEntityCallback.EVENT.register((player, level, hand, entity, hit) ->
-                result(ATTACK_ENTITY.post(new AttackEntityEvent(player, entity))));
+        AttackEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
+            if (ATTACK_ENTITY.post(new AttackEntityEvent(player, entity)).isCanceled()) return InteractionResult.FAIL;
+            ItemStack stack = player.getMainHandItem();
+            boolean cancelled = stack.getItem() instanceof MMItemExtensions item && item.onLeftClickEntity(stack, player, entity);
+            return cancelled ? InteractionResult.FAIL : InteractionResult.PASS;
+        });
     }
 
     private static InteractionResult result(Event event) {

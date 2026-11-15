@@ -887,8 +887,8 @@ public class EntityUmvuthi extends MowzieGeckoEntity implements LeaderSunstrikeI
     }
 
     @Override
-    public SpawnGroupData finalizeSpawn(ServerLevelAccessor world, DifficultyInstance difficulty, MobSpawnType reason, SpawnGroupData livingData) {
-        if (reason == MobSpawnType.SPAWN_EGG) {
+    public SpawnGroupData finalizeSpawn(ServerLevelAccessor world, DifficultyInstance difficulty, EntitySpawnReason reason, SpawnGroupData livingData) {
+        if (reason == EntitySpawnReason.SPAWN_EGG) {
             // Try to guess which player spawned Umvuthi, rotate towards them
             List<Player> players = getPlayersNearby(5, 5, 5, 5);
             if (!players.isEmpty()) {
@@ -908,7 +908,7 @@ public class EntityUmvuthi extends MowzieGeckoEntity implements LeaderSunstrikeI
                 setDirection(direction);
             }
         }
-        if (reason != MobSpawnType.STRUCTURE) restrictTo(blockPosition(), -1);
+        if (reason != EntitySpawnReason.STRUCTURE) restrictTo(blockPosition(), -1);
         return super.finalizeSpawn(world, difficulty, reason, livingData);
     }
 
@@ -1177,7 +1177,7 @@ public class EntityUmvuthi extends MowzieGeckoEntity implements LeaderSunstrikeI
                     umvuthana.absMoveTo(entity.getX() + 2 * Math.sin(-angle * (Math.PI / 180)), entity.getY() + 2.5, entity.getZ() + 2 * Math.cos(-angle * (Math.PI / 180)), entity.yHeadRot, 0);
                     umvuthana.setActive(false);
                     umvuthana.active = false;
-                    umvuthana.finalizeSpawn((ServerLevelAccessor) entity.getCommandSenderWorld(), entity.level().getCurrentDifficultyAt(umvuthana.blockPosition()), MobSpawnType.MOB_SUMMONED, null);
+                    umvuthana.finalizeSpawn((ServerLevelAccessor) entity.getCommandSenderWorld(), entity.level().getCurrentDifficultyAt(umvuthana.blockPosition()), EntitySpawnReason.MOB_SUMMONED, null);
                     umvuthana.restrictTo(entity.getRestrictCenter(), 25);
                     if (entity.getTeam() instanceof PlayerTeam) {
                         umvuthana.level().getScoreboard().addPlayerToTeam(umvuthana.getScoreboardName(), (PlayerTeam) entity.getTeam());

@@ -8,7 +8,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.ai.control.LookControl;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -53,7 +53,7 @@ public class ItemCapturedGrottol extends Item {
             }
             grottol.moveTo(location, 0, 0);
             lookAtPlayer(grottol, player);
-            grottol.finalizeSpawn((ServerLevelAccessor) world, world.getCurrentDifficultyAt(location), MobSpawnType.MOB_SUMMONED, null);
+            grottol.finalizeSpawn((ServerLevelAccessor) world, world.getCurrentDifficultyAt(location), EntitySpawnReason.MOB_SUMMONED, null);
             world.addFreshEntity(grottol);
             if (!player.getAbilities().instabuild) {
                 stack.shrink(1);

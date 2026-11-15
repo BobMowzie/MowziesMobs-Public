@@ -10,7 +10,10 @@ import com.bobmowzie.mowziesmobs.platform.event.MobEffectEvent;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.bobmowzie.mowziesmobs.platform.item.MMItemExtensions;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
@@ -35,6 +38,14 @@ public abstract class LivingEntityMixin {
     @Inject(method = "tick", at = @At("TAIL"))
     private void mowziesMobs$onTick(CallbackInfo ci) {
         MMEvents.ENTITY_TICK.post(new EntityTickEvent.Post(mowziesMobs$self()));
+    }
+
+    @Inject(method = "swing(Lnet/minecraft/world/InteractionHand;Lnet/minecraft/world/item/component/SwingAnimation;Z)Z", at = @At("HEAD"), cancellable = true)
+    private void mowziesMobs$onSwing(InteractionHand hand, SwingAnimation animation, boolean sendToSwingingEntity, CallbackInfoReturnable<Boolean> cir) {
+        ItemStack stack = mowziesMobs$self().getItemInHand(hand);
+        if (stack.getItem() instanceof MMItemExtensions item && item.onEntitySwing(stack, mowziesMobs$self(), hand)) {
+            cir.setReturnValue(false);
+        }
     }
 
     @Inject(method = "jumpFromGround", at = @At("TAIL"))

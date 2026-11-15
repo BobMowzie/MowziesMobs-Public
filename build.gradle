@@ -16,6 +16,9 @@ repositories {
     }
 }
 
+// Upstream's datagen output (tags, recipes, advancements); no datagen on the Fabric side yet.
+sourceSets.main.resources.srcDir 'src/generated/resources'
+
 loom {
     accessWidenerPath = file('src/main/resources/mowziesmobs.accesswidener')
 }

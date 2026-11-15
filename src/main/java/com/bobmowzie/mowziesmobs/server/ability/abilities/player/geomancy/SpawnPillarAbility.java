@@ -131,12 +131,12 @@ public class SpawnPillarAbility extends PlayerAbility {
         if (stack.getItem() == ItemHandler.EARTHREND_GAUNTLET.get()) {
             InteractionHand handIn = getUser().getUsedItemHand();
             if (stack.getDamageValue() + 6 < stack.getMaxDamage()) {
-                stack.hurtAndBreak(6, getUser(), LivingEntity.getSlotForHand(handIn));
+                stack.hurtAndBreak(6, getUser(), handIn.asEquipmentSlot());
                 return true;
             }
             else {
                 if (ConfigHandler.COMMON.TOOLS_AND_ABILITIES.EARTHREND_GAUNTLET.breakable.get()) {
-                    stack.hurtAndBreak(6, getUser(), LivingEntity.getSlotForHand(handIn));
+                    stack.hurtAndBreak(6, getUser(), handIn.asEquipmentSlot());
                 }
                 return false;
             }

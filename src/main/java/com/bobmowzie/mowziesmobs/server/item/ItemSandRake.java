@@ -1,5 +1,7 @@
 package com.bobmowzie.mowziesmobs.server.item;
 
+import java.util.function.Consumer;
+import net.minecraft.world.item.component.TooltipDisplay;
 import com.bobmowzie.mowziesmobs.server.block.BlockHandler;
 import com.bobmowzie.mowziesmobs.server.block.RakedSandBlock;
 import com.bobmowzie.mowziesmobs.server.sound.MMSounds;
@@ -19,18 +21,13 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
-import net.neoforged.neoforge.common.Tags;
+import net.fabricmc.fabric.api.tag.convention.v2.ConventionalBlockTags;
 
 import java.util.List;
 
 public class ItemSandRake extends Item {
     public ItemSandRake(Properties properties) {
         super(properties);
-    }
-
-    @Override
-    public boolean isValidRepairItem(ItemStack thisStack, ItemStack ingredientStack) {
-        return ingredientStack.is(ItemTags.PLANKS) || super.isValidRepairItem(thisStack, ingredientStack);
     }
 
     @Override
@@ -45,10 +42,10 @@ public class ItemSandRake extends Item {
             if (player != null) {
                 BlockPlaceContext blockPlaceContext = new BlockPlaceContext(player, context.getHand(), context.getItemInHand(), new BlockHitResult(context.getClickLocation(), context.getClickedFace(), context.getClickedPos(), context.isInside()));
                 RakedSandBlock origBlock = null;
-                if (blockstate.is(Tags.Blocks.SANDS_COLORLESS)) {
+                if (blockstate.is(ConventionalBlockTags.COLORLESS_SANDS)) {
                     origBlock = (RakedSandBlock) BlockHandler.RAKED_SAND.value();
                 }
-                else if (blockstate.is(Tags.Blocks.SANDS_RED)) {
+                else if (blockstate.is(ConventionalBlockTags.RED_SANDS)) {
                     origBlock = (RakedSandBlock) BlockHandler.RED_RAKED_SAND.value();
                 }
 
@@ -60,11 +57,11 @@ public class ItemSandRake extends Item {
                             level.setBlock(blockpos, blockState, 11);
                             origBlock.onPlace(blockState, level, blockpos, blockstate, false);
                             origBlock.updateState(blockState, level, blockpos, false);
-                            context.getItemInHand().hurtAndBreak(1, player, LivingEntity.getSlotForHand(context.getHand()));
+                            context.getItemInHand().hurtAndBreak(1, player, context.getHand().asEquipmentSlot());
                         }
                     }
 
-                    return InteractionResult.sidedSuccess(level.isClientSide());
+                    return InteractionResult.SUCCESS;
                 } else {
                     return InteractionResult.PASS;
                 }
@@ -74,8 +71,8 @@ public class ItemSandRake extends Item {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flagIn) {
-        super.appendHoverText(stack, context, tooltip, flagIn);
-        tooltip.add(Component.translatable(getDescriptionId() + ".text.0").setStyle(ItemHandler.TOOLTIP_STYLE));
+    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flagIn) {
+        super.appendHoverText(stack, context, display, tooltip, flagIn);
+        tooltip.accept(Component.translatable(getDescriptionId() + ".text.0").setStyle(ItemHandler.TOOLTIP_STYLE));
     }
 }

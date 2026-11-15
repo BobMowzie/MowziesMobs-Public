@@ -1,6 +1,9 @@
 package com.bobmowzie.mowziesmobs.server.item;
 
+import java.util.function.Consumer;
+import net.minecraft.world.item.component.TooltipDisplay;
 import com.bobmowzie.mowziesmobs.client.render.item.RenderEarthrendGauntlet;
+import com.bobmowzie.mowziesmobs.platform.item.MMItemExtensions;
 import com.bobmowzie.mowziesmobs.server.ability.AbilityHandler;
 import com.bobmowzie.mowziesmobs.server.capability.DataHandler;
 import com.bobmowzie.mowziesmobs.server.config.ConfigHandler;
@@ -10,7 +13,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -29,7 +31,7 @@ import java.util.List;
 /**
  * Created by BobMowzie on 6/6/2017.
  */
-public class ItemEarthrendGauntlet extends DiggerItem implements GeoItem {
+public class ItemEarthrendGauntlet extends Item implements GeoItem, MMItemExtensions {
     public static final String CONTROLLER_NAME = "controller";
     public static final String CONTROLLER_IDLE_NAME = "controller_idle";
 
@@ -42,19 +44,19 @@ public class ItemEarthrendGauntlet extends DiggerItem implements GeoItem {
     public static final String ATTACK_ANIM_NAME = "attack";
 
     public ItemEarthrendGauntlet(Properties properties) {
-        super(Tiers.STONE, BlockTags.MINEABLE_WITH_PICKAXE, properties);
+        super(properties.tool(ToolMaterial.STONE, BlockTags.MINEABLE_WITH_PICKAXE, 0, 0, 0));
 
         SingletonGeoAnimatable.registerSyncedAnimatable(this);
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> use(Level worldIn, Player player, InteractionHand handIn) {
+    public InteractionResult use(Level worldIn, Player player, InteractionHand handIn) {
         ItemStack stack = player.getItemInHand(handIn);
         player.startUsingItem(handIn);
         if (stack.getDamageValue() + 5 < stack.getMaxDamage() || ConfigHandler.COMMON.TOOLS_AND_ABILITIES.EARTHREND_GAUNTLET.breakable.get()) {
             if (!worldIn.isClientSide()) AbilityHandler.INSTANCE.sendAbilityMessage(player, AbilityHandler.TUNNELING_ABILITY);
             player.startUsingItem(handIn);
-            return new InteractionResultHolder<>(InteractionResult.SUCCESS, player.getItemInHand(handIn));
+            return InteractionResult.SUCCESS;
         }
         else {
             DataHandler.getData(player, DataHandler.ABILITY_DATA).getAbilityMap().get(AbilityHandler.TUNNELING_ABILITY).end();
@@ -68,25 +70,15 @@ public class ItemEarthrendGauntlet extends DiggerItem implements GeoItem {
     }
 
     @Override
-    public int getMaxDamage(ItemStack stack) {
-        return ConfigHandler.COMMON.TOOLS_AND_ABILITIES.EARTHREND_GAUNTLET.durability.get();
-    }
-
-    @Override
-    public boolean isEnchantable(ItemStack stack) {
-        return false;
-    }
-
-    @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flagIn) {
-        super.appendHoverText(stack, context, tooltip, flagIn);
-        tooltip.add(Component.translatable(getDescriptionId() + ".text.0").setStyle(ItemHandler.TOOLTIP_STYLE));
+    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flagIn) {
+        super.appendHoverText(stack, context, display, tooltip, flagIn);
+        tooltip.accept(Component.translatable(getDescriptionId() + ".text.0").setStyle(ItemHandler.TOOLTIP_STYLE));
         if (ConfigHandler.COMMON.TOOLS_AND_ABILITIES.EARTHREND_GAUNTLET.enableTunneling.get()) {
-            tooltip.add(Component.translatable(getDescriptionId() + ".text.1").setStyle(ItemHandler.TOOLTIP_STYLE));
+            tooltip.accept(Component.translatable(getDescriptionId() + ".text.1").setStyle(ItemHandler.TOOLTIP_STYLE));
         }
-        tooltip.add(Component.translatable(getDescriptionId() + ".text.2").setStyle(ItemHandler.TOOLTIP_STYLE));
+        tooltip.accept(Component.translatable(getDescriptionId() + ".text.2").setStyle(ItemHandler.TOOLTIP_STYLE));
         if (!ConfigHandler.COMMON.TOOLS_AND_ABILITIES.EARTHREND_GAUNTLET.breakable.get()) {
-            tooltip.add(Component.translatable(getDescriptionId() + ".text.3").setStyle(ItemHandler.TOOLTIP_STYLE));
+            tooltip.accept(Component.translatable(getDescriptionId() + ".text.3").setStyle(ItemHandler.TOOLTIP_STYLE));
         }
     }
 
@@ -113,7 +105,7 @@ public class ItemEarthrendGauntlet extends DiggerItem implements GeoItem {
                 }
             }
         }
-        return super.onEntitySwing(stack, entity, hand);
+        return false;
     }
 
     @Override
@@ -123,7 +115,7 @@ public class ItemEarthrendGauntlet extends DiggerItem implements GeoItem {
                 triggerAnim(entity, GeoItem.getOrAssignId(stack, (ServerLevel) entity.level()), CONTROLLER_NAME, ATTACK_ANIM_NAME);
             }
         }
-        return super.onLeftClickEntity(stack, player, entity);
+        return false;
     }
 
     @Override

@@ -1,5 +1,6 @@
 package com.bobmowzie.mowziesmobs.client.render.entity.layer;
 
+import net.minecraft.world.item.equipment.ArmorType;
 import com.bobmowzie.mowziesmobs.client.model.tools.geckolib.MowzieGeoBone;
 import com.bobmowzie.mowziesmobs.client.model.tools.geckolib.MowzieGeoModel;
 import com.bobmowzie.mowziesmobs.server.entity.umvuthana.EntityUmvuthana;
@@ -53,7 +54,7 @@ public class UmvuthanaArmorLayer extends GeoRenderLayer<EntityUmvuthana> {
     private void renderArmor(LivingEntity entityLivingBaseIn, MultiBufferSource bufferIn, PoseStack poseStack, int packedLightIn) {
         ItemStack itemStack = entityLivingBaseIn.getItemBySlot(EquipmentSlot.HEAD);
         if (itemStack.getItem() instanceof ArmorItem armoritem) {
-            if (armoritem.getType() == ArmorItem.Type.HELMET) {
+            if (armoritem.getType() == ArmorType.HELMET) {
                 boolean glintIn = itemStack.hasFoil();
                 HumanoidModel<?> model = getArmorModelHook(entityLivingBaseIn, itemStack, EquipmentSlot.HEAD, defaultBipedModel);
                 armoritem.getMaterial().value().layers().forEach(layer -> {

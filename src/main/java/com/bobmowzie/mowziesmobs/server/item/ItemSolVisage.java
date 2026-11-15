@@ -1,5 +1,8 @@
 package com.bobmowzie.mowziesmobs.server.item;
 
+import net.minecraft.world.item.equipment.ArmorType;
+import java.util.function.Consumer;
+import net.minecraft.world.item.component.TooltipDisplay;
 import com.bobmowzie.mowziesmobs.client.render.entity.RenderUmvuthi;
 import com.bobmowzie.mowziesmobs.client.render.item.RenderSolVisageArmor;
 import com.bobmowzie.mowziesmobs.client.render.item.RenderSolVisageItem;
@@ -28,42 +31,21 @@ import java.util.List;
 /**
  * Created by BobMowzie on 8/15/2016.
  */
-public class ItemSolVisage extends ArmorItem implements UmvuthanaMask, GeoItem {
+public class ItemSolVisage extends Item implements UmvuthanaMask, GeoItem {
     public String controllerName = "controller";
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 
     public ItemSolVisage(Item.Properties properties) {
-        super(MaterialHandler.SOL_VISAGE_MATERIAL, Type.HELMET, properties);
-    }
-
-    @Override
-    public boolean isValidRepairItem(ItemStack toRepair, ItemStack repair) {
-        if (ConfigHandler.COMMON.TOOLS_AND_ABILITIES.SOL_VISAGE.breakable.get()) return super.isValidRepairItem(toRepair, repair);
-        return false;
-    }
-
-    @Override
-    public boolean isEnchantable(ItemStack p_77616_1_) {
-        return true;
-    }
-
-    @Override
-    public boolean makesPiglinsNeutral(ItemStack stack, LivingEntity wearer) {
-        return true;
+        super(properties.humanoidArmor(MaterialHandler.SOL_VISAGE_MATERIAL, ArmorType.HELMET));
     }
 
     @Nullable
     @Override
-    public Identifier getArmorTexture(ItemStack stack, Entity entity, EquipmentSlot slot, ArmorMaterial.Layer layer, boolean innerModel) {
-        return RenderUmvuthi.TEXTURE;
-    }
-
-    @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flagIn) {
-        super.appendHoverText(stack, context, tooltip, flagIn);
-        tooltip.add(Component.translatable(getDescriptionId() + ".text.0").setStyle(ItemHandler.TOOLTIP_STYLE));
-        tooltip.add(Component.translatable(getDescriptionId() + ".text.1").setStyle(ItemHandler.TOOLTIP_STYLE));
-        tooltip.add(Component.translatable(getDescriptionId() + ".text.2").setStyle(ItemHandler.TOOLTIP_STYLE));
+    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flagIn) {
+        super.appendHoverText(stack, context, display, tooltip, flagIn);
+        tooltip.accept(Component.translatable(getDescriptionId() + ".text.0").setStyle(ItemHandler.TOOLTIP_STYLE));
+        tooltip.accept(Component.translatable(getDescriptionId() + ".text.1").setStyle(ItemHandler.TOOLTIP_STYLE));
+        tooltip.accept(Component.translatable(getDescriptionId() + ".text.2").setStyle(ItemHandler.TOOLTIP_STYLE));
     }
 
     private PlayState predicate(AnimationState<ItemSolVisage> state) {

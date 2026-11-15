@@ -1,96 +1,62 @@
 package com.bobmowzie.mowziesmobs.server.item;
 
-import net.minecraft.core.registries.BuiltInRegistries;
 import com.bobmowzie.mowziesmobs.MMCommon;
 import com.bobmowzie.mowziesmobs.server.config.ConfigHandler;
-import com.bobmowzie.mowziesmobs.server.config.ConfigurableArmorMaterial;
-import net.minecraft.Util;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.item.ArmorItem;
-import net.minecraft.world.item.ArmorMaterial;
-import net.minecraft.world.item.ArmorMaterials;
-import net.minecraft.world.item.Items;
-import net.minecraft.world.item.crafting.Ingredient;
-import com.bobmowzie.mowziesmobs.platform.DeferredHolder;
-import com.bobmowzie.mowziesmobs.platform.DeferredRegister;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
+import net.minecraft.world.item.equipment.ArmorMaterial;
+import net.minecraft.world.item.equipment.ArmorMaterials;
+import net.minecraft.world.item.equipment.ArmorType;
+import net.minecraft.world.item.equipment.EquipmentAsset;
+import net.minecraft.world.item.equipment.EquipmentAssets;
 
 import java.util.EnumMap;
-import java.util.List;
+import java.util.Map;
 
-public class MaterialHandler { // FIXME 1.21 :: unsure if or where the layer resources are needed
-    public static final DeferredRegister<ArmorMaterial> MM_ARMOR_MATERIALS = DeferredRegister.create(BuiltInRegistries.ARMOR_MATERIAL, MMCommon.MODID);
+public class MaterialHandler {
+    public static final TagKey<Item> REPAIRS_UMVUTHANA_MASK = TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(MMCommon.MODID, "repairs_umvuthana_mask"));
+    public static final TagKey<Item> REPAIRS_GEOMANCER_ARMOR = TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(MMCommon.MODID, "repairs_geomancer_armor"));
 
-    // Toughness and defense gets set as the base value, the configurable multipliers are applied through the 'ArmorMaterialMixin'
-    public static final DeferredHolder<ArmorMaterial, ArmorMaterial> SOL_VISAGE_MATERIAL = MM_ARMOR_MATERIALS.register("sol_visage", () -> {
-        ArmorMaterial material = new ArmorMaterial(Util.make(new EnumMap<>(ArmorItem.Type.class), map -> {
-            map.put(ArmorItem.Type.HELMET, ArmorMaterials.GOLD.value().getDefense(ArmorItem.Type.HELMET));
-        }), ArmorMaterials.GOLD.value().enchantmentValue(),
-                ArmorMaterials.GOLD.value().equipSound(),
-                ArmorMaterials.GOLD.value().repairIngredient(),
-                List.of(new ArmorMaterial.Layer(Identifier.fromNamespaceAndPath(MMCommon.MODID, "sol_visage"))),
-                ArmorMaterials.GOLD.value().toughness(),
-                ArmorMaterials.GOLD.value().knockbackResistance()
-        );
+    // Base values; the configurable multipliers are applied in ItemHandler.modifyComponents
+    public static final ArmorMaterial SOL_VISAGE_MATERIAL = new ArmorMaterial(7,
+            Map.of(ArmorType.HELMET, ArmorMaterials.GOLD.defense().get(ArmorType.HELMET)),
+            ArmorMaterials.GOLD.enchantmentValue(), ArmorMaterials.GOLD.equipSound(),
+            ArmorMaterials.GOLD.toughness(), ArmorMaterials.GOLD.knockbackResistance(),
+            ItemTags.REPAIRS_GOLD_ARMOR, asset("sol_visage"));
 
-        // Need to trick the compiler
-        ConfigurableArmorMaterial configurable = (ConfigurableArmorMaterial) (Object) material;
-        configurable.mowziesmobs$setConfig(ConfigHandler.COMMON.TOOLS_AND_ABILITIES.SOL_VISAGE.armorConfig);
+    public static final ArmorMaterial UMVUTHANA_MASK_MATERIAL = new ArmorMaterial(5,
+            Map.of(ArmorType.HELMET, ArmorMaterials.LEATHER.defense().get(ArmorType.HELMET)),
+            ArmorMaterials.LEATHER.enchantmentValue(), ArmorMaterials.LEATHER.equipSound(),
+            ArmorMaterials.LEATHER.toughness(), ArmorMaterials.LEATHER.knockbackResistance(),
+            REPAIRS_UMVUTHANA_MASK, asset("umvuthana_mask"));
 
-        return material;
-    });
+    public static final ArmorMaterial ARMOR_WROUGHT_HELM = new ArmorMaterial(15,
+            Map.of(ArmorType.HELMET, ArmorMaterials.IRON.defense().get(ArmorType.HELMET)),
+            ArmorMaterials.IRON.enchantmentValue(), ArmorMaterials.IRON.equipSound(),
+            ArmorMaterials.IRON.toughness(), 0.1f,
+            ItemTags.REPAIRS_IRON_ARMOR, asset("wrought_helm"));
 
-    public static final DeferredHolder<ArmorMaterial, ArmorMaterial> UMVUTHANA_MASK_MATERIAL = MM_ARMOR_MATERIALS.register("umvuthana_mask", () -> {
-        ArmorMaterial material = new ArmorMaterial(Util.make(new EnumMap<>(ArmorItem.Type.class), map -> {
-            map.put(ArmorItem.Type.HELMET, ArmorMaterials.LEATHER.value().getDefense(ArmorItem.Type.HELMET));
-        }), ArmorMaterials.LEATHER.value().enchantmentValue(),
-                ArmorMaterials.LEATHER.value().equipSound(),
-                () -> Ingredient.of(Items.AIR),
-                List.of(new ArmorMaterial.Layer(Identifier.fromNamespaceAndPath(MMCommon.MODID, "umvuthana_mask"))),
-                ArmorMaterials.LEATHER.value().toughness(),
-                ArmorMaterials.LEATHER.value().knockbackResistance()
-        );
+    public static final ArmorMaterial GEOMANCER_ARMOR_MATERIAL = new ArmorMaterial(33,
+            Map.of(ArmorType.BOOTS, 2, ArmorType.LEGGINGS, 6, ArmorType.CHESTPLATE, 7, ArmorType.HELMET, 2),
+            ArmorMaterials.IRON.enchantmentValue(), ArmorMaterials.IRON.equipSound(),
+            ArmorMaterials.IRON.toughness(), 0,
+            REPAIRS_GEOMANCER_ARMOR, asset("geomancer_armor"));
 
-        ConfigurableArmorMaterial configurable = (ConfigurableArmorMaterial) (Object) material;
-        configurable.mowziesmobs$setConfig(ConfigHandler.COMMON.TOOLS_AND_ABILITIES.UMVUTHANA_MASK.armorConfig);
+    private static ResourceKey<EquipmentAsset> asset(String name) {
+        return ResourceKey.create(EquipmentAssets.ROOT_ID, Identifier.fromNamespaceAndPath(MMCommon.MODID, name));
+    }
 
-        return material;
-    });
-
-    public static final DeferredHolder<ArmorMaterial, ArmorMaterial> ARMOR_WROUGHT_HELM = MM_ARMOR_MATERIALS.register("wrought_helm", () -> {
-        ArmorMaterial material = new ArmorMaterial(Util.make(new EnumMap<>(ArmorItem.Type.class), map -> {
-            map.put(ArmorItem.Type.HELMET, ArmorMaterials.IRON.value().getDefense(ArmorItem.Type.HELMET));
-        }), ArmorMaterials.IRON.value().enchantmentValue(),
-                ArmorMaterials.IRON.value().equipSound(),
-                ArmorMaterials.IRON.value().repairIngredient(),
-                List.of(new ArmorMaterial.Layer(Identifier.fromNamespaceAndPath(MMCommon.MODID, "wrought_helm"))),
-                ArmorMaterials.IRON.value().toughness(),
-                0.1f
-        );
-
-        ConfigurableArmorMaterial configurable = (ConfigurableArmorMaterial) (Object) material;
-        configurable.mowziesmobs$setConfig(ConfigHandler.COMMON.TOOLS_AND_ABILITIES.WROUGHT_HELM.armorConfig);
-
-        return material;
-    });
-
-    public static final DeferredHolder<ArmorMaterial, ArmorMaterial> GEOMANCER_ARMOR_MATERIAL = MM_ARMOR_MATERIALS.register("geomancer_armor", () -> {
-        ArmorMaterial material = new ArmorMaterial(Util.make(new EnumMap<>(ArmorItem.Type.class), map -> {
-            map.put(ArmorItem.Type.BOOTS, 2);
-            map.put(ArmorItem.Type.LEGGINGS, 6);
-            map.put(ArmorItem.Type.CHESTPLATE, 7);
-            map.put(ArmorItem.Type.HELMET, 2);
-        }), ArmorMaterials.IRON.value().enchantmentValue(),
-                ArmorMaterials.IRON.value().equipSound(),
-                () -> Ingredient.of(ItemHandler.BLUFF_ROD.value()),
-                List.of(new ArmorMaterial.Layer(Identifier.fromNamespaceAndPath(MMCommon.MODID, "geomancer_armor"))),
-                ArmorMaterials.IRON.value().toughness(),
-                0
-        );
-
-        ConfigurableArmorMaterial configurable = (ConfigurableArmorMaterial) (Object) material;
-        configurable.mowziesmobs$setConfig(ConfigHandler.COMMON.TOOLS_AND_ABILITIES.GEOMANCER_ARMOR.armorConfig);
-
-        return material;
-    });
+    public static ItemAttributeModifiers configuredAttributes(ArmorMaterial material, ArmorType type, ConfigHandler.ArmorConfig config) {
+        float defenseMultiplier = config.damageReductionMultiplier.get().floatValue();
+        Map<ArmorType, Integer> defense = new EnumMap<>(ArmorType.class);
+        material.defense().forEach((armorType, value) -> defense.put(armorType, (int) (value * defenseMultiplier)));
+        return new ArmorMaterial(material.durability(), defense, material.enchantmentValue(), material.equipSound(),
+                material.toughness() * config.toughnessMultiplier.get().floatValue(), material.knockbackResistance(),
+                material.repairIngredient(), material.assetId()).createAttributes(type);
+    }
 }

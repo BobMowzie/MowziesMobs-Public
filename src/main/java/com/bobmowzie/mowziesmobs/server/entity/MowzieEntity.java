@@ -143,14 +143,14 @@ public abstract class MowzieEntity extends PathfinderMob implements IEntityWithC
         return null;
     }
 
-    public static boolean spawnPredicate(EntityType type, LevelAccessor world, MobSpawnType reason, BlockPos spawnPos, RandomSource rand) {
+    public static boolean spawnPredicate(EntityType type, LevelAccessor world, EntitySpawnReason reason, BlockPos spawnPos, RandomSource rand) {
         if (!(world instanceof ServerLevelAccessor)) return false;
         ConfigHandler.SpawnConfig spawnConfig = SpawnHandler.SPAWN_CONFIGS.get(type);
         if (spawnConfig != null) {
             if (rand.nextDouble() > spawnConfig.extraRarity.get()) return false;
 
             // Dimension check
-            if (reason != MobSpawnType.SPAWNER) {
+            if (reason != EntitySpawnReason.SPAWNER) {
                 if (world instanceof ServerLevel serverLevel) {
                     List<? extends String> dimensionNames = spawnConfig.dimensions.get();
                     if (serverLevel.dimension() != null) {

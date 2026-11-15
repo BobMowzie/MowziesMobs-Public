@@ -1,5 +1,8 @@
 package com.bobmowzie.mowziesmobs.server.item;
 
+import net.minecraft.world.item.equipment.ArmorType;
+import java.util.function.Consumer;
+import net.minecraft.world.item.component.TooltipDisplay;
 import com.bobmowzie.mowziesmobs.MMCommon;
 import com.bobmowzie.mowziesmobs.client.render.item.RenderUmvuthanaMaskArmor;
 import com.bobmowzie.mowziesmobs.client.render.item.RenderUmvuthanaMaskItem;
@@ -19,7 +22,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -38,14 +40,14 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
-public class ItemUmvuthanaMask extends ArmorItem implements UmvuthanaMask, GeoItem {
+public class ItemUmvuthanaMask extends Item implements UmvuthanaMask, GeoItem {
     private final MaskType type;
 
     public String controllerName = "controller";
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 
     public ItemUmvuthanaMask(MaskType type, Item.Properties properties) {
-        super(MaterialHandler.UMVUTHANA_MASK_MATERIAL, Type.HELMET, properties);
+        super(properties.humanoidArmor(MaterialHandler.UMVUTHANA_MASK_MATERIAL, ArmorType.HELMET));
         this.type = type;
     }
 
@@ -54,20 +56,15 @@ public class ItemUmvuthanaMask extends ArmorItem implements UmvuthanaMask, GeoIt
     }
 
     @Override
-    public boolean isValidRepairItem(ItemStack itemStack, ItemStack materialItemStack) {
-        return false;
-    }
-
-    @Override
-    public InteractionResultHolder<ItemStack> use(Level world, Player player, InteractionHand hand) {
+    public InteractionResult use(Level world, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
-        ItemStack headStack = player.getInventory().armor.get(3);
+        ItemStack headStack = player.getItemBySlot(EquipmentSlot.HEAD);
         if (headStack.getItem() instanceof ItemSolVisage) {
-            if (ConfigHandler.COMMON.TOOLS_AND_ABILITIES.SOL_VISAGE.breakable.get() && !player.isCreative()) headStack.hurtAndBreak(2, player, LivingEntity.getSlotForHand(hand));
+            if (ConfigHandler.COMMON.TOOLS_AND_ABILITIES.SOL_VISAGE.breakable.get() && !player.isCreative()) headStack.hurtAndBreak(2, player, hand.asEquipmentSlot());
             boolean didSpawn = spawnUmvuthana(type, stack, player,(float)stack.getDamageValue() / (float)stack.getMaxDamage());
             if (didSpawn) {
                 if (!player.isCreative()) stack.shrink(1);
-                return new InteractionResultHolder<>(InteractionResult.SUCCESS, stack);
+                return InteractionResult.SUCCESS;
             }
         }
         return super.use(world, player, hand);
@@ -116,15 +113,10 @@ public class ItemUmvuthanaMask extends ArmorItem implements UmvuthanaMask, GeoIt
     }
 
     @Override
-    public @Nullable Identifier getArmorTexture(ItemStack stack, Entity entity, EquipmentSlot slot, ArmorMaterial.Layer layer, boolean innerModel) {
-        return Identifier.fromNamespaceAndPath(MMCommon.MODID, "textures/item/umvuthana_mask_" + this.type.name + ".png");
-    }
-
-    @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flagIn) {
-        super.appendHoverText(stack, context, tooltip, flagIn);
-        tooltip.add(Component.translatable(getDescriptionId() + ".text.0").setStyle(ItemHandler.TOOLTIP_STYLE));
-        tooltip.add(Component.translatable(getDescriptionId() + ".text.1").setStyle(ItemHandler.TOOLTIP_STYLE));
+    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flagIn) {
+        super.appendHoverText(stack, context, display, tooltip, flagIn);
+        tooltip.accept(Component.translatable(getDescriptionId() + ".text.0").setStyle(ItemHandler.TOOLTIP_STYLE));
+        tooltip.accept(Component.translatable(getDescriptionId() + ".text.1").setStyle(ItemHandler.TOOLTIP_STYLE));
     }
 
     private static final RawAnimation UMVUTHANA_ANIM = RawAnimation.begin().thenLoop("umvuthana");

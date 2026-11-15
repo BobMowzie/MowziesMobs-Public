@@ -965,7 +965,7 @@ public abstract class EntityElokosa extends MowzieGeckoEntity implements Enemy {
     }
 
     @Override
-    public @org.jetbrains.annotations.Nullable SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType spawnType, @org.jetbrains.annotations.Nullable SpawnGroupData spawnGroupData) {
+    public @org.jetbrains.annotations.Nullable SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, EntitySpawnReason spawnType, @org.jetbrains.annotations.Nullable SpawnGroupData spawnGroupData) {
         boolean isDay = isDayTime(level());;
         boolean isNewMoon = level().getMoonPhase() == 4;
         if (!isDay && !isNewMoon) {
@@ -973,7 +973,7 @@ public abstract class EntityElokosa extends MowzieGeckoEntity implements Enemy {
         }
         setNightForm(hasEffect(EffectHandler.MOONS_CURSE));
 
-        if (spawnType == MobSpawnType.SPAWN_EGG) {
+        if (spawnType == EntitySpawnReason.SPAWN_EGG) {
             // Try to guess which player spawned it, use the vector to them to see if it should spawn clinging
             List<Player> players = getPlayersNearby(5, 5, 5, 5);
             if (!players.isEmpty()) {

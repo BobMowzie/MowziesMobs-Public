@@ -89,7 +89,7 @@ public class EntityElokosaHowler extends EntityElokosa {
     }
 
     @Override
-    public boolean checkSpawnRules(LevelAccessor world, MobSpawnType reason) {
+    public boolean checkSpawnRules(LevelAccessor world, EntitySpawnReason reason) {
         List<LivingEntity> nearby = getEntityLivingBaseNearby(20, 10, 20, 20);
         for (LivingEntity nearbyEntity : nearby) {
             if (nearbyEntity instanceof EntityElokosaHowler || nearbyEntity instanceof Villager || nearbyEntity instanceof EntityUmvuthi || nearbyEntity instanceof Animal) {
@@ -118,7 +118,7 @@ public class EntityElokosaHowler extends EntityElokosa {
 
     @Nullable
     @Override
-    public SpawnGroupData finalizeSpawn(ServerLevelAccessor world, DifficultyInstance difficulty, MobSpawnType reason, @Nullable SpawnGroupData livingData) {
+    public SpawnGroupData finalizeSpawn(ServerLevelAccessor world, DifficultyInstance difficulty, EntitySpawnReason reason, @Nullable SpawnGroupData livingData) {
         int size = random.nextInt(2) + 2;
         float theta = (2 * (float) Math.PI / size);
         for (int i = 0; i <= size; i++) {

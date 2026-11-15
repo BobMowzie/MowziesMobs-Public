@@ -223,9 +223,9 @@ public class EntityUmvuthanaMinion extends EntityUmvuthana implements LeaderSuns
 
     @Nullable
     @Override
-    public SpawnGroupData finalizeSpawn(ServerLevelAccessor world, DifficultyInstance difficulty, MobSpawnType reason, @Nullable SpawnGroupData livingData) {
+    public SpawnGroupData finalizeSpawn(ServerLevelAccessor world, DifficultyInstance difficulty, EntitySpawnReason reason, @Nullable SpawnGroupData livingData) {
         tradeStore = DEFAULT;
-        if (reason == MobSpawnType.COMMAND) restrictTo(blockPosition(), 25);
+        if (reason == EntitySpawnReason.COMMAND) restrictTo(blockPosition(), 25);
         return super.finalizeSpawn(world, difficulty, reason, livingData);
     }
 

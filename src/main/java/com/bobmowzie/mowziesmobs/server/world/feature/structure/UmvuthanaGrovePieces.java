@@ -18,7 +18,7 @@ import net.minecraft.core.Vec3i;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.*;
@@ -268,7 +268,7 @@ public class UmvuthanaGrovePieces {
                 barako.setPos(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
                 int i = rotation.rotate(3, 4);
                 barako.setDirection(i);
-                barako.finalizeSpawn(worldIn, worldIn.getCurrentDifficultyAt(barako.blockPosition()), MobSpawnType.STRUCTURE, null);
+                barako.finalizeSpawn(worldIn, worldIn.getCurrentDifficultyAt(barako.blockPosition()), EntitySpawnReason.STRUCTURE, null);
                 BlockPos offset = new BlockPos(0, 0, -18);
                 offset = offset.rotate(rotation);
                 BlockPos firePitPos = pos.offset(offset);
@@ -483,8 +483,8 @@ public class UmvuthanaGrovePieces {
                     int z = (int) (distance * Math.cos(Math.toRadians(angle))) + 4;
                     BlockPos bPos = findGround(worldIn, x, z);
                     umvuthana.setPos(bPos.getX(), bPos.getY(), bPos.getZ());
-                    if (bPos.getY() > 0 && umvuthana.checkSpawnRules(worldIn, MobSpawnType.STRUCTURE) && worldIn.noCollision(umvuthana.getBoundingBox())) {
-                        umvuthana.finalizeSpawn(worldIn, worldIn.getCurrentDifficultyAt(umvuthana.blockPosition()), MobSpawnType.STRUCTURE, null);
+                    if (bPos.getY() > 0 && umvuthana.checkSpawnRules(worldIn, EntitySpawnReason.STRUCTURE) && worldIn.noCollision(umvuthana.getBoundingBox())) {
+                        umvuthana.finalizeSpawn(worldIn, worldIn.getCurrentDifficultyAt(umvuthana.blockPosition()), EntitySpawnReason.STRUCTURE, null);
                         umvuthana.restrictTo(centerPos, 25);
                         worldIn.addFreshEntity(umvuthana);
                         break;

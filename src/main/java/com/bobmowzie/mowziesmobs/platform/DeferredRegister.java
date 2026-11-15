@@ -7,6 +7,7 @@ import net.minecraft.resources.ResourceKey;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
@@ -16,6 +17,8 @@ import java.util.function.Supplier;
  * which must happen during mod initialization while vanilla registries are still unfrozen.
  */
 public final class DeferredRegister<R> {
+    private static ResourceKey<?> registeringKey;
+
     private final Registry<R> registry;
     private final String namespace;
     private final List<Entry<R, ? extends R>> entries = new ArrayList<>();
@@ -54,6 +57,12 @@ public final class DeferredRegister<R> {
         }
     }
 
+    /** Key of the entry whose factory is running, so 26.x Properties can take their id without upstream calling setId. */
+    public static <T> Optional<ResourceKey<T>> registeringKey(ResourceKey<? extends Registry<T>> registry) {
+        if (registeringKey == null || !registeringKey.isFor(registry)) return Optional.empty();
+        return Optional.of(ResourceKey.create(registry, registeringKey.identifier()));
+    }
+
     public List<DeferredHolder<R, ? extends R>> getEntries() {
         List<DeferredHolder<R, ? extends R>> holders = new ArrayList<>(entries.size());
         for (Entry<R, ? extends R> entry : entries) {
@@ -64,7 +73,13 @@ public final class DeferredRegister<R> {
 
     private record Entry<R, T extends R>(DeferredHolder<R, T> holder, Function<Identifier, ? extends T> factory) {
         void registerInto(Registry<R> registry) {
-            T value = factory.apply(holder.getId());
+            registeringKey = holder.getKey();
+            T value;
+            try {
+                value = factory.apply(holder.getId());
+            } finally {
+                registeringKey = null;
+            }
             Registry.register(registry, holder.getKey(), value);
             holder.bind(value, registry.wrapAsHolder(value));
         }

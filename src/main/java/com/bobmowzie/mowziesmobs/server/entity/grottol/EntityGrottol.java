@@ -214,7 +214,7 @@ public class EntityGrottol extends MowzieLLibraryEntity {
     }
 
     @Override
-    public boolean checkSpawnRules(LevelAccessor world, MobSpawnType reason) {
+    public boolean checkSpawnRules(LevelAccessor world, EntitySpawnReason reason) {
         return getEntitiesNearby(EntityGrottol.class, 20, 20, 20, 20).isEmpty() && super.checkSpawnRules(world, reason);
     }
 
@@ -497,8 +497,8 @@ public class EntityGrottol extends MowzieLLibraryEntity {
     }
 
     @Override
-    public SpawnGroupData finalizeSpawn(ServerLevelAccessor worldIn, DifficultyInstance difficultyIn, MobSpawnType reason, SpawnGroupData spawnDataIn) {
-        if (getY() < 8 && reason != MobSpawnType.MOB_SUMMONED) setDeepslate(true);
+    public SpawnGroupData finalizeSpawn(ServerLevelAccessor worldIn, DifficultyInstance difficultyIn, EntitySpawnReason reason, SpawnGroupData spawnDataIn) {
+        if (getY() < 8 && reason != EntitySpawnReason.MOB_SUMMONED) setDeepslate(true);
         return super.finalizeSpawn(worldIn, difficultyIn, reason, spawnDataIn);
     }
 }

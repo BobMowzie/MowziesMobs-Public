@@ -277,7 +277,7 @@ public class EntityUmvuthanaCrane extends EntityUmvuthanaMinion {
     }
 
     @Override
-    public SpawnGroupData finalizeSpawn(ServerLevelAccessor world, DifficultyInstance difficulty, MobSpawnType reason, SpawnGroupData livingData) {
+    public SpawnGroupData finalizeSpawn(ServerLevelAccessor world, DifficultyInstance difficulty, EntitySpawnReason reason, SpawnGroupData livingData) {
         setMask(MaskType.FAITH);
         setWeapon(3);
         return super.finalizeSpawn(world, difficulty, reason, livingData);

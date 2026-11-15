@@ -409,10 +409,10 @@ public class PlayerData implements NbtSerializable {
             if (iceBreathAbility != null && iceBreathAbility.isUsing()) {
                 InteractionHand handIn = player.getUsedItemHand();
                 if (stack.getDamageValue() + 5 < stack.getMaxDamage()) {
-                    stack.hurtAndBreak(5, player, LivingEntity.getSlotForHand(handIn));
+                    stack.hurtAndBreak(5, player, handIn.asEquipmentSlot());
                 } else {
                     if (ConfigHandler.COMMON.TOOLS_AND_ABILITIES.ICE_CRYSTAL.breakable.get()) {
-                        stack.hurtAndBreak(5, player, LivingEntity.getSlotForHand(handIn));
+                        stack.hurtAndBreak(5, player, handIn.asEquipmentSlot());
                     }
                     iceBreathAbility.end();
                 }

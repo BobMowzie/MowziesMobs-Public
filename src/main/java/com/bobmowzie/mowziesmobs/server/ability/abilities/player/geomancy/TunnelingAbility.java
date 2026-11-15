@@ -111,12 +111,12 @@ public class TunnelingAbility extends PlayerAbility implements IGeomancyRumbler 
         if (stack.getItem() == ItemHandler.EARTHREND_GAUNTLET.get()) {
             InteractionHand handIn = getUser().getUsedItemHand();
             if (stack.getDamageValue() + 5 < stack.getMaxDamage()) {
-                stack.hurtAndBreak(5, getUser(), LivingEntity.getSlotForHand(handIn));
+                stack.hurtAndBreak(5, getUser(), handIn.asEquipmentSlot());
                 return true;
             }
             else {
                 if (ConfigHandler.COMMON.TOOLS_AND_ABILITIES.EARTHREND_GAUNTLET.breakable.get()) {
-                    stack.hurtAndBreak(5, getUser(), LivingEntity.getSlotForHand(handIn));
+                    stack.hurtAndBreak(5, getUser(), handIn.asEquipmentSlot());
                 }
                 return false;
             }

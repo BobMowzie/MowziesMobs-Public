@@ -4,10 +4,11 @@
   "package": "com.bobmowzie.mowziesmobs.mixin",
   "compatibilityLevel": "JAVA_25",
   "mixins": [
-    "ArmorMaterialMixin",
     "BlockBehaviourMixin",
     "BlockItemMixin",
+    "BlockPropertiesMixin",
     "EntityMixin",
+    "ItemPropertiesMixin",
     "LivingEntityMixin",
     "PlayerMixin",
     "SpawnPlacementsMixin"
