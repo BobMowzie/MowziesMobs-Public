@@ -1,5 +1,7 @@
 package com.bobmowzie.mowziesmobs.server.entity.effects;
 
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import com.bobmowzie.mowziesmobs.server.capability.DataHandler;
 import com.bobmowzie.mowziesmobs.server.capability.PlayerData;
 import com.bobmowzie.mowziesmobs.server.config.ConfigHandler;
@@ -27,7 +29,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.animal.Parrot;
+import net.minecraft.world.entity.animal.parrot.Parrot;
 import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
@@ -80,7 +82,7 @@ public class EntityAxeAttack extends EntityMagicEffect {
         super.tick();
         if (getCaster() != null) {
             if (!getCaster().isAlive()) discard();
-            absMoveTo(getCaster().getX(), getCaster().getY() + getCaster().getEyeHeight(), getCaster().getZ(), getCaster().getYRot(), getCaster().getXRot());
+            absSnapTo(getCaster().getX(), getCaster().getY() + getCaster().getEyeHeight(), getCaster().getZ(), getCaster().getYRot(), getCaster().getXRot());
         }
         if (!level().isClientSide() && tickCount == 7) playSound(MMSounds.ENTITY_WROUGHT_WHOOSH.get(), 0.7F, 1.1f);
         if (!level().isClientSide() && getCaster() != null) {
@@ -155,7 +157,7 @@ public class EntityAxeAttack extends EntityMagicEffect {
                         BlockPos abovePos = new BlockPos(pos).above();
                         BlockState block = level().getBlockState(pos);
                         BlockState blockAbove = level().getBlockState(abovePos);
-                        if (!block.isAir() && block.isRedstoneConductor(level(), pos) && !block.hasBlockEntity() && !blockAbove.blocksMotion()) {
+                        if (!block.isAir() && block.isRedstoneConductor(level(), pos) && !block.hasBlockEntity() && !blockAbove.isSolid()) {
                             EntityFallingBlock fallingBlock = new EntityFallingBlock(EntityHandler.FALLING_BLOCK.get(), level(), block, 0.3f);
                             fallingBlock.setPos(hitX + 0.5, hitY + 1, hitZ + 0.5);
                             level().addFreshEntity(fallingBlock);
@@ -363,14 +365,14 @@ public class EntityAxeAttack extends EntityMagicEffect {
     }
 
     @Override
-    protected void readAdditionalSaveData(CompoundTag compound) {
+    protected void readAdditionalSaveData(ValueInput compound) {
         super.readAdditionalSaveData(compound);
         setAxeStack(ItemStack.parseOptional(registryAccess(), compound.getCompoundOrEmpty("axe_stack")));
         setVertical(compound.getBooleanOr("vertical", false));
     }
 
     @Override
-    protected void addAdditionalSaveData(CompoundTag compound) {
+    protected void addAdditionalSaveData(ValueOutput compound) {
         super.addAdditionalSaveData(compound);
         compound.put("axe_stack", getAxeStack().save(registryAccess(), new CompoundTag()));
         compound.putBoolean("vertical", getVertical());

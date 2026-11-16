@@ -1,5 +1,9 @@
 package com.bobmowzie.mowziesmobs.server.entity.sculptor;
 
+import com.bobmowzie.mowziesmobs.platform.MMDataSerializers;
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import com.geckolib.animation.object.LoopType;
 import com.bobmowzie.mowziesmobs.MMCommon;
 import com.bobmowzie.mowziesmobs.client.model.tools.dynamics.GeckoDynamicChain;
@@ -159,7 +163,7 @@ public class EntitySculptor extends MowzieGeckoEntity {
     private static final EntityDataAccessor<ItemStack> DESIRES = SynchedEntityData.defineId(EntitySculptor.class, EntityDataSerializers.ITEM_STACK);
     private static final EntityDataAccessor<Boolean> IS_TRADING = SynchedEntityData.defineId(EntitySculptor.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> IS_FIGHTING = SynchedEntityData.defineId(EntitySculptor.class, EntityDataSerializers.BOOLEAN);
-    private static final EntityDataAccessor<Optional<UUID>> TESTING_PLAYER = SynchedEntityData.defineId(EntitySculptor.class, EntityDataSerializers.OPTIONAL_UUID);
+    private static final EntityDataAccessor<Optional<UUID>> TESTING_PLAYER = SynchedEntityData.defineId(EntitySculptor.class, MMDataSerializers.OPTIONAL_UUID);
 
     private Player customer;
     private Player testingPlayer;
@@ -783,21 +787,21 @@ public class EntitySculptor extends MowzieGeckoEntity {
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag compound) {
+    public void addAdditionalSaveData(ValueOutput compound) {
         super.addAdditionalSaveData(compound);
         if (testingPlayer != null && getTestingPlayerID().isPresent()) {
-            compound.putUUID("TestingPlayer", getTestingPlayerID().get());
+            compound.store("TestingPlayer", UUIDUtil.CODEC, getTestingPlayerID().get());
             compound.putInt("NumLivePaths", numLivePaths);
         }
         compound.putInt("TestTimePassed", testTimePassed);
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag compound) {
+    public void readAdditionalSaveData(ValueInput compound) {
         super.readAdditionalSaveData(compound);
         if (compound.contains("TestingPlayer")) {
             testing = true;
-            setTestingPlayerID(compound.getUUID("TestingPlayer"));
+            setTestingPlayerID(compound.read("TestingPlayer", UUIDUtil.CODEC).orElse(null));
             numLivePaths = compound.getIntOr("NumLivePaths", 0);
         }
         testTimePassed = compound.getIntOr("TestTimePassed", 0);
@@ -1508,7 +1512,7 @@ public class EntitySculptor extends MowzieGeckoEntity {
         public CompoundTag writeNBT() {
             CompoundTag nbt = super.writeNBT();
             if (boulderID != null) {
-                nbt.putUUID("boulder_guard", boulderID);
+                nbt.store("boulder_guard", UUIDUtil.CODEC, boulderID);
             }
             return nbt;
         }
@@ -1517,8 +1521,8 @@ public class EntitySculptor extends MowzieGeckoEntity {
         public void readNBT(Tag nbt) {
             super.readNBT(nbt);
             CompoundTag compound = (CompoundTag) nbt;
-            if (compound.hasUUID("boulder_guard")) {
-                boulderID = compound.getUUID("boulder_guard");
+            if (compound.read("boulder_guard", UUIDUtil.CODEC).isPresent()) {
+                boulderID = compound.read("boulder_guard", UUIDUtil.CODEC).orElse(null);
             }
         }
 

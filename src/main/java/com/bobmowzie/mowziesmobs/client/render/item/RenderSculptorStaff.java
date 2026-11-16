@@ -4,7 +4,7 @@ import com.bobmowzie.mowziesmobs.client.model.item.ModelSculptorStaff;
 import com.bobmowzie.mowziesmobs.server.item.ItemSculptorStaff;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;

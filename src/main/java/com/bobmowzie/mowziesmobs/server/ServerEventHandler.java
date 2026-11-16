@@ -196,7 +196,7 @@ public final class ServerEventHandler {
             // Geomancer Belt mechanics
             AttributeInstance attributeInstanceArmor = livingEntity.getAttribute(Attributes.ARMOR);
             AttributeInstance attributeInstanceKnockbackRes = livingEntity.getAttribute(Attributes.KNOCKBACK_RESISTANCE);
-            if (livingEntity.getItemBySlot(EquipmentSlot.LEGS).is(ItemHandler.GEOMANCER_BELT.get()) && livingEntity.hasEffect(MobEffects.MOVEMENT_SLOWDOWN)) {
+            if (livingEntity.getItemBySlot(EquipmentSlot.LEGS).is(ItemHandler.GEOMANCER_BELT.get()) && livingEntity.hasEffect(MobEffects.SLOWNESS)) {
                 if (attributeInstanceArmor != null && !attributeInstanceArmor.hasModifier(GEOMANCY_BELT_DEFENSE)) {
                     attributeInstanceArmor.addTransientModifier(DEFENSE_MODIFIER_BELT);
                 }
@@ -349,7 +349,7 @@ public final class ServerEventHandler {
     public void onLivingFall(LivingFallEvent event) {
         if (event.getEntity().getItemBySlot(EquipmentSlot.FEET).is(ItemHandler.GEOMANCER_SANDALS.get())) {
             if (event.getDistance() > 4) {
-                EffectHandler.addOrCombineEffect(event.getEntity(), MobEffects.MOVEMENT_SPEED, 60, 0, false, false);
+                EffectHandler.addOrCombineEffect(event.getEntity(), MobEffects.SPEED, 60, 0, false, false);
             }
         }
     }
@@ -806,7 +806,7 @@ public final class ServerEventHandler {
         List<EntityUmvuthi> barakos = getEntitiesNearby(player, EntityUmvuthi.class, 50);
         for (EntityUmvuthi barako : barakos) {
             if (barako.getTarget() == null || !(barako.getTarget() instanceof Player)) {
-                if (!player.isCreative() && !player.isSpectator() && player.blockPosition().distSqr(barako.getRestrictCenter()) < 900) {
+                if (!player.isCreative() && !player.isSpectator() && player.blockPosition().distSqr(barako.getHomePosition()) < 900) {
                     if (barako.canAttack(player)) barako.setMisbehavedPlayerId(player.getUUID());
                 }
             }
@@ -814,7 +814,7 @@ public final class ServerEventHandler {
         List<EntityUmvuthanaMinion> barakoas = getEntitiesNearby(player, EntityUmvuthanaMinion.class, 50);
         for (EntityUmvuthanaMinion barakoa : barakoas) {
             if (barakoa.getTarget() == null || !(barakoa.getTarget() instanceof Player)) {
-                if (player.blockPosition().distSqr(barakoa.getRestrictCenter()) < 900) {
+                if (player.blockPosition().distSqr(barakoa.getHomePosition()) < 900) {
                     if (barakoa.canAttack(player)) barakoa.setMisbehavedPlayerId(player.getUUID());
                 }
             }

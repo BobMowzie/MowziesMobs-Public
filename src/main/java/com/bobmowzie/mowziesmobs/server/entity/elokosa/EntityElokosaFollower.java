@@ -1,5 +1,8 @@
 package com.bobmowzie.mowziesmobs.server.entity.elokosa;
 
+import com.bobmowzie.mowziesmobs.platform.MMDataSerializers;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import com.bobmowzie.mowziesmobs.server.item.ItemHandler;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -22,7 +25,7 @@ import java.util.UUID;
 public abstract class EntityElokosaFollower<L extends LivingEntity> extends EntityElokosa {
     protected static final Optional<UUID> ABSENT_LEADER = Optional.empty();
 
-    private static final EntityDataAccessor<Optional<UUID>> LEADER = SynchedEntityData.defineId(EntityElokosaFollower.class, EntityDataSerializers.OPTIONAL_UUID);
+    private static final EntityDataAccessor<Optional<UUID>> LEADER = SynchedEntityData.defineId(EntityElokosaFollower.class, MMDataSerializers.OPTIONAL_UUID);
 
     private final Class<L> leaderClass;
 
@@ -86,10 +89,10 @@ public abstract class EntityElokosaFollower<L extends LivingEntity> extends Enti
         if (shouldSetDead) discard();
 
         if (leader != null) {
-            restrictTo(leader.getOnPos(), 16);
+            setHomeTo(leader.getOnPos(), 16);
         }
         else {
-            clearRestriction();
+            clearHome();
         }
     }
 
@@ -138,7 +141,7 @@ public abstract class EntityElokosaFollower<L extends LivingEntity> extends Enti
     protected abstract void removeAsPackMember();
 
     @Override
-    public void addAdditionalSaveData(CompoundTag compound) {
+    public void addAdditionalSaveData(ValueOutput compound) {
         super.addAdditionalSaveData(compound);
         Optional<UUID> leader = getLeaderUUID();
         if (leader.isPresent()) {
@@ -147,7 +150,7 @@ public abstract class EntityElokosaFollower<L extends LivingEntity> extends Enti
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag compound) {
+    public void readAdditionalSaveData(ValueInput compound) {
         super.readAdditionalSaveData(compound);
         String uuid = compound.getStringOr("leaderUUID", "");
         if (uuid.isEmpty()) {
@@ -158,15 +161,15 @@ public abstract class EntityElokosaFollower<L extends LivingEntity> extends Enti
     }
 
     @Override
-    public boolean hasRestriction() {
+    public boolean hasHome() {
         return getLeader() != null;
     }
 
     @Override
-    public @NotNull BlockPos getRestrictCenter() {
+    public @NotNull BlockPos getHomePosition() {
         if (getLeader() != null) {
             return getLeader().getOnPos();
         }
-        return super.getRestrictCenter();
+        return super.getHomePosition();
     }
 }

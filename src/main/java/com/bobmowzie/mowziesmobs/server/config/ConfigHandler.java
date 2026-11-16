@@ -18,7 +18,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.dimension.BuiltinDimensionTypes;
 import net.minecraft.world.level.levelgen.structure.BuiltinStructureSets;
 import net.neoforged.neoforge.common.ModConfigSpec;
-import net.neoforged.neoforge.common.Tags;
+import com.bobmowzie.mowziesmobs.platform.Tags;
 
 import java.util.Arrays;
 import java.util.Collections;

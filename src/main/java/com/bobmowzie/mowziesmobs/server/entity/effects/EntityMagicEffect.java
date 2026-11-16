@@ -1,5 +1,9 @@
 package com.bobmowzie.mowziesmobs.server.entity.effects;
 
+import com.bobmowzie.mowziesmobs.platform.MMDataSerializers;
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import com.bobmowzie.mowziesmobs.server.entity.ILinkedEntity;
 import com.bobmowzie.mowziesmobs.server.message.MessageLinkEntities;
 import net.minecraft.nbt.CompoundTag;
@@ -34,7 +38,7 @@ import java.util.UUID;
 public abstract class EntityMagicEffect extends Entity implements ILinkedEntity {
     private LivingEntity cachedCaster;
     protected boolean hasSyncedCaster = false;
-    private static final EntityDataAccessor<Optional<UUID>> CASTER = SynchedEntityData.defineId(EntityMagicEffect.class, EntityDataSerializers.OPTIONAL_UUID);
+    private static final EntityDataAccessor<Optional<UUID>> CASTER = SynchedEntityData.defineId(EntityMagicEffect.class, MMDataSerializers.OPTIONAL_UUID);
 
     public EntityMagicEffect(EntityType<? extends EntityMagicEffect> type, Level worldIn) {
         super(type, worldIn);
@@ -120,14 +124,14 @@ public abstract class EntityMagicEffect extends Entity implements ILinkedEntity 
     }
 
     @Override
-    protected void readAdditionalSaveData(CompoundTag compound) {
-        setCasterID(compound.getUUID("caster"));
+    protected void readAdditionalSaveData(ValueInput compound) {
+        setCasterID(compound.read("caster", UUIDUtil.CODEC).orElse(null));
     }
 
     @Override
-    protected void addAdditionalSaveData(CompoundTag compound) {
+    protected void addAdditionalSaveData(ValueOutput compound) {
         if (getCasterID().isPresent()) {
-            compound.putUUID("caster", getCasterID().get());
+            compound.store("caster", UUIDUtil.CODEC, getCasterID().get());
         }
     }
 

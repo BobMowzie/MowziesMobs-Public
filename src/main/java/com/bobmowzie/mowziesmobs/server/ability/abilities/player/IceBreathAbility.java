@@ -34,7 +34,7 @@ public class IceBreathAbility extends PlayerAbility {
         LivingEntity user = getUser();
         if (!getUser().level().isClientSide()) {
             EntityIceBreath iceBreath = new EntityIceBreath(EntityHandler.ICE_BREATH.get(), user.level(), user);
-            iceBreath.absMoveTo(user.getX(), user.getY() + user.getEyeHeight() - 0.5f, user.getZ(), user.getYRot(), user.getXRot());
+            iceBreath.absSnapTo(user.getX(), user.getY() + user.getEyeHeight() - 0.5f, user.getZ(), user.getYRot(), user.getXRot());
             user.level().addFreshEntity(iceBreath);
             this.iceBreath = iceBreath;
         }

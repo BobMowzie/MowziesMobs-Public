@@ -66,7 +66,7 @@ public class SpawnPillarAbility extends PlayerAbility {
     @Override
     public void tickUsing() {
         super.tickUsing();
-        getUser().addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 3, 2, false, false));
+        getUser().addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 3, 2, false, false));
     }
 
     @Override

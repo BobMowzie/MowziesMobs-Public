@@ -94,7 +94,7 @@ public class SpawnBoulderAbility extends PlayerAbility {
         this.spawnBoulderBlock = getUser().level().getBlockState(spawnBoulderPos);
         if (result.getDirection() == Direction.DOWN) return false;
         BlockState blockAbove = getUser().level().getBlockState(spawnBoulderPos.above());
-        if (blockAbove.blocksMotion())
+        if (blockAbove.isSolid())
             return false;
         return EffectGeomancy.isBlockUseable(spawnBoulderBlock);
     }
@@ -104,7 +104,7 @@ public class SpawnBoulderAbility extends PlayerAbility {
         super.tickUsing();
         if (getCurrentSection().sectionType == AbilitySection.AbilitySectionType.STARTUP) {
             spawnBoulderCharge++;
-            if (spawnBoulderCharge > 2) getUser().addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 3, 0, false, false));
+            if (spawnBoulderCharge > 2) getUser().addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 3, 0, false, false));
             if (spawnBoulderCharge == 1 && getUser().level().isClientSide()) MMCommon.PROXY.playBoulderChargeSound(getUser());
             if (spawnBoulderCharge == 45) {
                 if (getUser().level().isClientSide()) {

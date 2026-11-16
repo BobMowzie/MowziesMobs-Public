@@ -1,5 +1,7 @@
 package com.bobmowzie.mowziesmobs.server.entity.wroughtnaut;
 
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import com.bobmowzie.mowziesmobs.client.model.tools.ControlledAnimation;
 import com.bobmowzie.mowziesmobs.client.sound.BossMusic;
 import com.bobmowzie.mowziesmobs.client.sound.BossMusicPlayer;
@@ -406,7 +408,7 @@ public class EntityWroughtnaut extends MowzieLLibraryEntity implements Enemy {
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         for (; height --> 0; ceilY++) {
             pos.set(hitX, ceilY, hitZ);
-            if (level().getBlockState(pos).blocksMotion()) {
+            if (level().getBlockState(pos).isSolid()) {
                 break;
             }
         }
@@ -576,7 +578,7 @@ public class EntityWroughtnaut extends MowzieLLibraryEntity implements Enemy {
     }
 
     @Override
-    public void addAdditionalSaveData(@NotNull CompoundTag compound) {
+    public void addAdditionalSaveData(@NotNull ValueOutput compound) {
         super.addAdditionalSaveData(compound);
         Optional<BlockPos> restPos = getRestPos();
         restPos.ifPresent(pos -> compound.put("restPos", NbtUtils.writeBlockPos(pos)));
@@ -585,7 +587,7 @@ public class EntityWroughtnaut extends MowzieLLibraryEntity implements Enemy {
     }
 
     @Override
-    public void readAdditionalSaveData(@NotNull CompoundTag compound) {
+    public void readAdditionalSaveData(@NotNull ValueInput compound) {
         super.readAdditionalSaveData(compound);
         NbtUtils.readBlockPos(compound, "restPos").ifPresent(this::setRestPos);
         setActive(compound.getBooleanOr("active", false));

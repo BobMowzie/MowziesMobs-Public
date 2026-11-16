@@ -35,7 +35,7 @@ public class SolarBeamAbility extends HeliomancyAbilityBase {
         if (!getUser().level().isClientSide()) {
             solarBeam.setHasPlayer(true);
             user.level().addFreshEntity(solarBeam);
-            user.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 80, 2, false, false));
+            user.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 80, 2, false, false));
         }
         else {
             heldItemMainHandVisualOverride = ItemStack.EMPTY;

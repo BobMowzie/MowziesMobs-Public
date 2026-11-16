@@ -1,5 +1,7 @@
 package com.bobmowzie.mowziesmobs.server.entity.naga;
 
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import com.bobmowzie.mowziesmobs.MMCommon;
 import com.bobmowzie.mowziesmobs.client.model.tools.ControlledAnimation;
 import com.bobmowzie.mowziesmobs.client.model.tools.dynamics.DynamicChain;
@@ -143,7 +145,7 @@ public class EntityNaga extends MowzieLLibraryEntity implements RangedAttackMob,
 
         this.moveControl = new NagaMoveHelper(this);
         this.lookControl = new NagaLookController(this);
-        this.setPathfindingMalus(PathType.DANGER_FIRE, -1.0F);
+        this.setPathfindingMalus(PathType.FIRE_IN_NEIGHBOR, -1.0F);
         this.setPathfindingMalus(PathType.WATER, -1.0F);
         this.setPathfindingMalus(PathType.WATER_BORDER, -1.0F);
         this.setPathfindingMalus(PathType.FENCE, -1.0F);
@@ -165,10 +167,10 @@ public class EntityNaga extends MowzieLLibraryEntity implements RangedAttackMob,
         this.goalSelector.addGoal(6, new RandomLookAroundGoal(this));
         this.goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 8.0F));
         this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
-        this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<Player>(this, Player.class, 0, true, true, target -> target.blockPosition().closerThan(getRestrictCenter(), getRestrictRadius())) {
+        this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<Player>(this, Player.class, 0, true, true, target -> target.blockPosition().closerThan(getHomePosition(), getHomeRadius())) {
             @Override
             public boolean canContinueToUse() {
-                return super.canContinueToUse() && getTarget() != null && getTarget().blockPosition().closerThan(getRestrictCenter(), getRestrictRadius()) && getAnimation() == NO_ANIMATION;
+                return super.canContinueToUse() && getTarget() != null && getTarget().blockPosition().closerThan(getHomePosition(), getHomeRadius()) && getAnimation() == NO_ANIMATION;
             }
         });
         this.goalSelector.addGoal(2, new SimpleAnimationAI<EntityNaga>(this, FLAP_ANIMATION, false) {
@@ -565,7 +567,7 @@ public class EntityNaga extends MowzieLLibraryEntity implements RangedAttackMob,
 
     @Override
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor worldIn, DifficultyInstance difficultyIn, EntitySpawnReason reason, SpawnGroupData spawnDataIn) {
-        restrictTo(this.blockPosition(), MAX_DIST_FROM_HOME);
+        setHomeTo(this.blockPosition(), MAX_DIST_FROM_HOME);
         return super.finalizeSpawn(worldIn, difficultyIn, reason, spawnDataIn);
     }
 
@@ -868,22 +870,22 @@ public class EntityNaga extends MowzieLLibraryEntity implements RangedAttackMob,
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag compound) {
+    public void addAdditionalSaveData(ValueOutput compound) {
         super.addAdditionalSaveData(compound);
-        compound.putInt("HomePosX", this.getRestrictCenter().getX());
-        compound.putInt("HomePosY", this.getRestrictCenter().getY());
-        compound.putInt("HomePosZ", this.getRestrictCenter().getZ());
-        compound.putInt("HomeDist", (int) this.getRestrictRadius());
+        compound.putInt("HomePosX", this.getHomePosition().getX());
+        compound.putInt("HomePosY", this.getHomePosition().getY());
+        compound.putInt("HomePosZ", this.getHomePosition().getZ());
+        compound.putInt("HomeDist", (int) this.getHomeRadius());
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag compound) {
+    public void readAdditionalSaveData(ValueInput compound) {
         super.readAdditionalSaveData(compound);
         int i = compound.getIntOr("HomePosX", 0);
         int j = compound.getIntOr("HomePosY", 0);
         int k = compound.getIntOr("HomePosZ", 0);
         int dist = compound.getIntOr("HomeDist", 0);
-        this.restrictTo(new BlockPos(i, j, k), dist);
+        this.setHomeTo(new BlockPos(i, j, k), dist);
     }
 
     @Override

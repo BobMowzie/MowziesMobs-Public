@@ -54,7 +54,7 @@ public class SolarFlareAbility extends HeliomancyAbilityBase {
     public void tickUsing() {
         super.tickUsing();
         if (getTicksInUse() < 16) {
-            getUser().addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 2, 2, false, false));
+            getUser().addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 2, 2, false, false));
         }
 
         if (getTicksInUse() <= 6 && getLevel().isClientSide()) {

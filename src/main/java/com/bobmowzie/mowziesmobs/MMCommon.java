@@ -1,5 +1,6 @@
 package com.bobmowzie.mowziesmobs;
 
+import com.bobmowzie.mowziesmobs.platform.MMDataSerializers;
 import com.bobmowzie.mowziesmobs.client.ClientProxy;
 import com.bobmowzie.mowziesmobs.client.particle.ParticleHandler;
 import com.bobmowzie.mowziesmobs.platform.event.MMEvents;
@@ -76,6 +77,7 @@ public final class MMCommon implements ModInitializer {
         LootTableHandler.LOOT_CONDITION_TYPE_REG.register();
         LootTableHandler.LOOT_FUNCTION_TYPE_REG.register();
         AdvancementHandler.MM_TRIGGERS.register();
+        MMDataSerializers.register();
         DataHandler.init();
         CreativeTabHandler.register();
 

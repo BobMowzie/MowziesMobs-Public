@@ -1,5 +1,9 @@
 package com.bobmowzie.mowziesmobs.server.entity.umvuthana;
 
+import com.bobmowzie.mowziesmobs.platform.MMDataSerializers;
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import com.bobmowzie.mowziesmobs.MMCommon;
 import com.bobmowzie.mowziesmobs.server.ai.EntityAIUmvuthanaTrade;
 import com.bobmowzie.mowziesmobs.server.ai.EntityAIUmvuthanaTradeLook;
@@ -23,9 +27,9 @@ import net.minecraft.world.*;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.goal.MoveTowardsRestrictionGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
-import net.minecraft.world.entity.monster.AbstractSkeleton;
+import net.minecraft.world.entity.monster.skeleton.AbstractSkeleton;
 import net.minecraft.world.entity.monster.Enemy;
-import net.minecraft.world.entity.monster.Zombie;
+import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -67,7 +71,7 @@ public class EntityUmvuthanaMinion extends EntityUmvuthana implements LeaderSuns
 
     private static final EntityDataAccessor<Optional<Trade>> TRADE = SynchedEntityData.defineId(EntityUmvuthanaMinion.class, EntityHandler.OPTIONAL_TRADE);
     //    private static final DataParameter<Integer> NUM_SALES = EntityDataManager.createKey(EntityBarakoaya.class, DataSerializers.VARINT);
-    private static final EntityDataAccessor<Optional<UUID>> MISBEHAVED_PLAYER = SynchedEntityData.defineId(EntityUmvuthanaMinion.class, EntityDataSerializers.OPTIONAL_UUID);
+    private static final EntityDataAccessor<Optional<UUID>> MISBEHAVED_PLAYER = SynchedEntityData.defineId(EntityUmvuthanaMinion.class, MMDataSerializers.OPTIONAL_UUID);
     private static final EntityDataAccessor<Boolean> IS_TRADING = SynchedEntityData.defineId(EntityUmvuthanaMinion.class, EntityDataSerializers.BOOLEAN);
 
     //TODO: Sale limits. After X sales, go out of stock and change trade.
@@ -225,7 +229,7 @@ public class EntityUmvuthanaMinion extends EntityUmvuthana implements LeaderSuns
     @Override
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor world, DifficultyInstance difficulty, EntitySpawnReason reason, @Nullable SpawnGroupData livingData) {
         tradeStore = DEFAULT;
-        if (reason == EntitySpawnReason.COMMAND) restrictTo(blockPosition(), 25);
+        if (reason == EntitySpawnReason.COMMAND) setHomeTo(blockPosition(), 25);
         return super.finalizeSpawn(world, difficulty, reason, livingData);
     }
 
@@ -235,25 +239,25 @@ public class EntityUmvuthanaMinion extends EntityUmvuthana implements LeaderSuns
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag compound) {
+    public void addAdditionalSaveData(ValueOutput compound) {
         super.addAdditionalSaveData(compound);
         compound.put("tradeStore", tradeStore.serialize(registryAccess()));
         if (isOfferingTrade()) {
             compound.put("offeringTrade", getOfferingTrade().serialize(registryAccess()));
         }
         compound.putInt("timeOffering", timeOffering);
-        compound.putInt("HomePosX", this.getRestrictCenter().getX());
-        compound.putInt("HomePosY", this.getRestrictCenter().getY());
-        compound.putInt("HomePosZ", this.getRestrictCenter().getZ());
-        compound.putInt("HomeDist", (int) this.getRestrictRadius());
+        compound.putInt("HomePosX", this.getHomePosition().getX());
+        compound.putInt("HomePosY", this.getHomePosition().getY());
+        compound.putInt("HomePosZ", this.getHomePosition().getZ());
+        compound.putInt("HomeDist", (int) this.getHomeRadius());
         if (this.getMisbehavedPlayerId() != null) {
-            compound.putUUID("MisbehavedPlayer", this.getMisbehavedPlayerId());
+            compound.store("MisbehavedPlayer", UUIDUtil.CODEC, this.getMisbehavedPlayerId());
         }
 //        compound.setInteger("numSales", getNumSales());
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag compound) {
+    public void readAdditionalSaveData(ValueInput compound) {
         super.readAdditionalSaveData(compound);
         tradeStore = TradeStore.deserialize(registryAccess(), compound.getCompoundOrEmpty("tradeStore"));
         setOfferingTrade(Trade.deserialize(registryAccess(), compound.getCompoundOrEmpty("offeringTrade")));
@@ -262,10 +266,10 @@ public class EntityUmvuthanaMinion extends EntityUmvuthana implements LeaderSuns
         int j = compound.getIntOr("HomePosY", 0);
         int k = compound.getIntOr("HomePosZ", 0);
         int dist = compound.getIntOr("HomeDist", 0);
-        this.restrictTo(new BlockPos(i, j, k), dist);
+        this.setHomeTo(new BlockPos(i, j, k), dist);
         UUID uuid;
-        if (compound.hasUUID("MisbehavedPlayer")) {
-            uuid = compound.getUUID("MisbehavedPlayer");
+        if (compound.read("MisbehavedPlayer", UUIDUtil.CODEC).isPresent()) {
+            uuid = compound.read("MisbehavedPlayer", UUIDUtil.CODEC).orElse(null);
         } else {
             String s = compound.getStringOr("MisbehavedPlayer", "");
             uuid = OldUsersConverter.convertMobOwnerIfNecessary(this.getServer(), s);

@@ -1,5 +1,7 @@
 package com.bobmowzie.mowziesmobs.server.entity.grottol;
 
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import com.bobmowzie.mowziesmobs.client.particle.ParticleHandler;
 import com.bobmowzie.mowziesmobs.datagen.MMBlockTags;
 import com.bobmowzie.mowziesmobs.datagen.MMItemTags;
@@ -47,8 +49,8 @@ import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.RandomStrollGoal;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.vehicle.AbstractMinecart;
-import net.minecraft.world.entity.vehicle.Minecart;
+import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
+import net.minecraft.world.entity.vehicle.minecart.Minecart;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
@@ -104,14 +106,14 @@ public class EntityGrottol extends MowzieLLibraryEntity {
     @Override
     protected void registerGoals() {
         super.registerGoals();
-        setPathfindingMalus(PathType.DANGER_OTHER, 1);
+        setPathfindingMalus(PathType.DAMAGING_IN_NEIGHBOR, 1);
         setPathfindingMalus(PathType.WATER, 3);
         setPathfindingMalus(PathType.WATER_BORDER, 3);
         setPathfindingMalus(PathType.LAVA, 1);
-        setPathfindingMalus(PathType.DANGER_FIRE, 1);
-        setPathfindingMalus(PathType.DAMAGE_FIRE, 1);
-        setPathfindingMalus(PathType.DANGER_OTHER, 1);
-        setPathfindingMalus(PathType.DAMAGE_OTHER, 1);
+        setPathfindingMalus(PathType.FIRE_IN_NEIGHBOR, 1);
+        setPathfindingMalus(PathType.FIRE, 1);
+        setPathfindingMalus(PathType.DAMAGING_IN_NEIGHBOR, 1);
+        setPathfindingMalus(PathType.DAMAGING, 1);
         goalSelector.addGoal(3, new FloatGoal(this));
         goalSelector.addGoal(4, new RandomStrollGoal(this, 0.3));
         goalSelector.addGoal(1, new EntityAIGrottolFindMinecart(this));
@@ -483,14 +485,14 @@ public class EntityGrottol extends MowzieLLibraryEntity {
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag compound) {
+    public void addAdditionalSaveData(ValueOutput compound) {
         super.addAdditionalSaveData(compound);
         compound.putBoolean("deepslate", this.getDeepslate());
         compound.putBoolean("blackpink", this.getBlackpink());
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag compound) {
+    public void readAdditionalSaveData(ValueInput compound) {
         super.readAdditionalSaveData(compound);
         setDeepslate(compound.getBooleanOr("deepslate", false));
         setBlackpink(compound.getBooleanOr("blackpink", false));

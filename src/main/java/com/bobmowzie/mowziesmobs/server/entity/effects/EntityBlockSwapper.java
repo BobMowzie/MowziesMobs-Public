@@ -1,5 +1,9 @@
 package com.bobmowzie.mowziesmobs.server.entity.effects;
 
+import com.bobmowzie.mowziesmobs.platform.MMDataSerializers;
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import com.bobmowzie.mowziesmobs.server.entity.EntityHandler;
 import com.bobmowzie.mowziesmobs.server.entity.ILinkedEntity;
 import com.bobmowzie.mowziesmobs.server.entity.sculptor.EntitySculptor;
@@ -157,7 +161,7 @@ public class EntityBlockSwapper extends Entity {
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag compound) {
+    public void addAdditionalSaveData(ValueOutput compound) {
         BlockState blockState = getEntityData().get(ORIG_BLOCK_STATE);
         compound.put("block", NbtUtils.writeBlockState(blockState));
         compound.putInt("restoreTime", getRestoreTime());
@@ -167,7 +171,7 @@ public class EntityBlockSwapper extends Entity {
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag compound) {
+    public void readAdditionalSaveData(ValueInput compound) {
         Tag blockNBT = compound.get("block");
         if (blockNBT != null) {
             BlockState blockState = NbtUtils.readBlockState(this.level().holderLookup(Registries.BLOCK), (CompoundTag) blockNBT);
@@ -183,7 +187,7 @@ public class EntityBlockSwapper extends Entity {
 
     public static class EntityBlockSwapperTunneling extends EntityBlockSwapper implements ILinkedEntity {
         private LivingEntity cachedTunneler;
-        private static final EntityDataAccessor<Optional<UUID>> TUNNELER = SynchedEntityData.defineId(EntityBlockSwapper.EntityBlockSwapperTunneling.class, EntityDataSerializers.OPTIONAL_UUID);
+        private static final EntityDataAccessor<Optional<UUID>> TUNNELER = SynchedEntityData.defineId(EntityBlockSwapper.EntityBlockSwapperTunneling.class, MMDataSerializers.OPTIONAL_UUID);
 
         public EntityBlockSwapperTunneling(EntityType<? extends EntityBlockSwapperTunneling> type, Level world) {
             super(type, world);
@@ -255,16 +259,16 @@ public class EntityBlockSwapper extends Entity {
         }
 
         @Override
-        public void readAdditionalSaveData(CompoundTag compound) {
+        public void readAdditionalSaveData(ValueInput compound) {
             super.readAdditionalSaveData(compound);
-            setTunnelerID(compound.getUUID("tunneler"));
+            setTunnelerID(compound.read("tunneler", UUIDUtil.CODEC).orElse(null));
         }
 
         @Override
-        public void addAdditionalSaveData(CompoundTag compound) {
+        public void addAdditionalSaveData(ValueOutput compound) {
             super.addAdditionalSaveData(compound);
             if (getTunnelerID().isPresent()) {
-                compound.putUUID("tunneler", getTunnelerID().get());
+                compound.store("tunneler", UUIDUtil.CODEC, getTunnelerID().get());
             }
         }
 
@@ -425,7 +429,7 @@ public class EntityBlockSwapper extends Entity {
         }
 
         @Override
-        public void addAdditionalSaveData(CompoundTag compound) {
+        public void addAdditionalSaveData(ValueOutput compound) {
             compound.putInt("restoreTime", getRestoreTime());
             compound.putInt("storePosX", getStorePos().getX());
             compound.putInt("storePosY", getStorePos().getY());
@@ -441,7 +445,7 @@ public class EntityBlockSwapper extends Entity {
         }
 
         @Override
-        public void readAdditionalSaveData(CompoundTag compound) {
+        public void readAdditionalSaveData(ValueInput compound) {
             setRestoreTime(compound.getIntOr("restoreTime", 0));
             setStorePos(new BlockPos(
                     compound.getIntOr("storePosX", 0),

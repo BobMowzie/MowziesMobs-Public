@@ -1,5 +1,7 @@
 package com.bobmowzie.mowziesmobs.server.entity.frostmaw;
 
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import com.bobmowzie.mowziesmobs.client.particle.ParticleCloud;
 import com.bobmowzie.mowziesmobs.client.particle.ParticleRing;
 import com.bobmowzie.mowziesmobs.client.particle.ParticleSnowFlake;
@@ -45,7 +47,7 @@ import net.minecraft.world.entity.ai.goal.*;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.monster.Enemy;
-import net.minecraft.world.entity.npc.Villager;
+import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
@@ -374,11 +376,11 @@ public class EntityFrostmaw extends MowzieLLibraryEntity implements Enemy {
                 mouthPos = mouthPos.add(new Vec3(0, 0, 1).xRot((float)Math.toRadians(-getXRot())).yRot((float)Math.toRadians(-yHeadRot)));
                 if (getAnimationTick() == 13) {
                     iceBreath = new EntityIceBreath(EntityHandler.ICE_BREATH.get(), level(), this);
-                    iceBreath.absMoveTo(mouthPos.x, mouthPos.y, mouthPos.z, yHeadRot, getXRot() + 10);
+                    iceBreath.absSnapTo(mouthPos.x, mouthPos.y, mouthPos.z, yHeadRot, getXRot() + 10);
                     if (!level().isClientSide()) level().addFreshEntity(iceBreath);
                 }
                 if (iceBreath != null)
-                    iceBreath.absMoveTo(mouthPos.x, mouthPos.y, mouthPos.z, yHeadRot, getXRot() + 10);
+                    iceBreath.absSnapTo(mouthPos.x, mouthPos.y, mouthPos.z, yHeadRot, getXRot() + 10);
             }
 
             if (getAnimation() == ICE_BALL_ANIMATION) {
@@ -413,7 +415,7 @@ public class EntityFrostmaw extends MowzieLLibraryEntity implements Enemy {
                     playSound(MMSounds.ENTITY_FROSTMAW_ICEBALL_SHOOT.get(), 2, 0.7f);
 
                     EntityIceBall iceBall = new EntityIceBall(EntityHandler.ICE_BALL.get(), level(), this);
-                    iceBall.absMoveTo(projectilePos.x, projectilePos.y, projectilePos.z, yHeadRot, getXRot() + 10);
+                    iceBall.absSnapTo(projectilePos.x, projectilePos.y, projectilePos.z, yHeadRot, getXRot() + 10);
                     float projSpeed = 1.6f;
                     if (getTarget() != null) {
                         float ticksUntilHit = targetDistance / projSpeed;
@@ -859,7 +861,7 @@ public class EntityFrostmaw extends MowzieLLibraryEntity implements Enemy {
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag compound) {
+    public void readAdditionalSaveData(ValueInput compound) {
         super.readAdditionalSaveData(compound);
         if (compound.contains("has_crystal")) {
             setHasCrystal(compound.getBooleanOr("has_crystal", false));
@@ -869,7 +871,7 @@ public class EntityFrostmaw extends MowzieLLibraryEntity implements Enemy {
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag compound) {
+    public void addAdditionalSaveData(ValueOutput compound) {
         super.addAdditionalSaveData(compound);
         compound.putBoolean("has_crystal", getHasCrystal());
         compound.putBoolean("active", getActive());

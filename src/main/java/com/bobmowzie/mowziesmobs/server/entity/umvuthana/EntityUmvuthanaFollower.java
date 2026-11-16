@@ -1,5 +1,8 @@
 package com.bobmowzie.mowziesmobs.server.entity.umvuthana;
 
+import com.bobmowzie.mowziesmobs.platform.MMDataSerializers;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import com.bobmowzie.mowziesmobs.server.item.ItemHandler;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -21,7 +24,7 @@ import java.util.UUID;
 public abstract class EntityUmvuthanaFollower<L extends LivingEntity> extends EntityUmvuthana {
     protected static final Optional<UUID> ABSENT_LEADER = Optional.empty();
 
-    private static final EntityDataAccessor<Optional<UUID>> LEADER = SynchedEntityData.defineId(EntityUmvuthanaFollower.class, EntityDataSerializers.OPTIONAL_UUID);
+    private static final EntityDataAccessor<Optional<UUID>> LEADER = SynchedEntityData.defineId(EntityUmvuthanaFollower.class, MMDataSerializers.OPTIONAL_UUID);
 
     private final Class<L> leaderClass;
 
@@ -148,7 +151,7 @@ public abstract class EntityUmvuthanaFollower<L extends LivingEntity> extends En
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag compound) {
+    public void addAdditionalSaveData(ValueOutput compound) {
         super.addAdditionalSaveData(compound);
         Optional<UUID> leader = getLeaderUUID();
         if (leader.isPresent()) {
@@ -157,7 +160,7 @@ public abstract class EntityUmvuthanaFollower<L extends LivingEntity> extends En
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag compound) {
+    public void readAdditionalSaveData(ValueInput compound) {
         super.readAdditionalSaveData(compound);
         String uuid = compound.getStringOr("leaderUUID", "");
         if (uuid.isEmpty()) {

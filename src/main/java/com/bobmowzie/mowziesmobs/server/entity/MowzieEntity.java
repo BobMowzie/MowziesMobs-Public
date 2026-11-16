@@ -1,5 +1,7 @@
 package com.bobmowzie.mowziesmobs.server.entity;
 
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import com.bobmowzie.mowziesmobs.MMCommon;
 import com.bobmowzie.mowziesmobs.client.model.tools.IntermittentAnimation;
 import com.bobmowzie.mowziesmobs.client.sound.BossMusic;
@@ -531,7 +533,7 @@ public abstract class MowzieEntity extends PathfinderMob implements IEntityWithC
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag compound) {
+    public void addAdditionalSaveData(ValueOutput compound) {
         super.addAdditionalSaveData(compound);
         if (cooldowns != null) {
             for (Cooldown cooldown : cooldowns) {
@@ -541,7 +543,7 @@ public abstract class MowzieEntity extends PathfinderMob implements IEntityWithC
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag compound) {
+    public void readAdditionalSaveData(ValueInput compound) {
         super.readAdditionalSaveData(compound);
         if (cooldowns != null) {
             for (Cooldown cooldown : cooldowns) {

@@ -1,5 +1,7 @@
 package com.bobmowzie.mowziesmobs.server.entity.effects;
 
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import com.bobmowzie.mowziesmobs.server.entity.EntityHandler;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -88,7 +90,7 @@ public class EntityCameraShake extends Entity {
     }
 
     @Override
-    protected void readAdditionalSaveData(CompoundTag compound) {
+    protected void readAdditionalSaveData(ValueInput compound) {
         setRadius(compound.getFloatOr("radius", 0.0F));
         setMagnitude(compound.getFloatOr("magnitude", 0.0F));
         setDuration(compound.getIntOr("duration", 0));
@@ -97,7 +99,7 @@ public class EntityCameraShake extends Entity {
     }
 
     @Override
-    protected void addAdditionalSaveData(CompoundTag compound) {
+    protected void addAdditionalSaveData(ValueOutput compound) {
         compound.putFloat("radius", getRadius());
         compound.putFloat("magnitude", getMagnitude());
         compound.putInt("duration", getDuration());

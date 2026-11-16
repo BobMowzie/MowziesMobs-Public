@@ -2,7 +2,7 @@ package com.ilexiconn.llibrary.client.model.tools;
 
 import com.google.common.collect.Lists;
 import net.minecraft.client.model.EntityModel;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 

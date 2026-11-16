@@ -1,5 +1,7 @@
 package com.bobmowzie.mowziesmobs.server.entity.effects.geomancy;
 
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import com.bobmowzie.mowziesmobs.client.model.tools.MathUtils;
 import com.bobmowzie.mowziesmobs.server.entity.EntityHandler;
 import com.bobmowzie.mowziesmobs.server.entity.sculptor.EntitySculptor;
@@ -365,7 +367,7 @@ public class EntityBoulderSculptor extends EntityBoulderProjectile {
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag compound) {
+    public void addAdditionalSaveData(ValueOutput compound) {
         super.addAdditionalSaveData(compound);
         compound.putBoolean("SpawnedNext", spawnedNextBoulders);
         compound.putBoolean("Descending", descending);
@@ -373,7 +375,7 @@ public class EntityBoulderSculptor extends EntityBoulderProjectile {
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag compound) {
+    public void readAdditionalSaveData(ValueInput compound) {
         super.readAdditionalSaveData(compound);
         spawnedNextBoulders = compound.getBooleanOr("SpawnedNext", false);
         descending = compound.getBooleanOr("Descending", false);
@@ -466,13 +468,13 @@ public class EntityBoulderSculptor extends EntityBoulderProjectile {
         }
 
         @Override
-        public void addAdditionalSaveData(CompoundTag compound) {
+        public void addAdditionalSaveData(ValueOutput compound) {
             super.addAdditionalSaveData(compound);
             compound.putInt("ConsecutiveCrumblers", consecutiveCrumblers);
         }
 
         @Override
-        public void readAdditionalSaveData(CompoundTag compound) {
+        public void readAdditionalSaveData(ValueInput compound) {
             super.readAdditionalSaveData(compound);
             consecutiveCrumblers = compound.getIntOr("ConsecutiveCrumblers", 0);
         }

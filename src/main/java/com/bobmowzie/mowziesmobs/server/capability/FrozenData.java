@@ -1,5 +1,6 @@
 package com.bobmowzie.mowziesmobs.server.capability;
 
+import net.minecraft.core.UUIDUtil;
 import com.bobmowzie.mowziesmobs.client.particle.ParticleCloud;
 import com.bobmowzie.mowziesmobs.client.particle.ParticleSnowFlake;
 import com.bobmowzie.mowziesmobs.server.entity.EntityHandler;
@@ -164,7 +165,7 @@ public class FrozenData implements NbtSerializable {
         if (entity != null) {
             frozen = true;
             frozenController = new EntityFrozenController(EntityHandler.FROZEN_CONTROLLER.get(), entity.level());
-            frozenController.absMoveTo(entity.getX(), entity.getY(), entity.getZ(), entity.getYRot(), entity.getXRot());
+            frozenController.absSnapTo(entity.getX(), entity.getY(), entity.getZ(), entity.getYRot(), entity.getXRot());
             entity.level().addFreshEntity(frozenController);
             frozenController.setYBodyRot(entity.yBodyRot);
             frozenYaw = entity.getYRot();
@@ -241,7 +242,7 @@ public class FrozenData implements NbtSerializable {
             entity.addEffect(new MobEffectInstance(EffectHandler.FROZEN, 50, 0, false, false));
             freezeProgress = 1f;
         } else if (freezeProgress > 0) {
-            entity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 9, Mth.floor(freezeProgress * 5 + 1), false, false));
+            entity.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 9, Mth.floor(freezeProgress * 5 + 1), false, false));
         }
 
         if (frozenController == null) {
@@ -250,7 +251,7 @@ public class FrozenData implements NbtSerializable {
         }
 
         if (frozen) {
-            entity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 2, 50, false, false));
+            entity.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 2, 50, false, false));
             entity.setShiftKeyDown(false);
 
             if (entity.level().isClientSide() && entity.tickCount % 2 == 0) {
@@ -293,7 +294,7 @@ public class FrozenData implements NbtSerializable {
         compound.putFloat("frozenYawHead", getFrozenYawHead());
         compound.putBoolean("prevHasAI", prevHasAI());
         if (getPreAttackTarget() != null) {
-            compound.putUUID("prevAttackTarget", getPreAttackTarget());
+            compound.store("prevAttackTarget", UUIDUtil.CODEC, getPreAttackTarget());
         }
         compound.putBoolean("frozen", frozen);
         compound.putBoolean("prevFrozen", prevFrozen);
@@ -313,7 +314,7 @@ public class FrozenData implements NbtSerializable {
         setFrozenYawHead(compound.getFloatOr("frozenYawHead", 0.0F));
         setPrevHasAI(compound.getBooleanOr("prevHasAI", false));
         try {
-            setPreAttackTarget(compound.getUUID("prevAttackTarget"));
+            setPreAttackTarget(compound.read("prevAttackTarget", UUIDUtil.CODEC).orElse(null));
         } catch (NullPointerException ignored) {
         }
         frozen = compound.getBooleanOr("frozen", false);

@@ -1,5 +1,9 @@
 package com.bobmowzie.mowziesmobs.server.entity.effects.geomancy;
 
+import com.bobmowzie.mowziesmobs.platform.MMDataSerializers;
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -17,7 +21,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 public class EntityPillarPiece extends Entity {
-    private static final EntityDataAccessor<Optional<UUID>> PILLAR = SynchedEntityData.defineId(EntityPillarPiece.class, EntityDataSerializers.OPTIONAL_UUID);
+    private static final EntityDataAccessor<Optional<UUID>> PILLAR = SynchedEntityData.defineId(EntityPillarPiece.class, MMDataSerializers.OPTIONAL_UUID);
     private static final EntityDataAccessor<Integer> TIER = SynchedEntityData.defineId(EntityPillarPiece.class, EntityDataSerializers.INT);
 
     private EntityPillar pillar;
@@ -30,7 +34,7 @@ public class EntityPillarPiece extends Entity {
         super(type, level);
         this.pillar = pillar;
         setTier(pillar.getTier());
-        this.absMoveTo(position.x, position.y, position.z);
+        this.absSnapTo(position.x, position.y, position.z);
     }
 
     @Override
@@ -82,15 +86,15 @@ public class EntityPillarPiece extends Entity {
     }
 
     @Override
-    protected void readAdditionalSaveData(CompoundTag compound) {
+    protected void readAdditionalSaveData(ValueInput compound) {
         if (compound != null) {
-            setPillarUUID(compound.getUUID("pillar"));
+            setPillarUUID(compound.read("pillar", UUIDUtil.CODEC).orElse(null));
         }
     }
 
     @Override
-    protected void addAdditionalSaveData(CompoundTag compound) {
-        if (pillar != null) compound.putUUID("pillar", pillar.getUUID());
+    protected void addAdditionalSaveData(ValueOutput compound) {
+        if (pillar != null) compound.store("pillar", UUIDUtil.CODEC, pillar.getUUID());
     }
 
     @Override

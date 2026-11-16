@@ -1,5 +1,7 @@
 package com.bobmowzie.mowziesmobs.server.entity.effects.geomancy;
 
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import com.bobmowzie.mowziesmobs.MMCommon;
 import com.bobmowzie.mowziesmobs.client.sound.IGeomancyRumbler;
 import com.bobmowzie.mowziesmobs.server.entity.EntityHandler;
@@ -195,7 +197,7 @@ public class EntityPillar extends EntityGeomancyBase implements IGeomancyRumbler
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag compound) {
+    public void addAdditionalSaveData(ValueOutput compound) {
         super.addAdditionalSaveData(compound);
         compound.putFloat("height", getHeight());
         compound.putBoolean("rising", isRising());
@@ -203,7 +205,7 @@ public class EntityPillar extends EntityGeomancyBase implements IGeomancyRumbler
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag compound) {
+    public void readAdditionalSaveData(ValueInput compound) {
         super.readAdditionalSaveData(compound);
         setHeight(compound.getFloatOr("height", 0.0F));
         getEntityData().set(RISING, compound.getBooleanOr("rising", false));
@@ -300,7 +302,7 @@ public class EntityPillar extends EntityGeomancyBase implements IGeomancyRumbler
                 EntitySculptor sculptor = (EntitySculptor) getCaster();
                 if (sculptor.getPillar() == null) sculptor.setPillar(this);
 
-                if (level().getBlockState(getCaster().blockPosition().above((int) (getCaster().getBbHeight() + 1))).blocksMotion()) {
+                if (level().getBlockState(getCaster().blockPosition().above((int) (getCaster().getBbHeight() + 1))).isSolid()) {
                     stopRising();
                 }
 

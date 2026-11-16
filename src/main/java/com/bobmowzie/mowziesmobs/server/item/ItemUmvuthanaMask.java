@@ -93,7 +93,7 @@ public class ItemUmvuthanaMask extends Item implements UmvuthanaMask, GeoItem {
                     else weapon = 0;
                     umvuthana.setWeapon(weapon);
                 }
-                umvuthana.absMoveTo(player.getX() + 1 * Math.sin(-angle * (Math.PI / 180)), player.getY() + 1.5, player.getZ() + 1 * Math.cos(-angle * (Math.PI / 180)), (float) angle, 0);
+                umvuthana.absSnapTo(player.getX() + 1 * Math.sin(-angle * (Math.PI / 180)), player.getY() + 1.5, player.getZ() + 1 * Math.cos(-angle * (Math.PI / 180)), (float) angle, 0);
                 umvuthana.setActive(false);
                 umvuthana.active = false;
                 player.level().addFreshEntity(umvuthana);

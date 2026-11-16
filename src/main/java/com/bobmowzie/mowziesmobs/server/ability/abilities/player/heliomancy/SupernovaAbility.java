@@ -60,11 +60,11 @@ public class SupernovaAbility extends HeliomancyAbilityBase {
         super.tickUsing();
 
         if (getTicksInUse() < 84) {
-            getUser().addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 2, 4, false, false));
+            getUser().addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 2, 4, false, false));
         }
 
         if (getCurrentSection().sectionType == AbilitySection.AbilitySectionType.STARTUP) {
-            getUser().addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 2, 1, false, false));
+            getUser().addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 2, 1, false, false));
         }
 
         if (getTicksInUse() == 30) {

@@ -1,5 +1,9 @@
 package com.bobmowzie.mowziesmobs.server.entity.umvuthana;
 
+import com.bobmowzie.mowziesmobs.platform.MMDataSerializers;
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import com.geckolib.animation.object.LoopType;
 import com.bobmowzie.mowziesmobs.MMCommon;
 import com.bobmowzie.mowziesmobs.client.model.tools.ControlledAnimation;
@@ -71,11 +75,11 @@ import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.ai.targeting.TargetingConditions;
-import net.minecraft.world.entity.animal.IronGolem;
-import net.minecraft.world.entity.monster.AbstractSkeleton;
+import net.minecraft.world.entity.animal.golem.IronGolem;
+import net.minecraft.world.entity.monster.skeleton.AbstractSkeleton;
 import net.minecraft.world.entity.monster.Enemy;
-import net.minecraft.world.entity.monster.Zombie;
-import net.minecraft.world.entity.monster.ZombifiedPiglin;
+import net.minecraft.world.entity.monster.zombie.Zombie;
+import net.minecraft.world.entity.monster.zombie.ZombifiedPiglin;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -161,7 +165,7 @@ public class EntityUmvuthi extends MowzieGeckoEntity implements LeaderSunstrikeI
     private static final EntityDataAccessor<ItemStack> DESIRES = SynchedEntityData.defineId(EntityUmvuthi.class, EntityDataSerializers.ITEM_STACK);
     private static final EntityDataAccessor<CompoundTag> TRADED_PLAYERS = SynchedEntityData.defineId(EntityUmvuthi.class, EntityDataSerializers.COMPOUND_TAG);
     private static final EntityDataAccessor<Float> HEALTH_LOST = SynchedEntityData.defineId(EntityUmvuthi.class, EntityDataSerializers.FLOAT);
-    private static final EntityDataAccessor<Optional<UUID>> MISBEHAVED_PLAYER = SynchedEntityData.defineId(EntityUmvuthi.class, EntityDataSerializers.OPTIONAL_UUID);
+    private static final EntityDataAccessor<Optional<UUID>> MISBEHAVED_PLAYER = SynchedEntityData.defineId(EntityUmvuthi.class, MMDataSerializers.OPTIONAL_UUID);
     private static final EntityDataAccessor<Boolean> IS_TRADING = SynchedEntityData.defineId(EntityUmvuthi.class, EntityDataSerializers.BOOLEAN);
     public ControlledAnimation legsUp = new ControlledAnimation(15);
     public ControlledAnimation angryEyebrow = new ControlledAnimation(5);
@@ -614,7 +618,7 @@ public class EntityUmvuthi extends MowzieGeckoEntity implements LeaderSunstrikeI
             return false;
         }
 //        System.out.println(direction + ", " + (MathHelper.floor(posX) - 1) + ", " + Math.round((float) (posY - 1)) + ", " + MathHelper.floor(posZ) + 1);
-        return blockLeft.blocksMotion() || blockRight.blocksMotion();
+        return blockLeft.isSolid() || blockRight.isSolid();
     }
 
     private void spawnExplosionParticles(int amount) {
@@ -723,23 +727,23 @@ public class EntityUmvuthi extends MowzieGeckoEntity implements LeaderSunstrikeI
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag compound) {
+    public void addAdditionalSaveData(ValueOutput compound) {
         super.addAdditionalSaveData(compound);
         compound.putInt("direction", getDirectionData());
         CompoundTag compoundTradedPlayers = getEntityData().get(TRADED_PLAYERS);
         ListTag players = compoundTradedPlayers.getList("players", Tag.TAG_INT_ARRAY);
         compound.put("players", players);
-        compound.putInt("HomePosX", this.getRestrictCenter().getX());
-        compound.putInt("HomePosY", this.getRestrictCenter().getY());
-        compound.putInt("HomePosZ", this.getRestrictCenter().getZ());
+        compound.putInt("HomePosX", this.getHomePosition().getX());
+        compound.putInt("HomePosY", this.getHomePosition().getY());
+        compound.putInt("HomePosZ", this.getHomePosition().getZ());
         compound.putFloat("healthLost", this.getHealthLost());
         if (this.getMisbehavedPlayerId() != null) {
-            compound.putUUID("MisbehavedPlayer", this.getMisbehavedPlayerId());
+            compound.store("MisbehavedPlayer", UUIDUtil.CODEC, this.getMisbehavedPlayerId());
         }
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag compound) {
+    public void readAdditionalSaveData(ValueInput compound) {
         super.readAdditionalSaveData(compound);
         setDirection(compound.getIntOr("direction", 0));
         ListTag players = compound.getList("players", Tag.TAG_INT_ARRAY);
@@ -747,11 +751,11 @@ public class EntityUmvuthi extends MowzieGeckoEntity implements LeaderSunstrikeI
         int i = compound.getIntOr("HomePosX", 0);
         int j = compound.getIntOr("HomePosY", 0);
         int k = compound.getIntOr("HomePosZ", 0);
-        this.restrictTo(new BlockPos(i, j, k), -1);
+        this.setHomeTo(new BlockPos(i, j, k), -1);
         setHealthLost(compound.getIntOr("healthLost", 0));
         UUID uuid;
-        if (compound.hasUUID("MisbehavedPlayer")) {
-            uuid = compound.getUUID("MisbehavedPlayer");
+        if (compound.read("MisbehavedPlayer", UUIDUtil.CODEC).isPresent()) {
+            uuid = compound.read("MisbehavedPlayer", UUIDUtil.CODEC).orElse(null);
         } else {
             String s = compound.getStringOr("MisbehavedPlayer", "");
             uuid = OldUsersConverter.convertMobOwnerIfNecessary(this.getServer(), s);
@@ -913,7 +917,7 @@ public class EntityUmvuthi extends MowzieGeckoEntity implements LeaderSunstrikeI
                 setDirection(direction);
             }
         }
-        if (reason != EntitySpawnReason.STRUCTURE) restrictTo(blockPosition(), -1);
+        if (reason != EntitySpawnReason.STRUCTURE) setHomeTo(blockPosition(), -1);
         return super.finalizeSpawn(world, difficulty, reason, livingData);
     }
 
@@ -1179,11 +1183,11 @@ public class EntityUmvuthi extends MowzieGeckoEntity implements LeaderSunstrikeI
                         umvuthana = new EntityUmvuthanaCrane(EntityHandler.UMVUTHANA_CRANE.get(), entity.level());
                         ((EntityUmvuthanaCrane) umvuthana).hasTriedOrSucceededTeleport = false;
                     } else umvuthana = new EntityUmvuthanaMinion(EntityHandler.UMVUTHANA_MINION.get(), entity.level());
-                    umvuthana.absMoveTo(entity.getX() + 2 * Math.sin(-angle * (Math.PI / 180)), entity.getY() + 2.5, entity.getZ() + 2 * Math.cos(-angle * (Math.PI / 180)), entity.yHeadRot, 0);
+                    umvuthana.absSnapTo(entity.getX() + 2 * Math.sin(-angle * (Math.PI / 180)), entity.getY() + 2.5, entity.getZ() + 2 * Math.cos(-angle * (Math.PI / 180)), entity.yHeadRot, 0);
                     umvuthana.setActive(false);
                     umvuthana.active = false;
                     umvuthana.finalizeSpawn((ServerLevelAccessor) entity.getCommandSenderWorld(), entity.level().getCurrentDifficultyAt(umvuthana.blockPosition()), EntitySpawnReason.MOB_SUMMONED, null);
-                    umvuthana.restrictTo(entity.getRestrictCenter(), 25);
+                    umvuthana.setHomeTo(entity.getHomePosition(), 25);
                     if (entity.getTeam() instanceof PlayerTeam) {
                         umvuthana.level().getScoreboard().addPlayerToTeam(umvuthana.getScoreboardName(), (PlayerTeam) entity.getTeam());
                     }
@@ -1251,7 +1255,7 @@ public class EntityUmvuthi extends MowzieGeckoEntity implements LeaderSunstrikeI
             }
 
             if (getCurrentSection().sectionType == AbilitySection.AbilitySectionType.STARTUP) {
-                getUser().addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 2, 1, false, false));
+                getUser().addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 2, 1, false, false));
             }
 
             if (getTicksInUse() == 40) {

@@ -7,7 +7,6 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
-import net.minecraft.world.level.storage.loot.predicates.LootItemConditionType;
 import org.jetbrains.annotations.NotNull;
 
 
@@ -20,8 +19,8 @@ public record LootConditionMoonPhase(Integer value) implements LootItemCondition
     );
 
     @Override
-    public @NotNull LootItemConditionType getType() {
-        return LootTableHandler.MOON_PHASE.get();
+    public @NotNull MapCodec<? extends LootItemCondition> codec() {
+        return CODEC;
     }
 
     public boolean test(LootContext context) {

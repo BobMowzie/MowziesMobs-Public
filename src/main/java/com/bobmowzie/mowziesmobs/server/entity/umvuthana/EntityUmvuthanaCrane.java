@@ -17,8 +17,8 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.AvoidEntityGoal;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.targeting.TargetingConditions;
-import net.minecraft.world.entity.monster.AbstractSkeleton;
-import net.minecraft.world.entity.monster.Zombie;
+import net.minecraft.world.entity.monster.skeleton.AbstractSkeleton;
+import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ItemStack;
@@ -163,10 +163,10 @@ public class EntityUmvuthanaCrane extends EntityUmvuthanaMinion {
             int i;
             int j;
             int k;
-            if (entity.getRestrictRadius() > -1) {
-                i = Mth.floor(entity.getRestrictCenter().getX());
-                j = Mth.floor(entity.getRestrictCenter().getY());
-                k = Mth.floor(entity.getRestrictCenter().getZ());
+            if (entity.getHomeRadius() > -1) {
+                i = Mth.floor(entity.getHomePosition().getX());
+                j = Mth.floor(entity.getHomePosition().getY());
+                k = Mth.floor(entity.getHomePosition().getZ());
             }
             else if (entity.getTarget() != null) {
                 i = Mth.floor(entity.getTarget().getX());
@@ -222,7 +222,7 @@ public class EntityUmvuthanaCrane extends EntityUmvuthanaMinion {
             if (world.hasChunkAt(blockpos)) {
                 BlockPos blockpos1 = blockpos.below();
                 BlockState blockstate = world.getBlockState(blockpos1);
-                return blockstate.isSolid() && blockstate.blocksMotion() && world.noCollision(aabb);
+                return blockstate.isSolid() && blockstate.isSolid() && world.noCollision(aabb);
             }
             return false;
         }
