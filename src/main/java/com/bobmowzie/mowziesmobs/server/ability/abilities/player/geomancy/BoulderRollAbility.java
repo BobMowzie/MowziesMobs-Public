@@ -70,7 +70,7 @@ public class BoulderRollAbility extends PlayerAbility {
 
     @Override
     public boolean canUse() {
-        if (getUser() != null && !getUser().getInventory().getSelected().isEmpty()) return false;
+        if (getUser() != null && !getUser().getInventory().getSelectedItem().isEmpty()) return false;
         return getUser().hasEffect(EffectHandler.GEOMANCY) && getUser().isSprinting() && super.canUse();
     }
 

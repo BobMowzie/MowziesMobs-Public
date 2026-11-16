@@ -1,5 +1,6 @@
 package com.bobmowzie.mowziesmobs.server.entity;
 
+import net.minecraft.server.level.ServerLevel;
 import com.bobmowzie.mowziesmobs.client.model.tools.dynamics.GeckoDynamicChain;
 import com.bobmowzie.mowziesmobs.client.model.tools.geckolib.MowzieAnimationController;
 import com.bobmowzie.mowziesmobs.server.ability.Ability;
@@ -64,8 +65,8 @@ public abstract class MowzieGeckoEntity extends MowzieEntity implements GeoEntit
     }
 
     @Override
-    public boolean hurt(DamageSource source, float damage) {
-        boolean attack = super.hurt(source, damage);
+    public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
+        boolean attack = super.hurtServer(level, source, damage);
         if (attack) {
             if (getHealth() > 0.0F && (getActiveAbility() == null || (getActiveAbility().damageInterrupts() && damage >= getActiveAbility().damageInterruptThreshold())) && shouldPlayHurtAnimation(source, damage)) {
                 sendAbilityMessage(getHurtAbility());

@@ -254,7 +254,7 @@ public class EntityGrottol extends MowzieLLibraryEntity {
     }
 
     @Override
-    public boolean hurt(DamageSource source, float amount) {
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
         Entity entity = source.getEntity();
         if (entity instanceof Player player && !source.is(DamageTypeTags.IS_PROJECTILE)) {
             if (player.getMainHandItem().isCorrectToolForDrops(Blocks.DIAMOND_ORE.defaultBlockState()) || player.getMainHandItem().is(MMItemTags.CAN_HIT_GROTTOL)) {
@@ -264,7 +264,7 @@ public class EntityGrottol extends MowzieLLibraryEntity {
                 } else {
                     death = EnumDeathType.PICKAXE;
                 }
-                return super.hurt(source, getHealth());
+                return super.hurtServer(level, source, getHealth());
             } else {
                 if (timeSinceDeflectSound >= 5) {
                     timeSinceDeflectSound = 0;
@@ -276,11 +276,11 @@ public class EntityGrottol extends MowzieLLibraryEntity {
         else if (entity instanceof Mob) {
             return false;
         }
-        return super.hurt(source, amount);
+        return super.hurtServer(level, source, amount);
     }
 
     private static BlockState findGroundBelow(Level world, BlockPos pos) {
-        while (world.getBlockState(pos).isAir() && pos.getY() > world.getMinBuildHeight()) {
+        while (world.getBlockState(pos).isAir() && pos.getY() > world.getMinY()) {
             pos = pos.below();
         }
         return world.getBlockState(pos);

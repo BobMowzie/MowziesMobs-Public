@@ -1,5 +1,6 @@
 package com.bobmowzie.mowziesmobs.server.message;
 
+import com.bobmowzie.mowziesmobs.platform.entity.MessageSpawnData;
 import com.bobmowzie.mowziesmobs.server.message.mouse.MessageLeftMouseDown;
 import com.bobmowzie.mowziesmobs.server.message.mouse.MessageLeftMouseUp;
 import com.bobmowzie.mowziesmobs.server.message.mouse.MessageRightMouseDown;
@@ -35,6 +36,7 @@ public class NetworkHandler {
         toClient.register(MessageJumpToAbilitySectionServerToClient.TYPE, MessageJumpToAbilitySectionServerToClient.STREAM_CODEC);
         toClient.register(AnimationMessage.TYPE, AnimationMessage.STREAM_CODEC);
         toClient.register(MessageAddInProgressCooldown.TYPE, MessageAddInProgressCooldown.STREAM_CODEC);
+        toClient.register(MessageSpawnData.TYPE, MessageSpawnData.STREAM_CODEC);
 
         // -> Server
         PayloadTypeRegistry<RegistryFriendlyByteBuf> toServer = PayloadTypeRegistry.serverboundPlay();
@@ -68,6 +70,7 @@ public class NetworkHandler {
         ClientPayloads.receive(MessageJumpToAbilitySectionServerToClient.TYPE, MessageJumpToAbilitySectionServerToClient::handleClient);
         ClientPayloads.receive(AnimationMessage.TYPE, AnimationMessage::handleClient);
         ClientPayloads.receive(MessageAddInProgressCooldown.TYPE, MessageAddInProgressCooldown::handleClient);
+        ClientPayloads.receive(MessageSpawnData.TYPE, MessageSpawnData::handleClient);
     }
 
     public static StreamCodec<FriendlyByteBuf, Vec3[]> VEC3_ARRAY = new StreamCodec<>() {

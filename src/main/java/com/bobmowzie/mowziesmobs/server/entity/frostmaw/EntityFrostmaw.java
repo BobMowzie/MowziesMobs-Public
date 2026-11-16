@@ -1,5 +1,6 @@
 package com.bobmowzie.mowziesmobs.server.entity.frostmaw;
 
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import com.bobmowzie.mowziesmobs.client.particle.ParticleCloud;
@@ -768,7 +769,7 @@ public class EntityFrostmaw extends MowzieLLibraryEntity implements Enemy {
     }
 
     @Override
-    public boolean hurt(DamageSource source, float damage) {
+    public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
         if (source.is(DamageTypeTags.IS_FALL)) return false;
         if (source.is(DamageTypes.LAVA) && getAnimation() == NO_ANIMATION) {
             AnimationHandler.INSTANCE.sendAnimationMessage(this, DODGE_ANIMATION);
@@ -792,7 +793,7 @@ public class EntityFrostmaw extends MowzieLLibraryEntity implements Enemy {
             return false;
         }
 
-        boolean attack = super.hurt(source, damage);
+        boolean attack = super.hurtServer(level, source, damage);
 
         if (attack) {
             shouldDodgeMeasure += damage;

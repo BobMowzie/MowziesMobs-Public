@@ -1,5 +1,6 @@
 package com.bobmowzie.mowziesmobs.server.entity.elokosa;
 
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import com.bobmowzie.mowziesmobs.platform.MoonPhases;
@@ -444,10 +445,10 @@ public abstract class EntityElokosa extends MowzieGeckoEntity implements Enemy {
     }
 
     @Override
-    public boolean hurt(DamageSource source, float damage) {
+    public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
         if (source == damageSources().fall()) return false;
         damageThreat += damage * damageThreatPerDamage;
-        boolean attacked = super.hurt(source, damage);
+        boolean attacked = super.hurtServer(level, source, damage);
         return attacked;
     }
 
@@ -539,7 +540,7 @@ public abstract class EntityElokosa extends MowzieGeckoEntity implements Enemy {
         }
         else {
             if (getClingDirection().getAxis().isHorizontal()) {
-                Vec3i clingDirVec = getClingDirection().getNormal();
+                Vec3i clingDirVec = getClingDirection().getUnitVec3i();
                 BlockState state = level().getBlockState(BlockPos.containing(position().add(0, getBbHeight(), 0)).offset(clingDirVec));
                 missingWallClingUpperBlock = !state.isSolid();
             }
@@ -635,7 +636,7 @@ public abstract class EntityElokosa extends MowzieGeckoEntity implements Enemy {
         if (blockstate.isLadder(level(), blockPosition(), this)) {
             return true;
         }
-        Vec3 clingDirVec = Vec3.atLowerCornerOf(getClingDirection().getNormal());
+        Vec3 clingDirVec = Vec3.atLowerCornerOf(getClingDirection().getUnitVec3i());
         Iterable<VoxelShape> blockCollisions = level().getBlockCollisions(this, getBoundingBox().inflate(0.2).expandTowards(clingDirVec.scale(0.5)));
         return blockCollisions.iterator().hasNext();
     }
@@ -754,7 +755,7 @@ public abstract class EntityElokosa extends MowzieGeckoEntity implements Enemy {
     public static BlockPos findClosestPosWithRaycast(PathfinderMob mob, BlockPos pos) {
         BlockHitResult result = mob.level().clip(new ClipContext(mob.position().add(0, mob.getBbHeight()/2, 0), pos.getCenter(), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, mob));
         if (result.getType() == HitResult.Type.BLOCK) {
-            return result.getBlockPos();//.offset(result.getDirection().getNormal());
+            return result.getBlockPos();//.offset(result.getDirection().getUnitVec3i());
         }
         return pos;
     }
@@ -860,7 +861,7 @@ public abstract class EntityElokosa extends MowzieGeckoEntity implements Enemy {
                 setPos(getX(), getY() - height * 0.5, getZ());
             }
             else if (getPose() != Pose.STANDING) {
-                setPos(location.add(Vec3.atLowerCornerOf(direction.getOpposite().getNormal()).scale(width)).subtract(0, height / 2f, 0));
+                setPos(location.add(Vec3.atLowerCornerOf(direction.getOpposite().getUnitVec3i()).scale(width)).subtract(0, height / 2f, 0));
             }
         }
     }

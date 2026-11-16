@@ -1,5 +1,6 @@
 package com.bobmowzie.mowziesmobs.server.entity;
 
+import net.minecraft.server.level.ServerLevel;
 import com.ilexiconn.llibrary.server.animation.Animation;
 import com.ilexiconn.llibrary.server.animation.AnimationHandler;
 import com.ilexiconn.llibrary.server.animation.IAnimatedEntity;
@@ -32,8 +33,8 @@ public abstract class MowzieLLibraryEntity extends MowzieEntity implements IAnim
     protected void onAnimationFinish(Animation animation) {}
 
     @Override
-    public boolean hurt(DamageSource source, float damage) {
-        boolean attack = super.hurt(source, damage);
+    public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
+        boolean attack = super.hurtServer(level, source, damage);
         if (attack) {
             if (getHealth() > 0.0F && (getAnimation() == NO_ANIMATION || hurtInterruptsAnimation) && playsHurtAnimation) {
                 AnimationHandler.INSTANCE.sendAnimationMessage(this, getHurtAnimation());

@@ -45,7 +45,7 @@ public class GroundSlamAbility extends PlayerAbility {
             if(getUser().onGround()){
                 nextSection();
                 for(LivingEntity livingentity : getUser().level().getEntitiesOfClass(LivingEntity.class, getUser().getBoundingBox().inflate(5.2D, 2.0D, 5.2D))) {
-                    livingentity.hurt(getUser().damageSources().mobAttack(getUser()),10f);
+                    livingentity.hurtOrSimulate(getUser().damageSources().mobAttack(getUser()),10f);
                 }
 
                 EntityCameraShake.cameraShake(getUser().level(), getUser().position(), 45, 0.09f, 20, 20);
@@ -72,7 +72,7 @@ public class GroundSlamAbility extends PlayerAbility {
 
     @Override
     public boolean canUse() {
-        if (getUser() instanceof Player && !((Player)getUser()).getInventory().getSelected().isEmpty()) return false;
+        if (getUser() instanceof Player && !((Player)getUser()).getInventory().getSelectedItem().isEmpty()) return false;
         return EffectGeomancy.canUse(getUser()) && getUser().fallDistance > 2 &&super.canUse();
     }
 

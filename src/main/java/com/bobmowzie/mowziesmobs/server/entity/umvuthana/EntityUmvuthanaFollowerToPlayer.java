@@ -156,7 +156,7 @@ public class EntityUmvuthanaFollowerToPlayer extends EntityUmvuthanaFollower<Pla
 
     @Override
     protected @NotNull ResourceKey<LootTable> getDefaultLootTable() {
-        return BuiltInLootTables.EMPTY;
+        return null;
     }
 
     public boolean isTeleportFriendlyBlock(int x, int z, int y, int xOffset, int zOffset)

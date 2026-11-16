@@ -90,7 +90,7 @@ public abstract class ElokosaLeapGoal extends Goal {
                         downstream.accept(new PossibleJump(p.immutable(), Direction.WEST, scoreJump(p, Direction.WEST)));
                     }
                 })
-                .filter(j -> !elokosa.level().getBlockState(j.getJumpTarget().offset(j.getSurfaceDirection().getNormal())).isSolid())
+                .filter(j -> !elokosa.level().getBlockState(j.getJumpTarget().offset(j.getSurfaceDirection().getUnitVec3i())).isSolid())
                 .sorted(Comparator.comparingInt(p -> -p.getWeight().asInt()))
                 .collect(Collectors.toCollection(Lists::newArrayList));
     }
@@ -150,7 +150,7 @@ public abstract class ElokosaLeapGoal extends Goal {
             if (optional.isPresent()) {
                 PossibleJump possiblejump = optional.get();
                 BlockPos blockpos = possiblejump.getJumpTarget();
-//                EntityBlockSwapper.swapBlock(elokosa.level(), possiblejump.getJumpTarget().offset(possiblejump.getSurfaceDirection().getNormal()), Blocks.TALL_GRASS.defaultBlockState(), 10, false, false);
+//                EntityBlockSwapper.swapBlock(elokosa.level(), possiblejump.getJumpTarget().offset(possiblejump.getSurfaceDirection().getUnitVec3i()), Blocks.TALL_GRASS.defaultBlockState(), 10, false, false);
                 if (this.isAcceptableLandingPosition(possiblejump)) {
                     Vec3 vec3 = getLandingPositionFromJump(possiblejump);
                     if (elokosa.getNightForm() && possiblejump.getSurfaceDirection() == Direction.DOWN) {
@@ -178,7 +178,7 @@ public abstract class ElokosaLeapGoal extends Goal {
         EntityDimensions entityDimensions = elokosa.getDimensions(Pose.STANDING);
         Vec3 leapLocation;
         if (jump.getSurfaceDirection().getAxis().isHorizontal()) {
-            leapLocation = Vec3.atBottomCenterOf(jump.getJumpTarget().offset(jump.getSurfaceDirection().getNormal()));
+            leapLocation = Vec3.atBottomCenterOf(jump.getJumpTarget().offset(jump.getSurfaceDirection().getUnitVec3i()));
         }
         else if (jump.getSurfaceDirection() == Direction.DOWN) {
             leapLocation = Vec3.atBottomCenterOf(jump.getJumpTarget()).subtract(0, entityDimensions.height(), 0);

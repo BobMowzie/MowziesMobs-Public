@@ -216,7 +216,7 @@ public class EntitySolarBeam extends Entity {
                         DamageUtil.dealMixedDamage((LivingEntity) target, damageSources().mobProjectile(this, caster), damageMob, damageSources().onFire(), damageFire);
                     }
                     else {
-                        target.hurt(damageSources().mobProjectile(this, caster), damageMob);
+                        target.hurtOrSimulate(damageSources().mobProjectile(this, caster), damageMob);
                     }
                 }
             } else {

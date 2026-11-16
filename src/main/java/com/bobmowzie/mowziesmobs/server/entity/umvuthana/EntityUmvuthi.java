@@ -1,5 +1,6 @@
 package com.bobmowzie.mowziesmobs.server.entity.umvuthana;
 
+import net.minecraft.server.level.ServerLevel;
 import com.bobmowzie.mowziesmobs.platform.MMDataSerializers;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.world.level.storage.ValueInput;
@@ -573,7 +574,7 @@ public class EntityUmvuthi extends MowzieGeckoEntity implements LeaderSunstrikeI
     }
 
     @Override
-    public boolean hurt(DamageSource source, float damage) {
+    public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
     	if (source == level().damageSources().hotFloor()) return false;
         if (hasEffect(EffectHandler.SUNBLOCK) && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
             if (source.getDirectEntity() != null) playSound(MMSounds.ENTITY_WROUGHT_UNDAMAGED.get(), 0.4F, 2);
@@ -581,7 +582,7 @@ public class EntityUmvuthi extends MowzieGeckoEntity implements LeaderSunstrikeI
         }
         timeUntilHeal = HEAL_PAUSE;
         float prevHealth = getHealth();
-        boolean superResult = super.hurt(source, damage);
+        boolean superResult = super.hurtServer(level, source, damage);
         if (superResult) {
             float diffHealth = prevHealth - getHealth();
             setHealthLost(getHealthLost() + diffHealth);

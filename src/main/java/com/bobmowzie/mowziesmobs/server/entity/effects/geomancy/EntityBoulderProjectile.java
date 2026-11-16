@@ -149,10 +149,10 @@ public class EntityBoulderProjectile extends EntityBoulderBase {
                 if (hitEntities.contains(entity)) continue;
                 boolean didHurt;
                 if (getCaster() != null) {
-                    didHurt = entity.hurt(damageSources().mobProjectile(this, getCaster()), damage);
+                    didHurt = entity.hurtOrSimulate(damageSources().mobProjectile(this, getCaster()), damage);
                 }
                 else {
-                    didHurt = entity.hurt(damageSources().generic(), damage);
+                    didHurt = entity.hurtOrSimulate(damageSources().generic(), damage);
                 }
                 if (didHurt) hitEntities.add(entity);
                 if (isAlive() && getTier() != GeomancyTier.HUGE) this.explode();

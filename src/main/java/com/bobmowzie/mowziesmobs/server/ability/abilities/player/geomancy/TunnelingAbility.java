@@ -168,7 +168,7 @@ public class TunnelingAbility extends PlayerAbility implements IGeomancyRumbler 
             List<LivingEntity> entitiesHit = getEntityLivingBaseNearby(getUser(),2, 2, 2, 2);
             for (LivingEntity entityHit : entitiesHit) {
                 DamageSource damageSource = getUser().damageSources().playerAttack(getUser());
-                entityHit.hurt(damageSource, 3 * ConfigHandler.COMMON.TOOLS_AND_ABILITIES.EARTHREND_GAUNTLET.attackMultiplier.get().floatValue());
+                entityHit.hurtOrSimulate(damageSource, 3 * ConfigHandler.COMMON.TOOLS_AND_ABILITIES.EARTHREND_GAUNTLET.attackMultiplier.get().floatValue());
             }
         }
         else {

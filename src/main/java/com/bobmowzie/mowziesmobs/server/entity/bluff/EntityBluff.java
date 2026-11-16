@@ -1,5 +1,6 @@
 package com.bobmowzie.mowziesmobs.server.entity.bluff;
 
+import net.minecraft.server.level.ServerLevel;
 import com.geckolib.animation.object.LoopType;
 import com.bobmowzie.mowziesmobs.client.particle.AdvancedTerrainParticle;
 import com.bobmowzie.mowziesmobs.client.particle.ParticleHandler;
@@ -255,9 +256,9 @@ public class EntityBluff extends MowzieGeckoEntity {
     }
 
     @Override
-    public boolean hurt(DamageSource source, float damage) {
+    public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
         if (source == damageSources().fall()) return false;
-        return super.hurt(source, damage);
+        return super.hurtServer(level, source, damage);
     }
 
     public void aiStep() {
@@ -368,7 +369,7 @@ public class EntityBluff extends MowzieGeckoEntity {
                     damage = damage * ConfigHandler.COMMON.MOBS.BLUFF.combatConfig.attackMultiplier.get();
                     for (Entity entity : entitiesHit) {
                         if (entity instanceof EntityBluff) continue;
-                        entity.hurt(getUser().damageSources().mobAttack(getUser()), (float) damage);
+                        entity.hurtOrSimulate(getUser().damageSources().mobAttack(getUser()), (float) damage);
                     }
                 }
 

@@ -263,9 +263,9 @@ public class EntityFoliaath extends MowzieLLibraryEntity implements Enemy {
     }
 
     @Override
-    public boolean hurt(DamageSource damageSource, float amount) {
+    public boolean hurtServer(ServerLevel level, DamageSource damageSource, float amount) {
         openMouth.resetTimeRunning();
-        return (damageSource.is(DamageTypeTags.BYPASSES_INVULNERABILITY) || active) && super.hurt(damageSource, amount);
+        return (damageSource.is(DamageTypeTags.BYPASSES_INVULNERABILITY) || active) && super.hurtServer(level, damageSource, amount);
     }
 
     @Override

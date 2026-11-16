@@ -95,7 +95,7 @@ public class EntitySuperNova extends EntityMagicEffect {
                     }
                 }
                 else {
-                    entity.hurt(damageSources().mobProjectile(this, getCaster()), 4);
+                    entity.hurtOrSimulate(damageSources().mobProjectile(this, getCaster()), 4);
                 }
             }
         }

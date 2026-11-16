@@ -60,7 +60,7 @@ public class EntityPoisonBall extends EntityMagicEffect {
                 if (entity == getCaster()) continue;
                 if (entity instanceof EntityNaga) continue;
                 if (entity instanceof ItemEntity) continue;
-                if (entity.hurt(damageSources().indirectMagic(this, getCaster()), 3 * ConfigHandler.COMMON.MOBS.NAGA.combatConfig.attackMultiplier.get().floatValue()) && entity instanceof LivingEntity) {
+                if (entity.hurtOrSimulate(damageSources().indirectMagic(this, getCaster()), 3 * ConfigHandler.COMMON.MOBS.NAGA.combatConfig.attackMultiplier.get().floatValue()) && entity instanceof LivingEntity) {
                     ((LivingEntity)entity).addEffect(new MobEffectInstance(MobEffects.POISON, 80, 1, false, true));
                 }
             }
@@ -119,7 +119,7 @@ public class EntityPoisonBall extends EntityMagicEffect {
             for (Entity entity : entitiesHit) {
                 if (entity == getCaster()) continue;
                 if (entity instanceof EntityNaga) continue;
-                if (entity.hurt(damageSources().indirectMagic(this, getCaster()), 3 * ConfigHandler.COMMON.MOBS.NAGA.combatConfig.attackMultiplier.get().floatValue()) && entity instanceof LivingEntity livingEntity) {
+                if (entity.hurtOrSimulate(damageSources().indirectMagic(this, getCaster()), 3 * ConfigHandler.COMMON.MOBS.NAGA.combatConfig.attackMultiplier.get().floatValue()) && entity instanceof LivingEntity livingEntity) {
                     livingEntity.addEffect(new MobEffectInstance(MobEffects.POISON, 80, 0, false, true));
                 }
             }

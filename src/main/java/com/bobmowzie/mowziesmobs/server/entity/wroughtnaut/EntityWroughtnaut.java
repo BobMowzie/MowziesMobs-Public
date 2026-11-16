@@ -1,5 +1,6 @@
 package com.bobmowzie.mowziesmobs.server.entity.wroughtnaut;
 
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import com.bobmowzie.mowziesmobs.client.model.tools.ControlledAnimation;
@@ -173,7 +174,7 @@ public class EntityWroughtnaut extends MowzieLLibraryEntity implements Enemy {
     }
 
     @Override
-    public boolean hurt(DamageSource source, float amount) {
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
         Entity entitySource = source.getEntity();
         if (entitySource != null) {
             if ((!active || getTarget() == null) && entitySource instanceof LivingEntity && !(entitySource instanceof Player && ((Player) entitySource).isCreative()) && !(entitySource instanceof EntityWroughtnaut)) setTarget((LivingEntity) entitySource);
@@ -193,14 +194,14 @@ public class EntityWroughtnaut extends MowzieLLibraryEntity implements Enemy {
                     return false;
                 } else {
                     setAnimation(NO_ANIMATION);
-                    return super.hurt(source, amount);
+                    return super.hurtServer(level, source, amount);
                 }
             } else {
                 playSound(MMSounds.ENTITY_WROUGHT_UNDAMAGED.get(), 0.4F, 2);
             }
         }
         else if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
-            return super.hurt(source, amount);
+            return super.hurtServer(level, source, amount);
         }
         return false;
     }
@@ -434,14 +435,14 @@ public class EntityWroughtnaut extends MowzieLLibraryEntity implements Enemy {
                 double fx = getX() + vx + perpX * side;
                 double fy = getBoundingBox().minY + 0.1;
                 double fz = getZ() + vz + perpZ * side;
-                int amount = 16 + level().random.nextInt(8);
+                int amount = 16 + level().getRandom().nextInt(8);
                 while (amount-- > 0) {
-                    double theta = level().random.nextDouble() * Math.PI * 2;
-                    double dist = level().random.nextDouble() * 0.1 + 0.25;
+                    double theta = level().getRandom().nextDouble() * Math.PI * 2;
+                    double dist = level().getRandom().nextDouble() * 0.1 + 0.25;
                     double sx = Math.cos(theta);
                     double sz = Math.sin(theta);
                     double px = fx + sx * dist;
-                    double py = fy + level().random.nextDouble() * 0.1;
+                    double py = fy + level().getRandom().nextDouble() * 0.1;
                     double pz = fz + sz * dist;
                     level().addParticle(ParticleTypes.SMOKE, px, py, pz, sx * 0.065, 0, sz * 0.065);
                 }
@@ -457,13 +458,13 @@ public class EntityWroughtnaut extends MowzieLLibraryEntity implements Enemy {
                     double px = getX() + vx * distance;
                     double pz = getZ() + vz * distance;
                     float factor = 1 - distance / (float) maxDistance;
-                    if (level().random.nextBoolean()) {
-                        int amount = level().random.nextInt(5);
+                    if (level().getRandom().nextBoolean()) {
+                        int amount = level().getRandom().nextInt(5);
                         while (amount-- > 0) {
                             double velX = vx * 0.075;
                             double velY = factor * 0.3 + 0.025;
                             double velZ = vz * 0.075;
-                            level().addParticle(ParticleTypes.CLOUD, px + level().random.nextFloat() * 2 - 1, getBoundingBox().minY + 0.1 + level().random.nextFloat() * 1.5, pz + level().random.nextFloat() * 2 - 1, velX, velY, velZ);
+                            level().addParticle(ParticleTypes.CLOUD, px + level().getRandom().nextFloat() * 2 - 1, getBoundingBox().minY + 0.1 + level().getRandom().nextFloat() * 1.5, pz + level().getRandom().nextFloat() * 2 - 1, velX, velY, velZ);
                         }
                     }
                 }

@@ -33,7 +33,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.entity.IEntityWithComplexSpawn;
+import com.bobmowzie.mowziesmobs.platform.entity.IEntityWithComplexSpawn;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
@@ -192,7 +192,7 @@ public class EntitySunstrike extends Entity implements IEntityWithComplexSpawn {
     }
 
     public void damageEntityLivingBaseNearby(double radius) {
-        AABB region = new AABB(getX() - radius, getY() - 0.5, getZ() - radius, getX() + radius, this.level().getMaxBuildHeight() + 20, getZ() + radius);
+        AABB region = new AABB(getX() - radius, getY() - 0.5, getZ() - radius, getX() + radius, this.level().getMaxY() + 20, getZ() + radius);
         List<Entity> entities = level().getEntities(this, region);
         double radiusSq = radius * radius;
         for (Entity entity : entities) {
@@ -214,8 +214,8 @@ public class EntitySunstrike extends Entity implements IEntityWithComplexSpawn {
                     damageFire *= ConfigHandler.COMMON.TOOLS_AND_ABILITIES.SUNS_BLESSING.sunsBlessingAttackMultiplier.get();
                     damageMob *= ConfigHandler.COMMON.TOOLS_AND_ABILITIES.SUNS_BLESSING.sunsBlessingAttackMultiplier.get();
                 }
-                if (entity.hurt(damageSources().mobProjectile(this, caster), damageMob)) entity.invulnerableTime = 0;
-                if (entity.hurt(damageSources().onFire(), damageFire)) {
+                if (entity.hurtOrSimulate(damageSources().mobProjectile(this, caster), damageMob)) entity.invulnerableTime = 0;
+                if (entity.hurtOrSimulate(damageSources().onFire(), damageFire)) {
                     entity.igniteForSeconds(3);
                 }
             }
@@ -262,7 +262,7 @@ public class EntitySunstrike extends Entity implements IEntityWithComplexSpawn {
 
     private HitResult rayTrace(EntitySunstrike entity) {
         Vec3 startPos = new Vec3(entity.getX(), entity.getY(), entity.getZ());
-        Vec3 endPos = new Vec3(entity.getX(), level().getMinBuildHeight(), entity.getZ());
+        Vec3 endPos = new Vec3(entity.getX(), level().getMinY(), entity.getZ());
         return entity.level().clip(new ClipContext(startPos, endPos, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
     }
 

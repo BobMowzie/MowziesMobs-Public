@@ -82,7 +82,7 @@ public class EntityEarthSpike extends EntityGeomancyBase {
             for (Entity entity : entitiesHit) {
                 if (getCaster() instanceof EntityBluff && entity instanceof EntityBluff) continue;
                 if (entity instanceof ItemEntity) continue;
-                entity.hurt(damageSources().mobProjectile(this, getCaster()), (float) damage);
+                entity.hurtOrSimulate(damageSources().mobProjectile(this, getCaster()), (float) damage);
                 float applyKnockbackResistance = 0;
                 if (entity instanceof LivingEntity) {
                     applyKnockbackResistance = (float) ((LivingEntity) entity).getAttribute(Attributes.KNOCKBACK_RESISTANCE).getValue();

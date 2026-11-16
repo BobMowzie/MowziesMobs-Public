@@ -960,7 +960,7 @@ public final class ConfigHandler {
         }
 
         if (object instanceof ResourceKey<?> key) {
-            return key.location().toString();
+            return key.identifier().toString();
         }
 
         if (object instanceof Item item) {

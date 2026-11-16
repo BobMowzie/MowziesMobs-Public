@@ -1,5 +1,6 @@
 package com.bobmowzie.mowziesmobs.server.entity.umvuthana;
 
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import com.geckolib.animation.object.LoopType;
@@ -460,7 +461,7 @@ public abstract class EntityUmvuthana extends MowzieGeckoEntity {
 
         if (timeUntilDeath > 0) timeUntilDeath--;
         else if (timeUntilDeath == 0) {
-            hurt(damageSources().indirectMagic(this, null), getHealth() + 1);
+            hurtOrSimulate(damageSources().indirectMagic(this, null), getHealth() + 1);
         }
 
 //        if (getActiveAbility() == null) AbilityHandler.INSTANCE.sendAbilityMessage(this, BLOCK_COUNTER_ABILITY);
@@ -636,7 +637,7 @@ public abstract class EntityUmvuthana extends MowzieGeckoEntity {
     }
 
     @Override
-    public boolean hurt(DamageSource source, float damage) {
+    public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
         if (getActiveAbilityType() == DEACTIVATE_ABILITY) {
             return false;
         }
@@ -670,7 +671,7 @@ public abstract class EntityUmvuthana extends MowzieGeckoEntity {
             }
             return false;
         }
-        return super.hurt(source, damage);
+        return super.hurtServer(level, source, damage);
     }
 
     @Override

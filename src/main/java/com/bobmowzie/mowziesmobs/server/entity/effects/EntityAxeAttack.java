@@ -129,9 +129,9 @@ public class EntityAxeAttack extends EntityMagicEffect {
                             if (!raytraceCheckEntity(entity)) continue;
 
                             if (getCaster() instanceof Player)
-                                hitEntity = entity.hurt(damageSources().playerAttack((Player) getCaster()), (factor * 5 + 1) * (ConfigHandler.COMMON.TOOLS_AND_ABILITIES.AXE_OF_A_THOUSAND_METALS.toolConfig.attackDamage.get().floatValue() / 9.0f));
+                                hitEntity = entity.hurtOrSimulate(damageSources().playerAttack((Player) getCaster()), (factor * 5 + 1) * (ConfigHandler.COMMON.TOOLS_AND_ABILITIES.AXE_OF_A_THOUSAND_METALS.toolConfig.attackDamage.get().floatValue() / 9.0f));
                             else
-                                hitEntity = entity.hurt(damageSources().mobAttack(getCaster()), (factor * 5 + 1) * (ConfigHandler.COMMON.TOOLS_AND_ABILITIES.AXE_OF_A_THOUSAND_METALS.toolConfig.attackDamage.get().floatValue() / 9.0f));
+                                hitEntity = entity.hurtOrSimulate(damageSources().mobAttack(getCaster()), (factor * 5 + 1) * (ConfigHandler.COMMON.TOOLS_AND_ABILITIES.AXE_OF_A_THOUSAND_METALS.toolConfig.attackDamage.get().floatValue() / 9.0f));
                             if (entity instanceof LivingEntity) {
                                 applyKnockbackResistance = (float) ((LivingEntity) entity).getAttribute(Attributes.KNOCKBACK_RESISTANCE).getValue();
                             }
@@ -150,7 +150,7 @@ public class EntityAxeAttack extends EntityMagicEffect {
                             }
                         }
                     }
-                    if (level().random.nextBoolean()) {
+                    if (level().getRandom().nextBoolean()) {
                         int hitX = Mth.floor(px);
                         int hitZ = Mth.floor(pz);
                         BlockPos pos = new BlockPos(hitX, hitY, hitZ);
@@ -270,7 +270,7 @@ public class EntityAxeAttack extends EntityMagicEffect {
             float targetHealth = targetEntity instanceof LivingEntity livingTarget ? livingTarget.getHealth() : 0;
 
             Vec3 targetMovement = targetEntity.getDeltaMovement();
-            boolean wasHurt = targetEntity.hurt(damageSource, damage);
+            boolean wasHurt = targetEntity.hurtOrSimulate(damageSource, damage);
 
             if (wasHurt) {
                 float knockback = player.getKnockback(targetEntity, damageSource) + (wasSprinting ? 1 : 0);

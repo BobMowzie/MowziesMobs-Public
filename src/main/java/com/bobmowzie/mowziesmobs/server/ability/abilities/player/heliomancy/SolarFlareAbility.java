@@ -46,7 +46,7 @@ public class SolarFlareAbility extends HeliomancyAbilityBase {
 
     @Override
     public boolean canUse() {
-        if (getUser() == null || !getUser().getInventory().getSelected().isEmpty()) return false;
+        if (getUser() == null || !getUser().getInventory().getSelectedItem().isEmpty()) return false;
         return getUser().hasEffect(EffectHandler.SUNS_BLESSING) && super.canUse();
     }
 
@@ -98,7 +98,7 @@ public class SolarFlareAbility extends HeliomancyAbilityBase {
                 float damage = 2.0f;
                 float knockback = 3.0f;
                 damage *= ConfigHandler.COMMON.TOOLS_AND_ABILITIES.SUNS_BLESSING.sunsBlessingAttackMultiplier.get();
-                if (aHit.hurt(user.damageSources().playerAttack(user), damage)) {
+                if (aHit.hurtOrSimulate(user.damageSources().playerAttack(user), damage)) {
                     if (knockback > 0) {
                         Vec3 vec3 = aHit.position().subtract(user.position()).normalize().scale((double)knockback * 0.6D);
                         if (vec3.lengthSqr() > 0.0D) {

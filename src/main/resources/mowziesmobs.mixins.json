@@ -11,6 +11,7 @@
     "ItemPropertiesMixin",
     "LivingEntityMixin",
     "PlayerMixin",
+    "ServerEntityMixin",
     "SpawnPlacementsMixin"
   ],
   "client": [

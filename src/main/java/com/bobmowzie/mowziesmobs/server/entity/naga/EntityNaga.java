@@ -1,5 +1,6 @@
 package com.bobmowzie.mowziesmobs.server.entity.naga;
 
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import com.bobmowzie.mowziesmobs.MMCommon;
@@ -604,8 +605,8 @@ public class EntityNaga extends MowzieLLibraryEntity implements RangedAttackMob,
     }
 
     @Override
-    public boolean hurt(DamageSource source, float damage) {
-        boolean flag = super.hurt(source, damage);
+    public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
+        boolean flag = super.hurtServer(level, source, damage);
         boolean isSpitting = getAnimation() == SPIT_ANIMATION && getAnimationTick() < 30;
         boolean isSwooping = getAnimation() == SWOOP_ANIMATION && getAnimationTick() < 25;
         if (flag && movement != EnumNagaMovement.FALLING && (isSpitting || isSwooping) && damage > 0) {
@@ -815,7 +816,7 @@ public class EntityNaga extends MowzieLLibraryEntity implements RangedAttackMob,
             if (this.hasEffect(MobEffects.LEVITATION)) {
                 d2 += (0.05D * (double)(this.getEffect(MobEffects.LEVITATION).getAmplifier() + 1) - vec35.y) * 0.2D;
             } else if (this.level().isClientSide() && !this.level().hasChunkAt(blockpos)) {
-                if (this.getY() > (double)this.level().getMinBuildHeight()) {
+                if (this.getY() > (double)this.level().getMinY()) {
                     d2 = -0.1D;
                 } else {
                     d2 = 0.0D;

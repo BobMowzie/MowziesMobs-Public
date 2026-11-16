@@ -474,7 +474,7 @@ public final class ServerEventHandler {
         }
 
         Player player = event.getEntity();
-        if (event.getLevel().isClientSide() && player.getInventory().getSelected().isEmpty() && player.hasEffect(EffectHandler.SUNS_BLESSING)) {
+        if (event.getLevel().isClientSide() && player.getInventory().getSelectedItem().isEmpty() && player.hasEffect(EffectHandler.SUNS_BLESSING)) {
             if (player.isShiftKeyDown()) {
                 AbilityHandler.INSTANCE.sendPlayerTryAbilityMessage(event.getEntity(), AbilityHandler.SOLAR_BEAM_ABILITY);
             } else {
@@ -527,7 +527,7 @@ public final class ServerEventHandler {
             aggroUmvuthana(player);
         }
 
-        if (player.level().isClientSide() && player.getInventory().getSelected().isEmpty() && player.hasEffect(EffectHandler.SUNS_BLESSING) && player.level().getBlockState(event.getPos()).getMenuProvider(player.level(), event.getPos()) == null) {
+        if (player.level().isClientSide() && player.getInventory().getSelectedItem().isEmpty() && player.hasEffect(EffectHandler.SUNS_BLESSING) && player.level().getBlockState(event.getPos()).getMenuProvider(player.level(), event.getPos()) == null) {
             if (player.isShiftKeyDown()) {
                 AbilityHandler.INSTANCE.sendPlayerTryAbilityMessage(event.getEntity(), AbilityHandler.SOLAR_BEAM_ABILITY);
             } else {
@@ -788,7 +788,7 @@ public final class ServerEventHandler {
 
     public void onSpawnPlacementCheck(MobSpawnEvent.SpawnPlacementCheck event) {
         StructureManager structureManager = event.getLevel().getLevel().structureManager();
-        Structure structure = structureManager.registryAccess().registryOrThrow(Registries.STRUCTURE).get(StructureTypeHandler.MONASTERY.getId());
+        Structure structure = structureManager.registryAccess().lookupOrThrow(Registries.STRUCTURE).get(StructureTypeHandler.MONASTERY.getId());
         if (event.getEntityType().getCategory() == MobCategory.MONSTER && structure != null && structureManager.getStructureAt(event.getPos(), structure).isValid()) {
             BlockState ground = event.getLevel().getBlockState(event.getPos().below());
             if (

@@ -93,13 +93,13 @@ public abstract class EntityGeomancyBase extends EntityMagicEffect implements Ge
 
         ResourceKey<Block> blockKey = blockState.getBlock().builtInRegistryHolder().getKey();
         if (blockKey != null) {
-            String blockString = blockKey.location().toString();
+            String blockString = blockKey.identifier().toString();
             if (blockState.getBlock() instanceof SlabBlock && blockString.endsWith("_slab")) {
                 String baseBlockString = blockString.substring(0, blockString.lastIndexOf('_'));
                 if (baseBlockString.endsWith("brick")) {
                     baseBlockString += "s";
                 }
-                Registry<Block> blockRegistry = level().registryAccess().registryOrThrow(Registries.BLOCK);
+                Registry<Block> blockRegistry = level().registryAccess().lookupOrThrow(Registries.BLOCK);
                 Optional<Block> optional = blockRegistry.getOptional(Identifier.tryParse(baseBlockString));
                 if (optional.isPresent()) {
                     blockState = optional.get().defaultBlockState();
