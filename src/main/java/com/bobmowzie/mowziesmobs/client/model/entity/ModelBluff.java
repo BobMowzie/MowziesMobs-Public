@@ -6,9 +6,9 @@ import com.bobmowzie.mowziesmobs.client.model.tools.geckolib.MowzieGeoModel;
 import com.bobmowzie.mowziesmobs.server.entity.bluff.EntityBluff;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
-import com.geckolib.animation.state.AnimationTest;
-import com.geckolib.constant.DataTickets;
-import com.geckolib.model.data.EntityModelData;
+import com.bobmowzie.mowziesmobs.client.model.tools.geckolib.MowzieAnimationState;
+import com.bobmowzie.mowziesmobs.client.model.tools.geckolib.MowzieDataTickets;
+import com.bobmowzie.mowziesmobs.client.model.tools.geckolib.EntityModelData;
 
 public class ModelBluff extends MowzieGeoModel<EntityBluff> {
     public ModelBluff() {
@@ -32,7 +32,7 @@ public class ModelBluff extends MowzieGeoModel<EntityBluff> {
 
 
     @Override
-    public void setCustomAnimations(EntityBluff entity, long instanceId, AnimationTest<EntityBluff> animationState) {
+    public void setCustomAnimations(EntityBluff entity, long instanceId, MowzieAnimationState<EntityBluff> animationState) {
         super.setCustomAnimations(entity, instanceId, animationState);
         float frame = entity.frame + animationState.renderState().getPartialTick();
         float ticks = entity.tickCount;
@@ -54,7 +54,7 @@ public class ModelBluff extends MowzieGeoModel<EntityBluff> {
         MowzieGeoBone head = getMowzieBone("head");
         MowzieGeoBone root = getMowzieBone("root");
 
-        EntityModelData data = animationState.getData(DataTickets.ENTITY_MODEL_DATA);
+        EntityModelData data = animationState.getData(MowzieDataTickets.ENTITY_MODEL_DATA);
         float headYaw = Mth.wrapDegrees(data.netHeadYaw());
         float headPitch = Mth.wrapDegrees(data.headPitch());
         head.addRotX(headPitch * (float) Math.PI / 180F);

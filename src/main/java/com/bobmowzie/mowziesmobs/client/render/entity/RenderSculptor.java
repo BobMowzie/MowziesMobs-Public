@@ -25,11 +25,11 @@ public class RenderSculptor extends MowzieGeoEntityRenderer<EntitySculptor> {
 
     public RenderSculptor(EntityRendererProvider.Context renderManager) {
         super(renderManager, new ModelSculptor());
-        this.addRenderLayer(new FrozenRenderHandler.GeckoLayerFrozen<>(this, renderManager));
-        this.addRenderLayer(new GeckoSunblockLayer<>(this, renderManager));
-        this.addRenderLayer(new ItemLayerSculptorStaff(this, "backItem"));
-        this.addRenderLayer(new ItemLayerSculptorStaff(this,"itemHandLeft"));
-        this.addRenderLayer(new ItemLayerSculptorStaff(this,"itemHandRight"));
+        this.withRenderLayer(new FrozenRenderHandler.GeckoLayerFrozen<>(this, renderManager));
+        this.withRenderLayer(new GeckoSunblockLayer<>(this, renderManager));
+        this.withRenderLayer(new ItemLayerSculptorStaff(this, "backItem"));
+        this.withRenderLayer(new ItemLayerSculptorStaff(this,"itemHandLeft"));
+        this.withRenderLayer(new ItemLayerSculptorStaff(this,"itemHandRight"));
         this.shadowRadius = 0.7f;
 
     }

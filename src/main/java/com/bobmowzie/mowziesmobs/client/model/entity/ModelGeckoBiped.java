@@ -14,7 +14,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.Player;
-import com.geckolib.cache.model.GeoBone;
+
 
 public class ModelGeckoBiped extends MowzieGeoModel<GeckoPlayer> {
 	private Identifier textureLocation;
@@ -101,7 +101,7 @@ public class ModelGeckoBiped extends MowzieGeoModel<GeckoPlayer> {
 		float yaw = 0;
 		float pitch = 0;
 		float roll = 0;
-		GeoBone parent = neck.getParent();
+		MowzieGeoBone parent = neck.getParent();
 		while (parent != null) {
 			pitch += parent.getRotX();
 			yaw += parent.getRotY();

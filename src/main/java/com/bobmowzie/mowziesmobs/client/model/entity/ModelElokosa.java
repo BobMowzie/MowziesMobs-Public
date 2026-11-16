@@ -8,9 +8,9 @@ import com.bobmowzie.mowziesmobs.server.entity.elokosa.EntityElokosaHowler;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
-import com.geckolib.animation.state.AnimationTest;
-import com.geckolib.constant.DataTickets;
-import com.geckolib.model.data.EntityModelData;
+import com.bobmowzie.mowziesmobs.client.model.tools.geckolib.MowzieAnimationState;
+import com.bobmowzie.mowziesmobs.client.model.tools.geckolib.MowzieDataTickets;
+import com.bobmowzie.mowziesmobs.client.model.tools.geckolib.EntityModelData;
 
 public class ModelElokosa extends MowzieGeoModel<EntityElokosa> {
     public MowzieGeoBone[] tailOriginal;
@@ -37,7 +37,7 @@ public class ModelElokosa extends MowzieGeoModel<EntityElokosa> {
     }
 
     @Override
-    public void setCustomAnimations(EntityElokosa entity, long instanceId, AnimationTest<EntityElokosa> animationState) {
+    public void setCustomAnimations(EntityElokosa entity, long instanceId, MowzieAnimationState<EntityElokosa> animationState) {
         super.setCustomAnimations(entity, instanceId, animationState);
 
         boolean isElite = entity instanceof EntityElokosaHowler;
@@ -94,7 +94,7 @@ public class ModelElokosa extends MowzieGeoModel<EntityElokosa> {
             tailTuft.setHidden(false);
         }
 
-        EntityModelData entityData = animationState.getData(DataTickets.ENTITY_MODEL_DATA);
+        EntityModelData entityData = animationState.getData(MowzieDataTickets.ENTITY_MODEL_DATA);
 
         if (rootNight != null && !entity.onGround() && entity.getClingDirection() == Direction.DOWN && entity.getActiveAbilityType() == EntityElokosa.LEAP_ABILITY) {
             rootNight.setRotX(entityData.headPitch() * Mth.DEG_TO_RAD * 0.2f);
@@ -105,7 +105,7 @@ public class ModelElokosa extends MowzieGeoModel<EntityElokosa> {
         MowzieGeoBone headLook = getMowzieBone("headLook");
         MowzieGeoBone headLookDay = getMowzieBone("head_day");
 
-        EntityModelData data = animationState.getData(DataTickets.ENTITY_MODEL_DATA);
+        EntityModelData data = animationState.getData(MowzieDataTickets.ENTITY_MODEL_DATA);
         float headYaw = Mth.wrapDegrees(data.netHeadYaw());
         float headPitch = Mth.wrapDegrees(data.headPitch());
         if (headLook != null) {

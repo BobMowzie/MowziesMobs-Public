@@ -6,40 +6,27 @@ import com.bobmowzie.mowziesmobs.client.render.entity.layer.ElokosaHandSymbolGeo
 import com.bobmowzie.mowziesmobs.client.render.entity.layer.ElokosaTransformGeoLayer;
 import com.bobmowzie.mowziesmobs.server.entity.elokosa.EntityElokosa;
 import com.bobmowzie.mowziesmobs.server.entity.umvuthana.EntityUmvuthana;
-import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
-import org.jetbrains.annotations.NotNull;
 import org.joml.Vector3d;
-import com.geckolib.renderer.layer.builtin.AutoGlowingGeoLayer;
+import com.bobmowzie.mowziesmobs.client.render.entity.layer.MowzieGlowingGeoLayer;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 
 public class RenderElokosa extends MowzieGeoEntityRenderer<EntityElokosa> {
     public RenderElokosa(EntityRendererProvider.Context mgr) {
         super(mgr, new ModelElokosa());
-        renderLayers.addLayer(new AutoGlowingGeoLayer<>(this));
-        renderLayers.addLayer(new ElokosaTransformGeoLayer(this));
-        renderLayers.addLayer(new ElokosaHandSymbolGeoLayer(this));
+        withRenderLayer(new MowzieGlowingGeoLayer<>(this));
+        withRenderLayer(new ElokosaTransformGeoLayer(this));
+        withRenderLayer(new ElokosaHandSymbolGeoLayer(this));
         this.shadowRadius = 0.9f;
     }
 
     @Override
-    public @NotNull Identifier getTextureLocation(EntityElokosa entity) {
-        return this.getMowzieGeoModel().getTextureResource(entity);
-    }
-
-    @Override
-    public void render(EntityElokosa entity, float entityYaw, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight) {
-        super.render(entity, entityYaw, partialTick, poseStack, bufferSource, packedLight);
-    }
-
-    @Override
-    public void renderUpdates(EntityElokosa entity, float entityYaw, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight) {
-        super.renderUpdates(entity, entityYaw, partialTick, poseStack, bufferSource, packedLight);
+    public void renderUpdates(EntityElokosa entity, float partialTick) {
+        super.renderUpdates(entity, partialTick);
         int index = 1;
         for (Vec3[] droolPos : entity.droolPositions) {
             if (droolPos != null && droolPos.length > 0) {
@@ -54,8 +41,8 @@ public class RenderElokosa extends MowzieGeoEntityRenderer<EntityElokosa> {
     }
 
     @Override
-    public boolean shouldRender(EntityElokosa entity, Frustum p_114492_, double p_114493_, double p_114494_, double p_114495_) {
-        boolean result = super.shouldRender(entity, p_114492_, p_114493_, p_114494_, p_114495_);
+    public boolean shouldRender(EntityElokosa entity, Frustum p_114492_, double p_114493_, double p_114494_, double p_114495_, float partialTick) {
+        boolean result = super.shouldRender(entity, p_114492_, p_114493_, p_114494_, p_114495_, partialTick);
         if (!result) {
             int index = 0;
             float[] offsets = { 0.1f, 0, -0.13f, 0.04f, 0.082f, -0.023f, -0.068f };
@@ -73,7 +60,8 @@ public class RenderElokosa extends MowzieGeoEntityRenderer<EntityElokosa> {
     }
 
     @Override
-    protected float getShadowRadius(EntityElokosa entity) {
+    protected float getShadowRadius(LivingEntityRenderState renderState) {
+        EntityElokosa entity = entityOf(renderState);
         float whichForm = 0;
         if (getMowzieGeoModel().isInitialized()) {
             whichForm = -getMowzieGeoModel().getControllerValue("whichFormController");

@@ -235,7 +235,7 @@ public class ClientEventHandler {
 
     public static void onSetupCamera(ViewportEvent.ComputeCameraAngles event) {
         Player player = Minecraft.getInstance().player;
-        float delta = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
+        float delta = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
         float ticksExistedDelta = player.tickCount + delta;
 
         if (ConfigHandler.CLIENT.doCameraShakes.get() && !Minecraft.getInstance().isPaused()) {

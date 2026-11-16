@@ -46,7 +46,7 @@ public class RenderAxeAttack extends EntityRenderer<EntityAxeAttack> {
                 Vec3 playerPos = prevPlayerPos.add(player.position().subtract(prevPlayerPos).scale(delta));
                 Vec3 deltaPos = axePos.subtract(playerPos).scale(-1);
                 matrixStackIn.translate(deltaPos.x(), deltaPos.y(), deltaPos.z());
-                matrixStackIn.mulPose(new Quaternionf(new AxisAngle4f(player.getYRot() * (float) Math.PI/180f, new Vector3f(0, -1, 0))));
+                matrixStackIn.rotate(new Quaternionf(new AxisAngle4f(player.getYRot() * (float) Math.PI/180f, new Vector3f(0, -1, 0))));
                 VertexConsumer ivertexbuilder = bufferIn.getBuffer(RenderType.entitySolid(TEXTURE));
                 model.setupAnim(axe, 0, 0, axe.tickCount + delta, 0, 0);
                 model.renderToBuffer(matrixStackIn, ivertexbuilder, packedLightIn, OverlayTexture.NO_OVERLAY, -1);

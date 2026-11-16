@@ -262,7 +262,7 @@ public class AdvancedParticleBase extends TextureSheetParticle {
 
     protected void applyTransformToVerticesScreenSpace(Camera renderInfo, float partialTicks, Vector3f[] avector3f, Quaternionf quaternion, float scale) {
         PoseStack posestack = new PoseStack();
-        posestack.mulPose(renderInfo.rotation());
+        posestack.rotate(renderInfo.rotation());
         posestack.scale(1.0F, 1.0F, -1.0F);
         posestack.translate(0.0F, -1.101F, 1.5F);
         float f = Mth.lerp(partialTicks, this.screenXo, this.screenX);

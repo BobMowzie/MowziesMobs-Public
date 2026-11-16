@@ -19,7 +19,7 @@ public abstract class GeoModelMixin {
         Either way it seems that inventory rendering doesn't properly work with the current rendering setup
         - The temporary changes to the rotation seem to have lasting effects on the in-world entity
         - The entity may diverge into two java objects with their tick count diverging (causing the inventory entity to flicker)
-        - The inventory partial tick is always 1 but for normal rendering 'Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false)' is used
+        - The inventory partial tick is always 1 but for normal rendering 'Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false)' is used
         This mixin makes things sort of work
     */
     @WrapOperation(method = "handleAnimations", at = @At(value = "FIELD", target = "Lsoftware/bernie/geckolib/model/GeoModel;lastRenderedInstance:J", ordinal = 0))

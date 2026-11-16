@@ -16,7 +16,7 @@ public class RenderEarthSpike extends RenderGeomancyBase<EntityEarthSpike> {
 
     public RenderEarthSpike(EntityRendererProvider.Context mgr) {
         super(mgr, new ModelEarthSpike());
-        this.addRenderLayer(new GeckoBlockLayer<>(this,
+        this.withRenderLayer(new GeckoBlockLayer<>(this,
                 (bone, animatable) -> {
                     if (bone.getName().contains("block")) {
                         return animatable.getBlock();

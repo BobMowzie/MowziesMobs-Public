@@ -126,7 +126,7 @@ public class EntitySolarBeam extends Entity {
             renderPitch = (float) (-caster.getXRot() * Math.PI / 180.0d);
         }
 
-        if (!on && appear.getTimer() == 0) {
+        if (!on && appear.getDeltaTracker() == 0) {
             this.discard() ;
         }
         if (on && tickCount > 20) {

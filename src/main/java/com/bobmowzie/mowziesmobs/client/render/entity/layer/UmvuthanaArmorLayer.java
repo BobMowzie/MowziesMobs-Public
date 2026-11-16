@@ -62,7 +62,7 @@ public class UmvuthanaArmorLayer extends GeoRenderLayer<EntityUmvuthana> {
                     if (armorTexture != null) {
                         VertexConsumer ivertexbuilder = ItemRenderer.getFoilBuffer(bufferIn, RenderType.entityCutoutNoCull(armorTexture), false, glintIn);
                         poseStack.pushPose();
-                        poseStack.mulPose((new Quaternionf()).rotationXYZ(0.0F, 0.0F, (float) Math.PI));
+                        poseStack.rotate((new Quaternionf()).rotationXYZ(0.0F, 0.0F, (float) Math.PI));
                         poseStack.scale(1.511f, 1.511f, 1.511f);
                         poseStack.translate(0, -0.55, 0.15);
                         model.renderToBuffer(poseStack, ivertexbuilder, packedLightIn, OverlayTexture.NO_OVERLAY, -1);

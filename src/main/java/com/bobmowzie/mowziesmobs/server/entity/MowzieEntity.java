@@ -535,7 +535,7 @@ public abstract class MowzieEntity extends PathfinderMob implements IEntityWithC
         super.addAdditionalSaveData(compound);
         if (cooldowns != null) {
             for (Cooldown cooldown : cooldowns) {
-                compound.putInt(cooldown.getName(), cooldown.getTimer());
+                compound.putInt(cooldown.getName(), cooldown.getDeltaTracker());
             }
         }
     }

@@ -52,7 +52,7 @@ public class RenderSolarBeam extends EntityRenderer<EntitySolarBeam> {
         float pitch = solarBeam.prevPitch + (solarBeam.renderPitch - solarBeam.prevPitch) * delta;
 
         float length = (float) Math.sqrt(Math.pow(collidePosX - posX, 2) + Math.pow(collidePosY - posY, 2) + Math.pow(collidePosZ - posZ, 2));
-        int frame = Mth.floor((solarBeam.appear.getTimer() - 1 + delta) * 2);
+        int frame = Mth.floor((solarBeam.appear.getDeltaTracker() - 1 + delta) * 2);
         if (frame < 0) {
             frame = 6;
         }
@@ -87,7 +87,7 @@ public class RenderSolarBeam extends EntityRenderer<EntitySolarBeam> {
         }
         matrixStackIn.pushPose();
         Quaternionf quat = this.entityRenderDispatcher.cameraOrientation();
-        matrixStackIn.mulPose(quat);
+        matrixStackIn.rotate(quat);
         renderFlatQuad(frame, matrixStackIn, builder, packedLightIn);
         matrixStackIn.popPose();
     }
@@ -95,7 +95,7 @@ public class RenderSolarBeam extends EntityRenderer<EntitySolarBeam> {
     private void renderEnd(int frame, Direction side, PoseStack matrixStackIn, VertexConsumer builder, int packedLightIn) {
         matrixStackIn.pushPose();
         Quaternionf quat = this.entityRenderDispatcher.cameraOrientation();
-        matrixStackIn.mulPose(quat);
+        matrixStackIn.rotate(quat);
         renderFlatQuad(frame, matrixStackIn, builder, packedLightIn);
         matrixStackIn.popPose();
         if (side == null) {
@@ -104,7 +104,7 @@ public class RenderSolarBeam extends EntityRenderer<EntitySolarBeam> {
         matrixStackIn.pushPose();
         Quaternionf sideQuat = side.getRotation();
         sideQuat.mul(MathUtils.quatFromRotationXYZ(90, 0, 0, true));
-        matrixStackIn.mulPose(sideQuat);
+        matrixStackIn.rotate(sideQuat);
         matrixStackIn.translate(0, 0, -0.01f);
         renderFlatQuad(frame, matrixStackIn, builder, packedLightIn);
         matrixStackIn.popPose();
@@ -127,9 +127,9 @@ public class RenderSolarBeam extends EntityRenderer<EntitySolarBeam> {
 
     private void renderBeam(float length, float yaw, float pitch, int frame,  PoseStack matrixStackIn, VertexConsumer builder, int packedLightIn) {
         matrixStackIn.pushPose();
-        matrixStackIn.mulPose(MathUtils.quatFromRotationXYZ(90, 0, 0, true));
-        matrixStackIn.mulPose(MathUtils.quatFromRotationXYZ(0, 0, yaw - 90f, true));
-        matrixStackIn.mulPose(MathUtils.quatFromRotationXYZ(-pitch, 0, 0, true));
+        matrixStackIn.rotate(MathUtils.quatFromRotationXYZ(90, 0, 0, true));
+        matrixStackIn.rotate(MathUtils.quatFromRotationXYZ(0, 0, yaw - 90f, true));
+        matrixStackIn.rotate(MathUtils.quatFromRotationXYZ(-pitch, 0, 0, true));
         matrixStackIn.pushPose();
         if (!clearerView) {
             matrixStackIn.mulPose(MathUtils.quatFromRotationXYZ(0, Minecraft.getInstance().gameRenderer.getMainCamera().getXRot() + 90, 0, true));

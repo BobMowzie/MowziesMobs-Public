@@ -35,9 +35,9 @@ public class RenderUmvuthi extends MowzieGeoEntityRenderer<EntityUmvuthi> {
 
     public RenderUmvuthi(EntityRendererProvider.Context mgr) {
         super(mgr, new ModelUmvuthi());
-        this.addRenderLayer(new FrozenRenderHandler.GeckoLayerFrozen<>(this, mgr));
-        this.addRenderLayer(new GeckoSunblockLayer(this, mgr));
-        this.addRenderLayer(new UmvuthiSunLayer(this));
+        this.withRenderLayer(new FrozenRenderHandler.GeckoLayerFrozen<>(this, mgr));
+        this.withRenderLayer(new GeckoSunblockLayer(this, mgr));
+        this.withRenderLayer(new UmvuthiSunLayer(this));
 
         this.shadowRadius = 1.0f;
     }
@@ -55,7 +55,7 @@ public class RenderUmvuthi extends MowzieGeoEntityRenderer<EntityUmvuthi> {
             if (umvuthi.getActiveAbilityType() == EntityUmvuthi.SOLAR_FLARE_ABILITY && umvuthi.getActiveAbility().getTicksInUse() > BURST_START_FRAME && umvuthi.getActiveAbility().getTicksInUse() < BURST_START_FRAME + BURST_FRAME_COUNT - 1) {
                 matrixStackIn.pushPose();
                 Quaternionf quat = this.entityRenderDispatcher.cameraOrientation();
-                matrixStackIn.mulPose(quat);
+                matrixStackIn.rotate(quat);
                 matrixStackIn.translate(0, 1, 0);
                 matrixStackIn.scale(0.8f, 0.8f, 0.8f);
                 VertexConsumer ivertexbuilder = bufferIn.getBuffer(MMRenderType.getSolarFlare(RenderSunstrike.TEXTURE));

@@ -60,7 +60,7 @@ public class RenderBoulder extends EntityRenderer<EntityBoulderBase> {
             model.setupAnim(entityIn, 0, 0, frame, 0, 0);
             if (entityIn instanceof EntityBoulderSculptor.EntityBoulderSculptorCrumbling crumbling) {
                 if (crumbling.isCrumbling()) {
-                    matrixStackIn.mulPose(new Quaternionf().rotationXYZ(0.03f * (float) Math.cos(frame * 4f + 234f), 0.03f * (float) Math.cos(frame * 2.2f + 45), 0.03f * (float) Math.cos(frame * 3.5f + 409)));
+                    matrixStackIn.rotate(new Quaternionf().rotationXYZ(0.03f * (float) Math.cos(frame * 4f + 234f), 0.03f * (float) Math.cos(frame * 2.2f + 45), 0.03f * (float) Math.cos(frame * 3.5f + 409)));
                 }
             }
             BlockRenderDispatcher blockrendererdispatcher = Minecraft.getInstance().getBlockRenderer();

@@ -63,7 +63,7 @@ public class GeckoPlayerItemInHandLayer extends RenderLayer<AbstractClientPlayer
             PoseStack newMatrixStack = new PoseStack();
             newMatrixStack.last().normal().mul(bone.getWorldSpaceNormal());
             newMatrixStack.last().pose().mul(bone.getWorldSpaceMatrix());
-            newMatrixStack.mulPose(Axis.XP.rotationDegrees(-90.0F));
+            newMatrixStack.rotate(Axis.XP.rotationDegrees(-90.0F));
             boolean flag = side == HumanoidArm.LEFT;
             Minecraft.getInstance().getEntityRenderDispatcher().getItemInHandRenderer().renderItem(entity, itemStack, transformType, flag, newMatrixStack, buffer, packedLightIn);
         }

@@ -38,7 +38,7 @@ public class Cooldown {
         }
     }
 
-    public int getTimer() {
+    public int getDeltaTracker() {
         return timer;
     }
 

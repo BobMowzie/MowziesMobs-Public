@@ -98,10 +98,10 @@ public class EntityBabyFoliaath extends MowzieLLibraryEntity {
             activate.decreaseTimer();
         }
 
-        if (activate.getTimer() == 1 && prevActivate - activate.getTimer() < 0) {
+        if (activate.getDeltaTracker() == 1 && prevActivate - activate.getDeltaTracker() < 0) {
             playSound(MMSounds.ENTITY_FOLIAATH_GRUNT.get(), 0.5F, 1.5F);
         }
-        prevActivate = activate.getTimer();
+        prevActivate = activate.getDeltaTracker();
 
         if (!level().isClientSide() && getHungry() && getAnimation() == NO_ANIMATION) {
             for (ItemEntity meat : getMeatsNearby(0.4, 0.2, 0.4, 0.4)) {

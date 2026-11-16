@@ -113,7 +113,7 @@ public class GeckoFirstPersonRenderer extends ItemInHandRenderer implements GeoR
                 PoseStack newMatrixStack = new PoseStack();
 
                 float fixedPitchController = 1f - this.geoModel.getControllerValueInverted("FixedPitchController" + sideName);
-                newMatrixStack.mulPose(new Quaternionf(Axis.XP.rotationDegrees(pitch * fixedPitchController)));
+                newMatrixStack.rotate(new Quaternionf(Axis.XP.rotationDegrees(pitch * fixedPitchController)));
 
                 newMatrixStack.last().normal().mul(bone.getWorldSpaceNormal());
                 newMatrixStack.last().pose().mul(bone.getWorldSpaceMatrix());

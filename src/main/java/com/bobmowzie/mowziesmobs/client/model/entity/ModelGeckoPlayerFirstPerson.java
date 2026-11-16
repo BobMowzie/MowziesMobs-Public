@@ -7,7 +7,7 @@ import com.bobmowzie.mowziesmobs.client.render.entity.player.GeckoPlayer;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.resources.Identifier;
-import com.geckolib.animation.state.AnimationTest;
+import com.bobmowzie.mowziesmobs.client.model.tools.geckolib.MowzieAnimationState;
 
 public class ModelGeckoPlayerFirstPerson extends MowzieGeoModel<GeckoPlayer> {
 	private Identifier textureLocation;
@@ -41,7 +41,7 @@ public class ModelGeckoPlayerFirstPerson extends MowzieGeoModel<GeckoPlayer> {
 	}
 
 	@Override
-	public void setCustomAnimations(GeckoPlayer animatable, long instanceId, AnimationTest<GeckoPlayer> animationState) {
+	public void setCustomAnimations(GeckoPlayer animatable, long instanceId, MowzieAnimationState<GeckoPlayer> animationState) {
 		super.setCustomAnimations(animatable, instanceId, animationState);
 		if (isInitialized()) {
 			MowzieGeoBone rightArmLayerClassic = getMowzieBone("RightArmLayerClassic");

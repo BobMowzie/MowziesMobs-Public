@@ -9,9 +9,9 @@ import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import org.apache.commons.lang3.tuple.Triple;
-import com.geckolib.animation.state.AnimationTest;
-import com.geckolib.constant.DataTickets;
-import com.geckolib.model.data.EntityModelData;
+import com.bobmowzie.mowziesmobs.client.model.tools.geckolib.MowzieAnimationState;
+import com.bobmowzie.mowziesmobs.client.model.tools.geckolib.MowzieDataTickets;
+import com.bobmowzie.mowziesmobs.client.model.tools.geckolib.EntityModelData;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -37,7 +37,7 @@ public class ModelUmvuthi extends MowzieGeoModel<EntityUmvuthi> {
     }
 
     @Override
-    public void setCustomAnimations(EntityUmvuthi entity, long instanceId, AnimationTest<EntityUmvuthi> animationState) {
+    public void setCustomAnimations(EntityUmvuthi entity, long instanceId, MowzieAnimationState<EntityUmvuthi> animationState) {
         float frame = entity.frame + animationState.renderState().getPartialTick();
 
         MowzieGeoBone rightThigh = getMowzieBone("rightThigh");
@@ -57,7 +57,7 @@ public class ModelUmvuthi extends MowzieGeoModel<EntityUmvuthi> {
             MowzieGeoBone head = getMowzieBone("head");
             MowzieGeoBone[] lookPieces = new MowzieGeoBone[] { neck1, neck2, head };
 
-            EntityModelData entityData = animationState.getData(DataTickets.ENTITY_MODEL_DATA);
+            EntityModelData entityData = animationState.getData(MowzieDataTickets.ENTITY_MODEL_DATA);
             float headYaw = Mth.wrapDegrees(entityData.netHeadYaw());
             float headPitch = Mth.wrapDegrees(entityData.headPitch());
             float maxYaw = 140f;

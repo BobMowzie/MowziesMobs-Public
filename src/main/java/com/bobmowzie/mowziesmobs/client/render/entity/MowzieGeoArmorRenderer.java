@@ -42,7 +42,7 @@ public class MowzieGeoArmorRenderer<T extends ArmorItem & GeoItem> extends GeoAr
             Matrix4f matrix4f = bone.getWorldSpaceMatrix();
             last.pose().mul(matrix4f);
             last.normal().mul(bone.getWorldSpaceNormal());
-            poseStack.mulPose(MathUtils.quatFromRotationXYZ(0, 0, 180, true));
+            poseStack.rotate(MathUtils.quatFromRotationXYZ(0, 0, 180, true));
             poseStack.translate(0, -1.5, 0);
         }
         else {

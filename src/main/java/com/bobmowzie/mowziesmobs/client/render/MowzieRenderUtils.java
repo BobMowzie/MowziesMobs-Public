@@ -22,7 +22,7 @@ public class MowzieRenderUtils {
     public static Vec3 getWorldPosFromModel(Entity entity, float entityYaw, AdvancedModelRenderer modelRenderer) {
         PoseStack matrixStack = new PoseStack();
         matrixStack.translate(entity.getX(), entity.getY(), entity.getZ());
-        matrixStack.mulPose(MathUtils.quatFromRotationXYZ(0, -entityYaw + 180, 0, true));
+        matrixStack.rotate(MathUtils.quatFromRotationXYZ(0, -entityYaw + 180, 0, true));
         matrixStack.scale(-1, -1, 1);
         matrixStack.translate(0, -1.5f, 0);
         MowzieRenderUtils.matrixStackFromModel(matrixStack, modelRenderer);
@@ -60,7 +60,7 @@ public class MowzieRenderUtils {
     public static Vec3 getWorldPosFromModel(Entity entity, float entityYaw, GeoBone geoBone) {
         PoseStack matrixStack = new PoseStack();
         matrixStack.translate(entity.getX(), entity.getY(), entity.getZ());
-        matrixStack.mulPose(MathUtils.quatFromRotationXYZ(0, -entityYaw + 180, 0, true));
+        matrixStack.rotate(MathUtils.quatFromRotationXYZ(0, -entityYaw + 180, 0, true));
         matrixStack.scale(-1, -1, 1);
         matrixStack.translate(0, -1.5f, 0);
         MowzieRenderUtils.matrixStackFromModel(matrixStack, geoBone);

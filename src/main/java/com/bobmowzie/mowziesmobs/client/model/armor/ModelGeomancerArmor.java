@@ -7,9 +7,9 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
-import com.geckolib.animation.state.AnimationTest;
-import com.geckolib.cache.model.GeoBone;
-import com.geckolib.constant.DataTickets;
+import com.bobmowzie.mowziesmobs.client.model.tools.geckolib.MowzieAnimationState;
+
+import com.bobmowzie.mowziesmobs.client.model.tools.geckolib.MowzieDataTickets;
 import com.geckolib.model.GeoModel;
 
 public class ModelGeomancerArmor extends GeoModel<ItemGeomancerArmor> {
@@ -34,12 +34,12 @@ public class ModelGeomancerArmor extends GeoModel<ItemGeomancerArmor> {
     }
 
     @Override
-    public void setCustomAnimations(ItemGeomancerArmor animatable, long instanceId, AnimationTest<ItemGeomancerArmor> animationState) {
+    public void setCustomAnimations(ItemGeomancerArmor animatable, long instanceId, MowzieAnimationState<ItemGeomancerArmor> animationState) {
         super.setCustomAnimations(animatable, instanceId, animationState);
-        Entity entity = animationState.getData(DataTickets.ENTITY);
+        Entity entity = animationState.getData(MowzieDataTickets.ENTITY);
         if (entity instanceof Player playerEntity) {
-            GeoBone cloth = getBone("cloth").orElse(null);
-            GeoBone backCloth = getBone("backCloth").orElse(null);
+            MowzieGeoBone cloth = getBone("cloth").orElse(null);
+            MowzieGeoBone backCloth = getBone("backCloth").orElse(null);
             if (cloth != null) {
                 boolean flag = playerEntity.getFallFlyingTicks() > 4;
                 float f = 1.0F;

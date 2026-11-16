@@ -267,7 +267,7 @@ public class GeckoRenderPlayer extends PlayerRenderer implements GeoRenderer<Gec
             Matrix3f worldNormInverted = new Matrix3f(poseStack.last().normal());
             worldNormInverted.invert();
             PoseStack toWorldSpace = new PoseStack();
-            toWorldSpace.mulPose(MathUtils.quatFromRotationXYZ(0, -f_lerpBodyRot + 180, 0, true));
+            toWorldSpace.rotate(MathUtils.quatFromRotationXYZ(0, -f_lerpBodyRot + 180, 0, true));
             toWorldSpace.translate(0, -1.5f, 0);
             toWorldSpace.last().normal().mul(worldNormInverted);
             toWorldSpace.last().pose().mul(worldMatInverted);
@@ -322,7 +322,7 @@ public class GeckoRenderPlayer extends PlayerRenderer implements GeoRenderer<Gec
             float f1 = (float)entityLiving.getFallFlyingTicks() + partialTicks;
             float f2 = Mth.clamp(f1 * f1 / 100.0F, 0.0F, 1.0F);
             if (!entityLiving.isAutoSpinAttack()) {
-                matrixStackIn.mulPose(Axis.XP.rotationDegrees(f2 * (-90.0F - entityLiving.getXRot())));
+                matrixStackIn.rotate(Axis.XP.rotationDegrees(f2 * (-90.0F - entityLiving.getXRot())));
             }
 
             Vec3 vector3d = entityLiving.getViewVector(partialTicks);
@@ -332,14 +332,14 @@ public class GeckoRenderPlayer extends PlayerRenderer implements GeoRenderer<Gec
             if (d0 > 0.0D && d1 > 0.0D) {
                 double d2 = (vector3d1.x * vector3d.x + vector3d1.z * vector3d.z) / Math.sqrt(d0 * d1);
                 double d3 = vector3d1.x * vector3d.z - vector3d1.z * vector3d.x;
-                matrixStackIn.mulPose(Axis.YP.rotation((float)(Math.signum(d3) * Math.acos(d2))));
+                matrixStackIn.rotate(Axis.YP.rotation((float)(Math.signum(d3) * Math.acos(d2))));
             }
         } else if (f > 0.0F) {
             float swimController = this.geoModel.getControllerValueInverted("SwimController");
             this.applyRotationsLivingRenderer(entityLiving, matrixStackIn, ageInTicks, rotationYaw, partialTicks, headYaw);
             float f3 = entityLiving.isInWater() || entityLiving.isInFluidType((fluidType, height) -> entityLiving.canSwimInFluidType(fluidType)) ? -90.0F - entityLiving.getXRot() : -90.0F;
             float f4 = Mth.lerp(f, 0.0F, f3) * swimController;
-            matrixStackIn.mulPose(Axis.XP.rotationDegrees(f4));
+            matrixStackIn.rotate(Axis.XP.rotationDegrees(f4));
             if (entityLiving.isVisuallySwimming()) {
                 matrixStackIn.translate(0.0D, -1.0D, (double)0.3F);
             }
@@ -356,7 +356,7 @@ public class GeckoRenderPlayer extends PlayerRenderer implements GeoRenderer<Gec
         Pose pose = entityLiving.getPose();
         if (pose != Pose.SLEEPING) {
             float bodyRotateAmount = this.geoModel.getControllerValueInverted("BodyRotateController");
-            matrixStackIn.mulPose(Axis.YP.rotationDegrees(180.0F - Mth.rotLerp(bodyRotateAmount, headYaw, rotationYaw)));
+            matrixStackIn.rotate(Axis.YP.rotationDegrees(180.0F - Mth.rotLerp(bodyRotateAmount, headYaw, rotationYaw)));
         }
 
         if (entityLiving.deathTime > 0) {
@@ -368,17 +368,17 @@ public class GeckoRenderPlayer extends PlayerRenderer implements GeoRenderer<Gec
 
             matrixStackIn.mulPose(Axis.ZP.rotationDegrees(f * this.getFlipDegrees(entityLiving)));
         } else if (entityLiving.isAutoSpinAttack()) {
-            matrixStackIn.mulPose(Axis.XP.rotationDegrees(-90.0F - entityLiving.getXRot()));
-            matrixStackIn.mulPose(Axis.YP.rotationDegrees(((float)entityLiving.tickCount + partialTicks) * -75.0F));
+            matrixStackIn.rotate(Axis.XP.rotationDegrees(-90.0F - entityLiving.getXRot()));
+            matrixStackIn.rotate(Axis.YP.rotationDegrees(((float)entityLiving.tickCount + partialTicks) * -75.0F));
         } else if (pose == Pose.SLEEPING) {
             Direction direction = entityLiving.getBedOrientation();
             float f1 = direction != null ? getFacingAngle(direction) : rotationYaw;
-            matrixStackIn.mulPose(Axis.YP.rotationDegrees(f1));
+            matrixStackIn.rotate(Axis.YP.rotationDegrees(f1));
             matrixStackIn.mulPose(Axis.ZP.rotationDegrees(this.getFlipDegrees(entityLiving)));
-            matrixStackIn.mulPose(Axis.YP.rotationDegrees(270.0F));
+            matrixStackIn.rotate(Axis.YP.rotationDegrees(270.0F));
         } else if (isEntityUpsideDown(entityLiving)) {
             matrixStackIn.translate(0.0F, entityLiving.getBbHeight() + 0.1F, 0.0F);
-            matrixStackIn.mulPose(Axis.ZP.rotationDegrees(180.0F));
+            matrixStackIn.rotate(Axis.ZP.rotationDegrees(180.0F));
         }
     }
 

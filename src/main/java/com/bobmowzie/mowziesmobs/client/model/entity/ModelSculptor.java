@@ -11,10 +11,10 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3d;
-import com.geckolib.animation.state.AnimationTest;
-import com.geckolib.cache.model.GeoBone;
-import com.geckolib.constant.DataTickets;
-import com.geckolib.model.data.EntityModelData;
+import com.bobmowzie.mowziesmobs.client.model.tools.geckolib.MowzieAnimationState;
+
+import com.bobmowzie.mowziesmobs.client.model.tools.geckolib.MowzieDataTickets;
+import com.bobmowzie.mowziesmobs.client.model.tools.geckolib.EntityModelData;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -44,16 +44,16 @@ public class ModelSculptor extends MowzieGeoModel<EntitySculptor> {
     }
 
     @Override
-    public void setCustomAnimations(EntitySculptor entity, long instanceId, AnimationTest<EntitySculptor> animationState) {
-        GeoBone head = this.getBone("head").get();
-        GeoBone chestJoint = this.getBone("chestJoint").get();
-        GeoBone handClosedL = this.getBone("handClosedLeft").get();
-        GeoBone handClosedR = this.getBone("handClosedRight").get();
-        GeoBone handOpenL = this.getBone("handOpenLeft").get();
-        GeoBone handOpenR = this.getBone("handOpenRight").get();
-        GeoBone backCloth = this.getBone("clothBack").get();
+    public void setCustomAnimations(EntitySculptor entity, long instanceId, MowzieAnimationState<EntitySculptor> animationState) {
+        MowzieGeoBone head = this.getBone("head").get();
+        MowzieGeoBone chestJoint = this.getBone("chestJoint").get();
+        MowzieGeoBone handClosedL = this.getBone("handClosedLeft").get();
+        MowzieGeoBone handClosedR = this.getBone("handClosedRight").get();
+        MowzieGeoBone handOpenL = this.getBone("handOpenLeft").get();
+        MowzieGeoBone handOpenR = this.getBone("handOpenRight").get();
+        MowzieGeoBone backCloth = this.getBone("clothBack").get();
 
-        EntityModelData entityData = animationState.getData(DataTickets.ENTITY_MODEL_DATA);
+        EntityModelData entityData = animationState.getData(MowzieDataTickets.ENTITY_MODEL_DATA);
         float torsoAimController = getControllerValue("torsoAimController");
         head.setRotX(head.getRotX() + entityData.headPitch() * ((float) Math.PI / 180F) * (1.0f - torsoAimController));
         head.setRotY(head.getRotY() + entityData.netHeadYaw() * ((float) Math.PI / 180F) * (1.0f - torsoAimController));
@@ -101,9 +101,9 @@ public class ModelSculptor extends MowzieGeoModel<EntitySculptor> {
         beadsDirections.put(this.getMowzieBone("bead8"), new Vec3(0, -0.25, 0.75));
         beadsDirections.put(this.getMowzieBone("bead9"), new Vec3(0, -0.25, 0.75));
 
-        GeoBone headJoint = this.getBone("headJoint").get();
+        MowzieGeoBone headJoint = this.getBone("headJoint").get();
         Vec3 headPos = new Vec3(headJoint.getPivotX(), headJoint.getPivotY(), headJoint.getPivotZ());
-        GeoBone head = this.getBone("head").get();
+        MowzieGeoBone head = this.getBone("head").get();
         Vec3 headDir = new Vec3(0, 0, -1).normalize();
         headDir = headDir.yRot(head.getRotY()).xRot(head.getRotX());
         for (Map.Entry<MowzieGeoBone, Vec3> beadDir : beadsDirections.entrySet()) {
@@ -324,7 +324,7 @@ public class ModelSculptor extends MowzieGeoModel<EntitySculptor> {
 
             for (int i = 0; i < GAUNTLET_ASSEMBLE_ORDER.length; i++) {
                 String boneName = GAUNTLET_ASSEMBLE_ORDER[i];
-                Optional<GeoBone> bone = getBone(boneName);
+                Optional<MowzieGeoBone> bone = getBone(boneName);
                 float waitForControllerValue = (float) i / (float) GAUNTLET_ASSEMBLE_ORDER.length + 0.2f;
                 if (bone.isPresent()) {
                     bone.get().setHidden(gauntletProgress < waitForControllerValue);
@@ -333,7 +333,7 @@ public class ModelSculptor extends MowzieGeoModel<EntitySculptor> {
                     System.out.println("Missing bone " + boneName);
                 }
 
-                Optional<GeoBone> boneUnparented = getBone(boneName + "Unparented");
+                Optional<MowzieGeoBone> boneUnparented = getBone(boneName + "Unparented");
                 if (boneUnparented.isPresent()) {
                     boneUnparented.get().setHidden(gauntletProgress >= waitForControllerValue || gauntletProgress < waitForControllerValue - 0.1);
                 }

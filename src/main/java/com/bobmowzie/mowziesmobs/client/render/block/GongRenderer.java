@@ -59,9 +59,9 @@ public class GongRenderer implements BlockEntityRenderer<GongBlockEntity> {
     public void render(GongBlockEntity entity, float delta, PoseStack poseStack, MultiBufferSource buffer, int packedLight, int overlay) {
         poseStack.pushPose();
         poseStack.translate(0.5, 1.485, 0.5);
-        poseStack.mulPose(MathUtils.quatFromRotationXYZ(0, 0, 180, true));
+        poseStack.rotate(MathUtils.quatFromRotationXYZ(0, 0, 180, true));
         if (entity.facing.getAxis() == Direction.Axis.X) {
-            poseStack.mulPose(MathUtils.quatFromRotationXYZ(0, 90, 0, true));
+            poseStack.rotate(MathUtils.quatFromRotationXYZ(0, 90, 0, true));
         }
 
         float f = (float)entity.ticks + delta;

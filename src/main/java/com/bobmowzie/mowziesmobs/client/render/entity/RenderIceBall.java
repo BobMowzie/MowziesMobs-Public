@@ -30,7 +30,7 @@ public class RenderIceBall extends EntityRenderer<EntityIceBall> {
     @Override
     public void render(EntityIceBall entityIn, float entityYaw, float partialTicks, PoseStack matrixStackIn, MultiBufferSource bufferIn, int packedLightIn) {
         matrixStackIn.pushPose();
-        matrixStackIn.mulPose(Axis.YN.rotation(entityYaw * (float) Math.PI / 180f));
+        matrixStackIn.rotate(Axis.YN.rotation(entityYaw * (float) Math.PI / 180f));
         matrixStackIn.translate(0, -0.5f, 0);
         VertexConsumer ivertexbuilder = bufferIn.getBuffer(RenderType.entityTranslucent(TEXTURE));
         model.setupAnim(entityIn, 0, 0, entityIn.tickCount + partialTicks, 0, 0);

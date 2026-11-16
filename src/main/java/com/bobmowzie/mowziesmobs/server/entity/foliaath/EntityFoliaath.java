@@ -162,7 +162,7 @@ public class EntityFoliaath extends MowzieLLibraryEntity implements Enemy {
         if (frame % 13 == 3 && getAnimation() != DIE_ANIMATION) {
             if (openMouth.getTimeRunning() >= 10) {
                 playSound(MMSounds.ENTITY_FOLIAATH_PANT_1.get(), 1, 1);
-            } else if (activate.getTimer() >= 25) {
+            } else if (activate.getDeltaTracker() >= 25) {
                 playSound(MMSounds.ENTITY_FOLIAATH_PANT_2.get(), 1, 1);
             }
         }
@@ -178,7 +178,7 @@ public class EntityFoliaath extends MowzieLLibraryEntity implements Enemy {
 
         prevOpenMouth = openMouthTime;
 
-        int activateTime = activate.getTimer();
+        int activateTime = activate.getDeltaTracker();
         if (!level().isClientSide()) {
             SoundEvent sound = null;
             if (prevActivate - activateTime < 0) {

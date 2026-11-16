@@ -151,15 +151,15 @@ public class BasicModelRenderer {
     public void translateRotate(PoseStack p_228307_1_) {
         p_228307_1_.translate((double)(this.rotationPointX / 16.0F), (double)(this.rotationPointY / 16.0F), (double)(this.rotationPointZ / 16.0F));
         if (this.rotateAngleZ != 0.0F) {
-            p_228307_1_.mulPose(Axis.ZP.rotation(this.rotateAngleZ));
+            p_228307_1_.rotate(Axis.ZP.rotation(this.rotateAngleZ));
         }
 
         if (this.rotateAngleY != 0.0F) {
-            p_228307_1_.mulPose(Axis.YP.rotation(this.rotateAngleY));
+            p_228307_1_.rotate(Axis.YP.rotation(this.rotateAngleY));
         }
 
         if (this.rotateAngleX != 0.0F) {
-            p_228307_1_.mulPose(Axis.XP.rotation(this.rotateAngleX));
+            p_228307_1_.rotate(Axis.XP.rotation(this.rotateAngleX));
         }
 
     }
