@@ -17,3 +17,13 @@ accessible method net/minecraft/world/level/levelgen/structure/pools/SinglePoolE
 accessible method net/minecraft/client/renderer/rendertype/RenderType create (Ljava/lang/String;Lnet/minecraft/client/renderer/rendertype/RenderSetup;)Lnet/minecraft/client/renderer/rendertype/RenderType;
 accessible field net/minecraft/client/renderer/RenderPipelines BEACON_BEAM_SNIPPET Lcom/mojang/renderpearl/api/pipeline/RenderPipeline$Snippet;
 accessible field net/minecraft/client/renderer/RenderPipelines ENERGY_SWIRL_SNIPPET Lcom/mojang/renderpearl/api/pipeline/RenderPipeline$Snippet;
+
+# Upstream entity and AI code
+accessible field net/minecraft/world/entity/LivingEntity lastHurt F
+mutable field net/minecraft/world/entity/LivingEntity lastHurt F
+accessible field net/minecraft/world/entity/player/Player hurtDir F
+mutable field net/minecraft/world/entity/player/Player hurtDir F
+accessible field net/minecraft/world/entity/ai/goal/target/HurtByTargetGoal toIgnoreAlert [Ljava/lang/Class;
+mutable field net/minecraft/world/entity/ai/goal/target/NearestAttackableTargetGoal targetConditions Lnet/minecraft/world/entity/ai/targeting/TargetingConditions;
+accessible field net/minecraft/world/entity/Entity dimensions Lnet/minecraft/world/entity/EntityDimensions;
+accessible field net/minecraft/client/renderer/GameRenderer bossOverlayWorldDarkening F

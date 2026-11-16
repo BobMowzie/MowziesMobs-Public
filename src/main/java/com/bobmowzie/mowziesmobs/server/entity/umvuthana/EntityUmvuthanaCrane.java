@@ -1,5 +1,6 @@
 package com.bobmowzie.mowziesmobs.server.entity.umvuthana;
 
+import net.minecraft.world.entity.EquipmentSlot;
 import com.bobmowzie.mowziesmobs.server.ability.AbilityHandler;
 import com.bobmowzie.mowziesmobs.server.ai.AvoidProjectilesGoal;
 import com.bobmowzie.mowziesmobs.server.ai.NearestAttackableTargetPredicateGoal;
@@ -55,7 +56,7 @@ public class EntityUmvuthanaCrane extends EntityUmvuthanaMinion {
                 if (getTarget() == target) return true;
                 if (getTarget() instanceof EntityUmvuthi) return false;
                 if (getActiveAbilityType() != null) return false;
-                ItemStack headArmorStack = ((Player) target).getInventory().armor.get(3);
+                ItemStack headArmorStack = ((Player) target).getItemBySlot(EquipmentSlot.HEAD);
                 return !(headArmorStack.getItem() instanceof UmvuthanaMask) || target == getMisbehavedPlayer();
             }
             return true;

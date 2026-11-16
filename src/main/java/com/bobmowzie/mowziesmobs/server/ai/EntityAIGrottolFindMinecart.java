@@ -64,7 +64,7 @@ public final class EntityAIGrottolFindMinecart extends Goal {
                 grottol.getNavigation().moveTo(minecart, 0.5D);
             }
         } else {
-            grottol.startRiding(minecart, true);
+            grottol.startRiding(minecart, true, true);
             if (minecart.getHurtTime() == 0) {
                 minecart.setHurtDir(-minecart.getHurtDir());
                 minecart.setHurtTime(10);

@@ -270,10 +270,10 @@ public class PlayerData implements NbtSerializable {
 
         Ability<?> iceBreathAbility = AbilityHandler.INSTANCE.getAbility(player, AbilityHandler.ICE_BREATH_ABILITY);
         if (iceBreathAbility != null && !iceBreathAbility.isUsing()) {
-            for (ItemStack stack : player.getInventory().items) {
+            for (ItemStack stack : player.getInventory().getNonEquipmentItems()) {
                 restoreIceCrystalStack(player, stack);
             }
-            for (ItemStack stack : player.getInventory().offhand) {
+            for (ItemStack stack : player.List.of(player.getOffhandItem())) {
                 restoreIceCrystalStack(player, stack);
             }
         }

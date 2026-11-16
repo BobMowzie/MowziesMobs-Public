@@ -138,10 +138,10 @@ public class TunnelingAbility extends PlayerAbility implements IGeomancyRumbler 
         AbilityData data = DataHandler.getData(getUser(), DataHandler.ABILITY_DATA);
         if (data.getActiveAbility() == null || (data.getActiveAbility().getAbilityType() != AbilityHandler.SPAWN_PILLAR_ABILITY && data.getActiveAbility().getAbilityType() != AbilityHandler.TUNNELING_ABILITY)) {
             Player player = (Player) getUser();
-            for (ItemStack stack : player.getInventory().items) {
+            for (ItemStack stack : player.getInventory().getNonEquipmentItems()) {
                 restoreGauntlet(stack);
             }
-            for (ItemStack stack : player.getInventory().offhand) {
+            for (ItemStack stack : player.List.of(player.getOffhandItem())) {
                 restoreGauntlet(stack);
             }
         }

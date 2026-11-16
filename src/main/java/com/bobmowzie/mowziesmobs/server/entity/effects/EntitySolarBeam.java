@@ -75,7 +75,6 @@ public class EntitySolarBeam extends Entity {
 
     public EntitySolarBeam(EntityType<? extends EntitySolarBeam> type, Level world) {
         super(type, world);
-        noCulling = true;
         if (world.isClientSide()) {
             attractorPos = new Vec3[] {new Vec3(0, 0, 0)};
         }
@@ -97,7 +96,7 @@ public class EntitySolarBeam extends Entity {
 
     @Override
     public PushReaction getPistonPushReaction() {
-        return PushReaction.IGNORE;
+        return PushReaction.IGNORE_ENTITY;
     }
 
     @Override

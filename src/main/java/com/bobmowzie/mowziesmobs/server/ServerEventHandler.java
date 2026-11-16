@@ -1,5 +1,6 @@
 package com.bobmowzie.mowziesmobs.server;
 
+import net.minecraft.world.entity.EquipmentSlot;
 import com.bobmowzie.mowziesmobs.MMCommon;
 import com.bobmowzie.mowziesmobs.client.particle.ParticleHandler;
 import com.bobmowzie.mowziesmobs.client.particle.ParticleVanillaCloudExtended;

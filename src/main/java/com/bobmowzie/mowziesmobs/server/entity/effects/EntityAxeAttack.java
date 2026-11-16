@@ -286,9 +286,9 @@ public class EntityAxeAttack extends EntityMagicEffect {
                     player.setSprinting(false);
                 }
 
-                if (targetEntity instanceof ServerPlayer && targetEntity.hurtMarked) {
+                if (targetEntity instanceof ServerPlayer && targetEntity.needsSync) {
                     ((ServerPlayer) targetEntity).connection.send(new ClientboundSetEntityMotionPacket(targetEntity));
-                    targetEntity.hurtMarked = false;
+                    targetEntity.needsSync = false;
                     targetEntity.setDeltaMovement(targetMovement);
                 }
 
@@ -367,14 +367,14 @@ public class EntityAxeAttack extends EntityMagicEffect {
     @Override
     protected void readAdditionalSaveData(ValueInput compound) {
         super.readAdditionalSaveData(compound);
-        setAxeStack(ItemStack.parseOptional(registryAccess(), compound.getCompoundOrEmpty("axe_stack")));
+        setAxeStack(compound.read("axe_stack", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY));
         setVertical(compound.getBooleanOr("vertical", false));
     }
 
     @Override
     protected void addAdditionalSaveData(ValueOutput compound) {
         super.addAdditionalSaveData(compound);
-        compound.put("axe_stack", getAxeStack().save(registryAccess(), new CompoundTag()));
+        compound.store("axe_stack", ItemStack.OPTIONAL_CODEC, getAxeStack());
         compound.putBoolean("vertical", getVertical());
     }
 }

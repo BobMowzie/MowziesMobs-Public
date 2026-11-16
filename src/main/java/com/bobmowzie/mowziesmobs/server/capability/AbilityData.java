@@ -124,7 +124,7 @@ public class AbilityData implements NbtSerializable {
     @Override
     public void deserializeNBT(CompoundTag nbt) {
         nbtMap.clear();
-        Set<String> keys = nbt.getAllKeys();
+        Set<String> keys = nbt.keySet();
         for (String abilityName : keys) {
             nbtMap.put(abilityName, nbt.get(abilityName));
         }

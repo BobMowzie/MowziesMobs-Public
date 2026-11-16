@@ -183,15 +183,14 @@ public class EntityUmvuthanaFollowerToPlayer extends EntityUmvuthanaFollower<Pla
     @Override
     public void readAdditionalSaveData(ValueInput compound) {
         super.readAdditionalSaveData(compound);
-        CompoundTag compoundnbt = compound.getCompoundOrEmpty("storedMask");
-        this.setStoredMask(ItemStack.parse(registryAccess(), compoundnbt).orElse(ItemStack.EMPTY));
+                this.setStoredMask(compound.read("storedMask", ItemStack.CODEC).orElse(ItemStack.EMPTY));
     }
 
     @Override
     public void addAdditionalSaveData(ValueOutput compound) {
         super.addAdditionalSaveData(compound);
         if (!this.getStoredMask().isEmpty()) {
-            compound.put("storedMask", this.getStoredMask().save(registryAccess(), new CompoundTag()));
+            if (!this.getStoredMask().isEmpty()) compound.store("storedMask", ItemStack.CODEC, this.getStoredMask());
         }
     }
 }

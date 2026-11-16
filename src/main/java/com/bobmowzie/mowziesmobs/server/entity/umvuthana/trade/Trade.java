@@ -1,5 +1,6 @@
 package com.bobmowzie.mowziesmobs.server.entity.umvuthana.trade;
 
+import net.minecraft.nbt.NbtOps;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.RegistryAccess;
@@ -51,15 +52,15 @@ public record Trade(ItemStack input, ItemStack output, int weight) {
 
     public CompoundTag serialize(RegistryAccess access) {
         CompoundTag compound = new CompoundTag();
-        compound.put("input", input.save(access, new CompoundTag()));
-        compound.put("output", output.save(access, new CompoundTag()));
+        compound.store("input", ItemStack.OPTIONAL_CODEC, access.createSerializationContext(NbtOps.INSTANCE), input);
+        compound.store("output", ItemStack.OPTIONAL_CODEC, access.createSerializationContext(NbtOps.INSTANCE), output);
         compound.putInt("weight", weight);
         return compound;
     }
 
     public static Trade deserialize(RegistryAccess access, CompoundTag compound) {
-        ItemStack input = ItemStack.parseOptional(access, compound.getCompoundOrEmpty("input"));
-        ItemStack output = ItemStack.parseOptional(access, compound.getCompoundOrEmpty("output"));
+        ItemStack input = compound.read("input", ItemStack.OPTIONAL_CODEC, access.createSerializationContext(NbtOps.INSTANCE)).orElse(ItemStack.EMPTY);
+        ItemStack output = compound.read("output", ItemStack.OPTIONAL_CODEC, access.createSerializationContext(NbtOps.INSTANCE)).orElse(ItemStack.EMPTY);
         int weight = compound.getIntOr("weight", 0);
         if (input.isEmpty() || output.isEmpty() || weight < 1) {
             return null;

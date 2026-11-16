@@ -185,7 +185,7 @@ public class ClientEventHandler {
             entity.setXRot(entity.xRotO = data.getFrozenPitch());
             entity.yHeadRot = entity.yHeadRotO = data.getFrozenYawHead();
             entity.yBodyRot = entity.yBodyRotO = data.getFrozenRenderYawOffset();
-            entity.attackAnim = entity.oAttackAnim = data.getFrozenSwingProgress();
+            entity.getSwingAnimation(1.0F) = entity.oAttackAnim = data.getFrozenSwingProgress();
             entity.walkAnimation.setSpeed(0);
             entity.walkAnimation.update(0, 0);
             entity.setShiftKeyDown(false);

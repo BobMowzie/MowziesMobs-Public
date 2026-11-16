@@ -168,7 +168,7 @@ public class EntityNaga extends MowzieLLibraryEntity implements RangedAttackMob,
         this.goalSelector.addGoal(6, new RandomLookAroundGoal(this));
         this.goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 8.0F));
         this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
-        this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<Player>(this, Player.class, 0, true, true, target -> target.blockPosition().closerThan(getHomePosition(), getHomeRadius())) {
+        this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<Player>(this, Player.class, 0, true, true, (target, level) -> target.blockPosition().closerThan(getHomePosition(), getHomeRadius())) {
             @Override
             public boolean canContinueToUse() {
                 return super.canContinueToUse() && getTarget() != null && getTarget().blockPosition().closerThan(getHomePosition(), getHomeRadius()) && getAnimation() == NO_ANIMATION;

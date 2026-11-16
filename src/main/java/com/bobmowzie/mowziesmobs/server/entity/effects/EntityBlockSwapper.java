@@ -163,7 +163,7 @@ public class EntityBlockSwapper extends Entity {
     @Override
     public void addAdditionalSaveData(ValueOutput compound) {
         BlockState blockState = getEntityData().get(ORIG_BLOCK_STATE);
-        compound.put("block", NbtUtils.writeBlockState(blockState));
+        compound.store("block", BlockState.CODEC, blockState);
         compound.putInt("restoreTime", getRestoreTime());
         compound.putInt("storePosX", getStorePos().getX());
         compound.putInt("storePosY", getStorePos().getY());
@@ -172,9 +172,9 @@ public class EntityBlockSwapper extends Entity {
 
     @Override
     public void readAdditionalSaveData(ValueInput compound) {
-        Tag blockNBT = compound.get("block");
-        if (blockNBT != null) {
-            BlockState blockState = NbtUtils.readBlockState(this.level().holderLookup(Registries.BLOCK), (CompoundTag) blockNBT);
+        Optional<BlockState> blockNBT = compound.read("block", BlockState.CODEC);
+        if (blockNBT.isPresent()) {
+            BlockState blockState = blockNBT.get();
             setOrigBlock(blockState);
         }
         setRestoreTime(compound.getIntOr("restoreTime", 0));
@@ -438,7 +438,7 @@ public class EntityBlockSwapper extends Entity {
                 for (int j = 0; j < radius * 2; j++) {
                     for (int k = 0; k < height; k++) {
                         BlockState block = origStates[k][i][j];
-                        if (block != null) compound.put("block_" + i + "_" + j + "_" + k, NbtUtils.writeBlockState(block));
+                        if (block != null) compound.store("block_" + i + "_" + j + "_" + k, BlockState.CODEC, block);
                     }
                 }
             }
@@ -455,9 +455,9 @@ public class EntityBlockSwapper extends Entity {
             for (int i = 0; i < radius * 2; i++) {
                 for (int j = 0; j < radius * 2; j++) {
                     for (int k = 0; k < height; k++) {
-                        Tag blockNBT = compound.get("block_" + i + "_" + j + "_" + k);
-                        if (blockNBT != null) {
-                            BlockState blockState = NbtUtils.readBlockState(this.level().holderLookup(Registries.BLOCK), (CompoundTag) blockNBT);
+                        Optional<BlockState> blockNBT = compound.read("block_" + i + "_" + j + "_" + k, BlockState.CODEC);
+                        if (blockNBT.isPresent()) {
+                            BlockState blockState = blockNBT.get();
                             origStates[k][i][j] = blockState;
                         }
                     }

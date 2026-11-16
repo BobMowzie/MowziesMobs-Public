@@ -342,7 +342,7 @@ public class EntityWroughtnaut extends MowzieLLibraryEntity implements Enemy {
 
     @Override
     public PushReaction getPistonPushReaction() {
-        return PushReaction.IGNORE;
+        return PushReaction.IGNORE_ENTITY;
     }
 
     private boolean isAtRestPos() {
@@ -582,7 +582,7 @@ public class EntityWroughtnaut extends MowzieLLibraryEntity implements Enemy {
     public void addAdditionalSaveData(@NotNull ValueOutput compound) {
         super.addAdditionalSaveData(compound);
         Optional<BlockPos> restPos = getRestPos();
-        restPos.ifPresent(pos -> compound.put("restPos", NbtUtils.writeBlockPos(pos)));
+        restPos.ifPresent(pos -> compound.store("restPos", BlockPos.CODEC, pos));
         compound.putBoolean("active", isActive());
         compound.putBoolean("alwaysActive", isAlwaysActive());
     }
@@ -590,7 +590,7 @@ public class EntityWroughtnaut extends MowzieLLibraryEntity implements Enemy {
     @Override
     public void readAdditionalSaveData(@NotNull ValueInput compound) {
         super.readAdditionalSaveData(compound);
-        NbtUtils.readBlockPos(compound, "restPos").ifPresent(this::setRestPos);
+        compound.read("restPos", BlockPos.CODEC).ifPresent(this::setRestPos);
         setActive(compound.getBooleanOr("active", false));
         active = isActive();
         setAlwaysActive(compound.getBooleanOr("alwaysActive", false));

@@ -1,5 +1,6 @@
 package com.bobmowzie.mowziesmobs.server.inventory;
 
+import net.minecraft.util.Prediction;
 import com.bobmowzie.mowziesmobs.server.entity.MowzieEntity;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
@@ -101,7 +102,7 @@ public abstract class ContainerTradeBase extends AbstractContainerMenu {
             } else if (player instanceof ServerPlayer) {
                 ItemStack stack = inventory.removeItemNoUpdate(0);
                 if (stack != ItemStack.EMPTY) {
-                    player.getInventory().placeItemBackInInventory(stack);
+                    player.getInventory().placeItemBackInInventory(stack, Prediction.SERVER_ONLY);
                 }
             }
         }

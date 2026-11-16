@@ -385,7 +385,7 @@ public class EntitySculptor extends MowzieGeckoEntity {
 
     @Override
     public PushReaction getPistonPushReaction() {
-        return PushReaction.IGNORE;
+        return PushReaction.IGNORE_ENTITY;
     }
 
     public void setDesires(ItemStack stack) {
@@ -1077,7 +1077,7 @@ public class EntitySculptor extends MowzieGeckoEntity {
 
         @Override
         public void start() {
-            getUser().setInvulnerable(true);
+            getUser().setPermanentlyInvulnerable(true);
             if (getUser().testingPlayer != null) {
                 List<EntityBoulderSculptor> platforms = getUser().level().getEntitiesOfClass(EntityBoulderSculptor.class, getUser().testingPlayer.getBoundingBox().expandTowards(0, -6, 0));
                 if (!platforms.isEmpty()) {

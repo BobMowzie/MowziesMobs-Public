@@ -174,8 +174,8 @@ public class FrozenData implements NbtSerializable {
             frozenWalkAnimSpeed = entity.walkAnimation.speed();
             frozenWalkAnimPosition = entity.walkAnimation.position();
             frozenRenderYawOffset = entity.yBodyRot;
-            frozenSwingProgress = entity.attackAnim;
-            entity.startRiding(frozenController, true);
+            frozenSwingProgress = entity.getSwingAnimation(1.0F);
+            entity.startRiding(frozenController, true, true);
             entity.stopUsingItem();
 
             if (entity instanceof Mob) {

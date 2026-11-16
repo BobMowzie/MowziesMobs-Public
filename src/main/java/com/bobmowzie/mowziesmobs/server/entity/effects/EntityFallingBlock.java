@@ -1,5 +1,6 @@
 package com.bobmowzie.mowziesmobs.server.entity.effects;
 
+import java.util.Optional;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.core.registries.Registries;
@@ -98,9 +99,9 @@ public class EntityFallingBlock extends Entity {
 
     @Override
     protected void readAdditionalSaveData(ValueInput compound) {
-        Tag blockStateCompound = compound.get("block");
-        if (blockStateCompound != null) {
-            BlockState blockState = NbtUtils.readBlockState(this.level().holderLookup(Registries.BLOCK), (CompoundTag) blockStateCompound);
+        Optional<BlockState> blockStateCompound = compound.read("block", BlockState.CODEC);
+        if (blockStateCompound.isPresent()) {
+            BlockState blockState = blockStateCompound.get();
             setBlock(blockState);
         }
         setDuration(compound.getIntOr("duration", 0));
@@ -113,7 +114,7 @@ public class EntityFallingBlock extends Entity {
     @Override
     protected void addAdditionalSaveData(ValueOutput compound) {
         BlockState blockState = getBlock();
-        if (blockState != null) compound.put("block", NbtUtils.writeBlockState(blockState));
+        if (blockState != null) compound.store("block", BlockState.CODEC, blockState);
         compound.putInt("duration", getDuration());
         compound.putInt("ticksExisted", tickCount);
         compound.putString("mode", getEntityData().get(MODE));

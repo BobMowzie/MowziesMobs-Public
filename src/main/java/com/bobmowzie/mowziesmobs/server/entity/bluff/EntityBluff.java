@@ -335,7 +335,7 @@ public class EntityBluff extends MowzieGeckoEntity {
                 fallSpeed -= 2;
                 fallSpeed = Math.max(fallSpeed, -7);
                 getUser().setDeltaMovement(0, fallSpeed, 0);
-                getUser().hasImpulse = true;
+                getUser().needsSync = true;
             }
             if (getCurrentSection().sectionType == AbilitySection.AbilitySectionType.MISC) {
                 if (getUser().onGround()) {

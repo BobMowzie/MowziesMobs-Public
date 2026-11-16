@@ -156,7 +156,7 @@ public abstract class EntityGeomancyBase extends EntityMagicEffect implements Ge
 
     @Override
     public PushReaction getPistonPushReaction() {
-        return PushReaction.IGNORE;
+        return PushReaction.IGNORE_ENTITY;
     }
 
     @Override
@@ -276,7 +276,7 @@ public abstract class EntityGeomancyBase extends EntityMagicEffect implements Ge
     public void addAdditionalSaveData(ValueOutput compound) {
         super.addAdditionalSaveData(compound);
         BlockState blockState = getBlock();
-        if (blockState != null) compound.put("block", NbtUtils.writeBlockState(blockState));
+        if (blockState != null) compound.store("block", BlockState.CODEC, blockState);
         if (doRemoveTimer()) compound.putInt("deathTime", getDeathTime());
         compound.putInt("tier", getTier().ordinal());
     }
@@ -284,9 +284,9 @@ public abstract class EntityGeomancyBase extends EntityMagicEffect implements Ge
     @Override
     public void readAdditionalSaveData(ValueInput compound) {
         super.readAdditionalSaveData(compound);
-        Tag blockStateCompound = compound.get("block");
-        if (blockStateCompound != null) {
-            BlockState blockState = NbtUtils.readBlockState(this.level().holderLookup(Registries.BLOCK), (CompoundTag) blockStateCompound);
+        Optional<BlockState> blockStateCompound = compound.read("block", BlockState.CODEC);
+        if (blockStateCompound.isPresent()) {
+            BlockState blockState = blockStateCompound.get();
             setBlock(blockState);
         }
         if (compound.contains("deathTime")) {

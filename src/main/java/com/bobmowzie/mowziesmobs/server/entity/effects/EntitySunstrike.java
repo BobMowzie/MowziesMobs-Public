@@ -57,7 +57,6 @@ public class EntitySunstrike extends Entity implements IEntityWithComplexSpawn {
 
     public EntitySunstrike(EntityType<? extends EntitySunstrike> type, Level world) {
         super(type, world);
-        noCulling = true;
     }
 
     public EntitySunstrike(EntityType<? extends EntitySunstrike> type, Level world, LivingEntity caster, int x, int y, int z) {

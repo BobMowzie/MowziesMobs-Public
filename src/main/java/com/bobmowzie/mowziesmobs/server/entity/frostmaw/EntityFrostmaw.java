@@ -257,7 +257,7 @@ public class EntityFrostmaw extends MowzieLLibraryEntity implements Enemy {
 
     @Override
     public PushReaction getPistonPushReaction() {
-        return PushReaction.IGNORE;
+        return PushReaction.IGNORE_ENTITY;
     }
 
     @Override
@@ -543,7 +543,7 @@ public class EntityFrostmaw extends MowzieLLibraryEntity implements Enemy {
                         }
 
                         if (player instanceof ServerPlayer serverPlayer) {
-                            AdvancementHandler.STEAL_ICE_CRYSTAL_TRIGGER.value().trigger(serverPlayer);
+                            AdvancementHandler.STEAL_ICE_CRYSTAL_TRIGGER.get().trigger(serverPlayer);
                         }
 
                         break;
@@ -628,7 +628,7 @@ public class EntityFrostmaw extends MowzieLLibraryEntity implements Enemy {
     }
 
     private static boolean isInventoryFull(Inventory inventory) {
-        for(ItemStack itemstack : inventory.items) {
+        for(ItemStack itemstack : inventory.getNonEquipmentItems()) {
             if (itemstack.isEmpty()) {
                 return false;
             }

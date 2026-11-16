@@ -1,5 +1,6 @@
 package com.bobmowzie.mowziesmobs.server.entity.umvuthana;
 
+import net.minecraft.world.entity.EquipmentSlot;
 import com.bobmowzie.mowziesmobs.platform.MMDataSerializers;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.world.level.storage.ValueInput;
@@ -106,10 +107,10 @@ public class EntityUmvuthanaMinion extends EntityUmvuthana implements LeaderSuns
     @Override
     protected void registerTargetGoals() {
         targetSelector.addGoal(3, new UmvuthanaHurtByTargetAI(this, true));
-        this.targetSelector.addGoal(4, new NearestAttackableTargetGoal<Player>(this, Player.class, 0, true, true, target -> {
+        this.targetSelector.addGoal(4, new NearestAttackableTargetGoal<Player>(this, Player.class, 0, true, true, (target, level) -> {
             if (target instanceof Player) {
                 if (this.level().getDifficulty() == Difficulty.PEACEFUL) return false;
-                ItemStack headArmorStack = ((Player) target).getInventory().armor.get(3);
+                ItemStack headArmorStack = ((Player) target).getItemBySlot(EquipmentSlot.HEAD);
                 return !(headArmorStack.getItem() instanceof UmvuthanaMask) || target == getMisbehavedPlayer();
             }
             return true;
@@ -241,9 +242,9 @@ public class EntityUmvuthanaMinion extends EntityUmvuthana implements LeaderSuns
     @Override
     public void addAdditionalSaveData(ValueOutput compound) {
         super.addAdditionalSaveData(compound);
-        compound.put("tradeStore", tradeStore.serialize(registryAccess()));
+        compound.store("tradeStore", CompoundTag.CODEC, tradeStore.serialize(registryAccess()));
         if (isOfferingTrade()) {
-            compound.put("offeringTrade", getOfferingTrade().serialize(registryAccess()));
+            compound.store("offeringTrade", CompoundTag.CODEC, getOfferingTrade().serialize(registryAccess()));
         }
         compound.putInt("timeOffering", timeOffering);
         compound.putInt("HomePosX", this.getHomePosition().getX());
@@ -259,8 +260,8 @@ public class EntityUmvuthanaMinion extends EntityUmvuthana implements LeaderSuns
     @Override
     public void readAdditionalSaveData(ValueInput compound) {
         super.readAdditionalSaveData(compound);
-        tradeStore = TradeStore.deserialize(registryAccess(), compound.getCompoundOrEmpty("tradeStore"));
-        setOfferingTrade(Trade.deserialize(registryAccess(), compound.getCompoundOrEmpty("offeringTrade")));
+        tradeStore = TradeStore.deserialize(registryAccess(), compound.read("tradeStore", CompoundTag.CODEC).orElseGet(CompoundTag::new));
+        setOfferingTrade(Trade.deserialize(registryAccess(), compound.read("offeringTrade", CompoundTag.CODEC).orElseGet(CompoundTag::new)));
         timeOffering = compound.getIntOr("timeOffering", 0);
         int i = compound.getIntOr("HomePosX", 0);
         int j = compound.getIntOr("HomePosY", 0);

@@ -53,7 +53,7 @@ public abstract class EntityMagicEffect extends Entity implements ILinkedEntity 
 
     @Override
     public PushReaction getPistonPushReaction() {
-        return PushReaction.IGNORE;
+        return PushReaction.IGNORE_ENTITY;
     }
 
     @Override
