@@ -1,5 +1,12 @@
 package com.bobmowzie.mowziesmobs.client.render.entity;
 
+import com.bobmowzie.mowziesmobs.client.render.entity.layer.MowzieGeoLayer;
+import com.bobmowzie.mowziesmobs.server.entity.MowzieGeckoEntity;
+import com.geckolib.renderer.base.RenderPassInfo;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+
 import com.bobmowzie.mowziesmobs.MMCommon;
 import com.bobmowzie.mowziesmobs.server.capability.DataHandler;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -56,17 +63,16 @@ public class FrozenRenderHandler {
         }
     }
 
-    public static class GeckoLayerFrozen<T extends LivingEntity & GeoEntity> extends GeoRenderLayer<T> {
+    public static class GeckoLayerFrozen<T extends MowzieGeckoEntity> extends MowzieGeoLayer<T> {
 
-        public GeckoLayerFrozen(GeoRenderer<T> entityRendererIn, EntityRendererProvider.Context context) {
+        public GeckoLayerFrozen(GeoRenderer<T, Void, LivingEntityRenderState> entityRendererIn, EntityRendererProvider.Context context) {
             super(entityRendererIn);
         }
 
         @Override
-        public void render(PoseStack poseStack, T animatable, BakedGeoModel bakedModel, RenderType renderType, MultiBufferSource bufferSource, VertexConsumer buffer, float partialTick, int packedLight, int packedOverlay) {
+        protected void submit(RenderPassInfo<LivingEntityRenderState> renderPassInfo, SubmitNodeCollector renderTasks, T animatable, float partialTick) {
             if (DataHandler.getData(animatable, DataHandler.FROZEN_DATA).getFrozen()) {
-                RenderType frozenRenderType = RenderType.entityTranslucent(FROZEN_TEXTURE);
-                getRenderer().reRender(getDefaultBakedModel(animatable), poseStack, bufferSource, animatable, renderType, bufferSource.getBuffer(frozenRenderType), partialTick, packedLight, OverlayTexture.NO_OVERLAY, -1);
+                reRender(renderPassInfo, renderTasks, RenderTypes.entityTranslucent(FROZEN_TEXTURE), renderPassInfo.packedLight(), OverlayTexture.NO_OVERLAY, -1);
             }
         }
     }

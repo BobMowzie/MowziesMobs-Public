@@ -240,7 +240,7 @@ public class ModelSculptor extends MowzieGeoModel<EntitySculptor> {
         backItem.setScale(1.2f);
     }
 
-    private void idleAnim(EntitySculptor entity, AnimationTest<?> animationState) {
+    private void idleAnim(EntitySculptor entity, MowzieAnimationState<?> animationState) {
         float frame = entity.frame + animationState.renderState().getPartialTick();
 
         MowzieGeoBone eyebrowRight = this.getMowzieBone("eyebrowRight");

@@ -1,5 +1,6 @@
 package com.bobmowzie.mowziesmobs.server.entity.elokosa;
 
+import com.bobmowzie.mowziesmobs.platform.MoonPhases;
 import com.geckolib.animation.object.LoopType;
 import com.bobmowzie.mowziesmobs.client.model.tools.dynamics.GeckoDynamicChain;
 import com.bobmowzie.mowziesmobs.client.model.tools.geckolib.MowzieAnimationController;
@@ -526,7 +527,7 @@ public abstract class EntityElokosa extends MowzieGeckoEntity implements Enemy {
 
             // Curse status effect
             boolean isDay = isDayTime(level());
-            boolean isNewMoon = level().getMoonPhase() == 4;
+            boolean isNewMoon = MoonPhases.of(level()) == 4;
             if (!isDay && !isNewMoon) {
                 addEffect(new MobEffectInstance(EffectHandler.MOONS_CURSE, 10, 0, false, false));
             }
@@ -972,7 +973,7 @@ public abstract class EntityElokosa extends MowzieGeckoEntity implements Enemy {
     @Override
     public @org.jetbrains.annotations.Nullable SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, EntitySpawnReason spawnType, @org.jetbrains.annotations.Nullable SpawnGroupData spawnGroupData) {
         boolean isDay = isDayTime(level());;
-        boolean isNewMoon = level().getMoonPhase() == 4;
+        boolean isNewMoon = MoonPhases.of(level()) == 4;
         if (!isDay && !isNewMoon) {
             addEffect(new MobEffectInstance(EffectHandler.MOONS_CURSE, 10, 0, false, false));
         }

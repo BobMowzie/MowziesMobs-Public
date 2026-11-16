@@ -1,26 +1,22 @@
 package com.bobmowzie.mowziesmobs.client.render.entity.layer;
 
+import com.bobmowzie.mowziesmobs.platform.MoonPhases;
 import com.bobmowzie.mowziesmobs.MMCommon;
 import com.bobmowzie.mowziesmobs.server.entity.elokosa.EntityElokosa;
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.resources.Identifier;
-import net.minecraft.util.FastColor;
-import org.jetbrains.annotations.Nullable;
-import com.geckolib.cache.model.BakedGeoModel;
 import com.geckolib.renderer.base.GeoRenderer;
-import com.geckolib.renderer.layer.GeoRenderLayer;
+import com.geckolib.renderer.base.RenderPassInfo;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.resources.Identifier;
 
-public class ElokosaHandSymbolGeoLayer extends GeoRenderLayer<EntityElokosa> {
-    public ElokosaHandSymbolGeoLayer(GeoRenderer<EntityElokosa> entityRendererIn) {
+public class ElokosaHandSymbolGeoLayer extends MowzieGeoLayer<EntityElokosa> {
+    public ElokosaHandSymbolGeoLayer(GeoRenderer<EntityElokosa, Void, LivingEntityRenderState> entityRendererIn) {
         super(entityRendererIn);
     }
 
-    @Override
-    protected Identifier getTextureResource(EntityElokosa animatable) {
-        return switch (animatable.level().getMoonPhase()) {
+    private static Identifier getTexture(EntityElokosa animatable) {
+        return switch (MoonPhases.of(animatable.level())) {
             case 0 -> MMCommon.resource("textures/entity/elokosa_paw_full.png");
             case 1, 7 -> MMCommon.resource("textures/entity/elokosa_paw_gibbous.png");
             case 2, 6 -> MMCommon.resource("textures/entity/elokosa_paw_half.png");
@@ -29,10 +25,7 @@ public class ElokosaHandSymbolGeoLayer extends GeoRenderLayer<EntityElokosa> {
     }
 
     @Override
-    public void render(PoseStack poseStack, EntityElokosa animatable, BakedGeoModel bakedModel, @Nullable RenderType renderType, MultiBufferSource bufferSource, @Nullable VertexConsumer buffer, float partialTick, int packedLight, int packedOverlay) {
-        RenderType renderTypeTranslucent = RenderType.entityTranslucent(getTextureResource(animatable));
-        getRenderer().reRender(getDefaultBakedModel(animatable), poseStack, bufferSource, animatable, renderTypeTranslucent,
-                bufferSource.getBuffer(renderTypeTranslucent), partialTick, packedLight, packedOverlay,
-                FastColor.ARGB32.colorFromFloat(1, 1, 1, 1f));
+    protected void submit(RenderPassInfo<LivingEntityRenderState> renderPassInfo, SubmitNodeCollector renderTasks, EntityElokosa animatable, float partialTick) {
+        reRender(renderPassInfo, renderTasks, RenderTypes.entityTranslucent(getTexture(animatable)), renderPassInfo.packedLight(), renderPassInfo.packedOverlay(), -1);
     }
 }

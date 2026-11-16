@@ -1,26 +1,24 @@
 package com.bobmowzie.mowziesmobs.client.render.entity.layer;
 
+import com.bobmowzie.mowziesmobs.client.model.tools.geckolib.MowzieGeoBone;
+import com.bobmowzie.mowziesmobs.client.model.tools.geckolib.MowzieGeoModel;
 import com.bobmowzie.mowziesmobs.client.render.entity.RenderUmvuthi;
 import com.bobmowzie.mowziesmobs.server.entity.umvuthana.EntityUmvuthi;
+import com.geckolib.renderer.base.GeoRenderer;
+import com.geckolib.renderer.base.RenderPassInfo;
 import com.ilexiconn.llibrary.client.util.ClientUtils;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
-import com.geckolib.cache.model.BakedGeoModel;
-import com.geckolib.cache.model.GeoBone;
-import com.geckolib.renderer.base.GeoRenderer;
-import com.geckolib.renderer.layer.GeoRenderLayer;
-import com.geckolib.util.RenderUtil;
 
-public class UmvuthiSunLayer extends GeoRenderLayer<EntityUmvuthi> {
-    protected Matrix4f dispatchedMat = new Matrix4f();
-    protected Matrix4f renderEarlyMat = new Matrix4f();
+public class UmvuthiSunLayer extends MowzieGeoLayer<EntityUmvuthi> {
     private final Vec3 v1 = new Vec3(-2,1,-1);
     private final Vec3 v2 = new Vec3(0,1,-1);
     private final Vec3 v3 = new Vec3(-1,0,1);
@@ -136,42 +134,30 @@ public class UmvuthiSunLayer extends GeoRenderLayer<EntityUmvuthi> {
             v6,
     };
 
-    public UmvuthiSunLayer(GeoRenderer<EntityUmvuthi> entityRendererIn) {
+    public UmvuthiSunLayer(GeoRenderer<EntityUmvuthi, Void, LivingEntityRenderState> entityRendererIn) {
         super(entityRendererIn);
     }
 
     @Override
-    public void renderForBone(PoseStack poseStack, EntityUmvuthi umvuthi, GeoBone bone, RenderType renderType, MultiBufferSource bufferSource, VertexConsumer buffer, float partialTicks, int packedLight, int packedOverlay) {
-        super.renderForBone(poseStack, umvuthi, bone, renderType, bufferSource, buffer, partialTicks, packedLight, packedOverlay);
-        if (umvuthi.shouldRenderSun()) {
-            if (bone.isHidden()) return;
-            poseStack.pushPose();
-            RenderUtil.translateToPivotPoint(poseStack, bone);
-            if (bone.getName().equals("sun_render")) {
-                poseStack.translate(0.06d, 0d, -0.0d);
-                poseStack.scale(0.06f, 0.06f, 0.06f);
-                VertexConsumer ivertexbuilder = bufferSource.getBuffer(RenderType.entityTranslucent(RenderUmvuthi.SUN, true));
-                PoseStack.Pose matrixstack$entry = poseStack.last();
-                Matrix4f matrix4f = matrixstack$entry.pose();
-                Matrix3f matrix3f = matrixstack$entry.normal();
+    protected void submit(RenderPassInfo<LivingEntityRenderState> renderPassInfo, SubmitNodeCollector renderTasks, EntityUmvuthi umvuthi, float partialTicks) {
+        if (!umvuthi.shouldRenderSun()) return;
+        MowzieGeoBone bone = ((MowzieGeoModel<EntityUmvuthi>) getGeoModel()).getMowzieBone("sun_render");
+        if (bone == null || bone.isHidden()) return;
+        PoseStack poseStack = new PoseStack();
+        poseStack.last().pose().set(bone.getPose());
+        poseStack.last().normal().set(new Matrix3f(bone.getPose()).normal());
+        poseStack.translate(0.06d, 0d, -0.0d);
+        poseStack.scale(0.06f, 0.06f, 0.06f);
 
-                // Blend the sun back to full size after supernova
-                float scaleMult = 1f;
-                if (umvuthi.getActiveAbilityType() == EntityUmvuthi.SUPERNOVA_ABILITY && umvuthi.getActiveAbility().getTicksInUse() > 90) {
-                    scaleMult = (umvuthi.getActiveAbility().getTicksInUse() + partialTicks - 90f) / 10f;
-                    scaleMult = Mth.clamp(scaleMult, 0f, 1f);
-                }
-
-                drawSun(matrix4f, matrix3f, ivertexbuilder, umvuthi.tickCount + partialTicks, scaleMult);
-            }
-            bufferSource.getBuffer(renderType);
-            poseStack.popPose();
+        // Blend the sun back to full size after supernova
+        float scaleMult = 1f;
+        if (umvuthi.getActiveAbilityType() == EntityUmvuthi.SUPERNOVA_ABILITY && umvuthi.getActiveAbility().getTicksInUse() > 90) {
+            scaleMult = (umvuthi.getActiveAbility().getTicksInUse() + partialTicks - 90f) / 10f;
+            scaleMult = Mth.clamp(scaleMult, 0f, 1f);
         }
-    }
-
-    @Override
-    public void render(PoseStack poseStack, EntityUmvuthi entityLivingBaseIn, BakedGeoModel bakedModel, RenderType renderType, MultiBufferSource bufferIn, VertexConsumer buffer, float partialTicks, int packedLight, int packedOverlay) {
-
+        float finalScaleMult = scaleMult;
+        float time = umvuthi.tickCount + partialTicks;
+        renderTasks.submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(RenderUmvuthi.SUN, true), (pose, ivertexbuilder) -> drawSun(pose.pose(), pose.normal(), ivertexbuilder, time, finalScaleMult));
     }
 
     private void drawSun(Matrix4f matrix4f, Matrix3f matrix3f, VertexConsumer builder, float time, float scaleMultiplier) {

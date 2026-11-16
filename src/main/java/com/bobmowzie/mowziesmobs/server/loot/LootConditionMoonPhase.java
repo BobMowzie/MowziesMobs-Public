@@ -1,5 +1,6 @@
 package com.bobmowzie.mowziesmobs.server.loot;
 
+import com.bobmowzie.mowziesmobs.platform.MoonPhases;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -25,7 +26,7 @@ public record LootConditionMoonPhase(Integer value) implements LootItemCondition
 
     public boolean test(LootContext context) {
         ServerLevel serverlevel = context.getLevel();
-        int i = serverlevel.getMoonPhase();
+        int i = MoonPhases.of(serverlevel);
         return this.value == i;
     }
 

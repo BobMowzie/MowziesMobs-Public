@@ -11,7 +11,9 @@ import com.ilexiconn.llibrary.client.util.ClientUtils;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -19,7 +21,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
-import org.joml.Quaternionf;
 import org.joml.Vector3d;
 
 public class RenderUmvuthi extends MowzieGeoEntityRenderer<EntityUmvuthi> {
@@ -29,8 +30,6 @@ public class RenderUmvuthi extends MowzieGeoEntityRenderer<EntityUmvuthi> {
     public static final float BURST_RADIUS = 3.5f;
     public static final int BURST_FRAME_COUNT = 10;
     public static final int BURST_START_FRAME = 12;
-    private MultiBufferSource source;
-    private EntityUmvuthi entity;
 
 
     public RenderUmvuthi(EntityRendererProvider.Context mgr) {
@@ -43,26 +42,18 @@ public class RenderUmvuthi extends MowzieGeoEntityRenderer<EntityUmvuthi> {
     }
 
     @Override
-    public Identifier getTextureLocation(EntityUmvuthi entity) {
-        return this.getMowzieGeoModel().getTextureResource(entity);
-    }
-
-    @Override
-    public void render(EntityUmvuthi umvuthi, float entityYaw, float delta, PoseStack matrixStackIn, MultiBufferSource bufferIn, int packedLightIn) {
-        source = bufferIn;
-        this.entity = umvuthi;
+    public void submit(LivingEntityRenderState renderState, PoseStack matrixStackIn, SubmitNodeCollector renderTasks, CameraRenderState cameraState) {
+        EntityUmvuthi umvuthi = entityOf(renderState);
+        float delta = renderState.getPartialTick();
+        int packedLightIn = renderState.lightCoords;
         if (!umvuthi.isInvisible()) {
             if (umvuthi.getActiveAbilityType() == EntityUmvuthi.SOLAR_FLARE_ABILITY && umvuthi.getActiveAbility().getTicksInUse() > BURST_START_FRAME && umvuthi.getActiveAbility().getTicksInUse() < BURST_START_FRAME + BURST_FRAME_COUNT - 1) {
                 matrixStackIn.pushPose();
-                Quaternionf quat = this.entityRenderDispatcher.cameraOrientation();
-                matrixStackIn.rotate(quat);
+                matrixStackIn.rotate(cameraState.orientation);
                 matrixStackIn.translate(0, 1, 0);
                 matrixStackIn.scale(0.8f, 0.8f, 0.8f);
-                VertexConsumer ivertexbuilder = bufferIn.getBuffer(MMRenderType.getSolarFlare(RenderSunstrike.TEXTURE));
-                PoseStack.Pose matrixstack$entry = matrixStackIn.last();
-                Matrix4f matrix4f = matrixstack$entry.pose();
-                Matrix3f matrix3f = matrixstack$entry.normal();
-                drawBurst(matrix4f, matrix3f, ivertexbuilder, umvuthi.getActiveAbility().getTicksInUse() - BURST_START_FRAME + delta, packedLightIn);
+                float tick = umvuthi.getActiveAbility().getTicksInUse() - BURST_START_FRAME + delta;
+                renderTasks.submitCustomGeometry(matrixStackIn, MMRenderType.getSolarFlare(RenderSunstrike.TEXTURE), (pose, ivertexbuilder) -> drawBurst(pose.pose(), pose.normal(), ivertexbuilder, tick, packedLightIn));
                 matrixStackIn.popPose();
             }
         }
@@ -75,12 +66,12 @@ public class RenderUmvuthi extends MowzieGeoEntityRenderer<EntityUmvuthi> {
 //        Matrix3f matrix3f = matrixstack$entry.normal();
 //        drawSun(matrix4f, matrix3f, ivertexbuilder, packedLightIn);
 //        matrixStackIn.popPose();
-        super.render(umvuthi, entityYaw, delta, matrixStackIn, bufferIn, packedLightIn);
+        super.submit(renderState, matrixStackIn, renderTasks, cameraState);
     }
 
     @Override
-    public void renderUpdates(EntityUmvuthi umvuthi, float entityYaw, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight) {
-        super.renderUpdates(entity, entityYaw, partialTick, poseStack, bufferSource, packedLight);
+    public void renderUpdates(EntityUmvuthi umvuthi, float partialTick) {
+        super.renderUpdates(umvuthi, partialTick);
         MowzieGeoBone sunRender = getMowzieGeoModel().getMowzieBone("sun_render");
         Vector3d sunRenderPos = sunRender.getWorldPosition();
         if (umvuthi.headPos != null && umvuthi.headPos.length > 0)
@@ -110,8 +101,8 @@ public class RenderUmvuthi extends MowzieGeoEntityRenderer<EntityUmvuthi> {
     }
 
     @Override
-    public boolean shouldRender(EntityUmvuthi umvuthi, Frustum frustum, double p_114493_, double p_114494_, double p_114495_) {
-        boolean result = super.shouldRender(umvuthi, frustum, p_114493_, p_114494_, p_114495_);
+    public boolean shouldRender(EntityUmvuthi umvuthi, Frustum frustum, double p_114493_, double p_114494_, double p_114495_, float partialTick) {
+        boolean result = super.shouldRender(umvuthi, frustum, p_114493_, p_114494_, p_114495_, partialTick);
         if (!result) umvuthi.headPos[0] = umvuthi.position().add(0, umvuthi.getEyeHeight(), 0);
         return result;
     }
