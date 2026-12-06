@@ -29,8 +29,8 @@ public class EntityRockSling extends EntityBoulderProjectile implements GeoEntit
     }
 
     @Override
-    protected @NotNull AABB makeBoundingBox() {
-        return this.dimensions.makeBoundingBox(this.position());
+    protected @NotNull AABB makeBoundingBox(Vec3 pos) {
+        return this.dimensions.makeBoundingBox(pos);
     }
 
     @Override
@@ -78,9 +78,7 @@ public class EntityRockSling extends EntityBoulderProjectile implements GeoEntit
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         AnimationController<EntityRockSling> controller = new AnimationController<>("controller", 0,
                 event -> {
-                    event.getController()
-                            .setAnimation(ROLL_ANIM);
-                    return PlayState.CONTINUE;
+                    return event.setAndContinue(ROLL_ANIM);
                 });
         controllers.add(controller);
     }

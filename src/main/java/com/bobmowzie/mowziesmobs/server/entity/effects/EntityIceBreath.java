@@ -69,8 +69,8 @@ public class EntityIceBreath extends EntityMagicEffect {
         float yComp = (float) (Math.sin(pitch));
         float zComp = (float) (Math.cos(yaw) * Math.cos(pitch));
         if (level().isClientSide()) {
-            Camera camera = Minecraft.getInstance().gameRenderer.getMainCamera();
-            boolean overrideLimiter = camera.getPosition().distanceToSqr(getX(), getY(), getZ()) < 64 * 64;
+            Camera camera = Minecraft.getInstance().gameRenderer.mainCamera();
+            boolean overrideLimiter = camera.position().distanceToSqr(getX(), getY(), getZ()) < 64 * 64;
             if (tickCount % 8 == 0) {
                 level().addAlwaysVisibleParticle(new ParticleRing.Data(yaw, -pitch, 40, 1f, 1f, 1f, 1f, (int) (110 * spread), false, ParticleRing.EnumRingBehavior.GROW), overrideLimiter, getX(), getY(), getZ(), 0.5f * xComp, 0.5f * yComp, 0.5f * zComp);
             }
@@ -105,7 +105,7 @@ public class EntityIceBreath extends EntityMagicEffect {
             if (entityHit == getCaster()) continue;
             if (entityHit instanceof ItemEntity) continue;
 
-            if (entityHit.getType().is(EntityTypeTags.FREEZE_IMMUNE_ENTITY_TYPES) || entityHit instanceof EnderDragon) continue;
+            if (entityHit.is(EntityTypeTags.FREEZE_IMMUNE_ENTITY_TYPES) || entityHit instanceof EnderDragon) continue;
 
             float entityHitYaw = (float) ((Math.atan2(entityHit.getZ() - getZ(), entityHit.getX() - getX()) * (180 / Math.PI) - 90) % 360);
             float entityAttackingYaw = getYRot() % 360;

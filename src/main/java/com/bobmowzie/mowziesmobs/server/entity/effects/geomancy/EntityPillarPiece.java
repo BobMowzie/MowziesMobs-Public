@@ -1,5 +1,6 @@
 package com.bobmowzie.mowziesmobs.server.entity.effects.geomancy;
 
+import net.minecraft.world.damagesource.DamageSource;
 import com.bobmowzie.mowziesmobs.platform.MMDataSerializers;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.world.level.storage.ValueInput;
@@ -21,6 +22,11 @@ import java.util.Optional;
 import java.util.UUID;
 
 public class EntityPillarPiece extends Entity {
+
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        return false;
+    }
     private static final EntityDataAccessor<Optional<UUID>> PILLAR = SynchedEntityData.defineId(EntityPillarPiece.class, MMDataSerializers.OPTIONAL_UUID);
     private static final EntityDataAccessor<Integer> TIER = SynchedEntityData.defineId(EntityPillarPiece.class, EntityDataSerializers.INT);
 
@@ -38,7 +44,7 @@ public class EntityPillarPiece extends Entity {
     }
 
     @Override
-    public boolean canBeCollidedWith() {
+    public boolean canBeCollidedWith(Entity other) {
         return true;
     }
 
@@ -74,9 +80,9 @@ public class EntityPillarPiece extends Entity {
     }
 
     @Override
-    protected AABB makeBoundingBox() {
+    protected AABB makeBoundingBox(Vec3 pos) {
         float f = EntityPillar.SIZE_MAP.get(getTier()) / 2.0F;
-        return new AABB(getX() - (double)f, getY(), getZ() - (double)f, getX() + (double)f, getY() + 1, getZ() + (double)f);
+        return new AABB(pos.x - (double)f, pos.y, pos.z - (double)f, pos.x + (double)f, pos.y + 1, pos.z + (double)f);
     }
 
     @Override
@@ -104,7 +110,7 @@ public class EntityPillarPiece extends Entity {
 
     @Override
     public PushReaction getPistonPushReaction() {
-        return PushReaction.BLOCK;
+        return PushReaction.IMMOVEABLE;
     }
 
     @Override

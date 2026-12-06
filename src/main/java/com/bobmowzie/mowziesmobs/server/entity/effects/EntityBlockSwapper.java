@@ -1,5 +1,6 @@
 package com.bobmowzie.mowziesmobs.server.entity.effects;
 
+import net.minecraft.world.damagesource.DamageSource;
 import com.bobmowzie.mowziesmobs.platform.MMDataSerializers;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.world.level.storage.ValueInput;
@@ -44,6 +45,11 @@ import java.util.UUID;
  * Created by BobMowzie on 7/8/2018.
  */
 public class EntityBlockSwapper extends Entity {
+
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        return false;
+    }
     private static final EntityDataAccessor<BlockState> ORIG_BLOCK_STATE = SynchedEntityData.defineId(EntityBlockSwapper.class, EntityDataSerializers.BLOCK_STATE);
     private static final EntityDataAccessor<Integer> RESTORE_TIME = SynchedEntityData.defineId(EntityBlockSwapper.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<BlockPos> POS = SynchedEntityData.defineId(EntityBlockSwapper.class, EntityDataSerializers.BLOCK_POS);
@@ -241,7 +247,7 @@ public class EntityBlockSwapper extends Entity {
         }
 
         @Override
-        public boolean canBeCollidedWith() {
+        public boolean canBeCollidedWith(Entity other) {
             return true;
         }
 
@@ -385,8 +391,8 @@ public class EntityBlockSwapper extends Entity {
         }
 
         @Override
-        protected AABB makeBoundingBox() {
-            return EntityDimensions.scalable(radius * 2, height).makeBoundingBox(position());
+        protected AABB makeBoundingBox(Vec3 pos) {
+            return EntityDimensions.scalable(radius * 2, height).makeBoundingBox(pos);
         }
 
         @Override

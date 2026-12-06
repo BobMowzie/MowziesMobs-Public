@@ -27,6 +27,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Explosion;
@@ -91,7 +92,7 @@ public abstract class EntityGeomancyBase extends EntityMagicEffect implements Ge
             }
         }
 
-        ResourceKey<Block> blockKey = blockState.getBlock().builtInRegistryHolder().getKey();
+        ResourceKey<Block> blockKey = blockState.getBlock().builtInRegistryHolder().key();
         if (blockKey != null) {
             String blockString = blockKey.identifier().toString();
             if (blockState.getBlock() instanceof SlabBlock && blockString.endsWith("_slab")) {
@@ -145,7 +146,7 @@ public abstract class EntityGeomancyBase extends EntityMagicEffect implements Ge
     }
 
     @Override
-    public boolean canBeCollidedWith() {
+    public boolean canBeCollidedWith(Entity other) {
         return true;
     }
 
@@ -234,8 +235,8 @@ public abstract class EntityGeomancyBase extends EntityMagicEffect implements Ge
             particlePos = particlePos.yRot((float) (random.nextFloat() * 2 * Math.PI));
             particlePos = particlePos.xRot((float) (random.nextFloat() * 2 * Math.PI));
             particlePos = particlePos.add(0, getBbHeight() / 2.0, 0);
-            Camera camera = Minecraft.getInstance().gameRenderer.getMainCamera();
-            boolean overrideLimiter = camera.getPosition().distanceToSqr(getX(), getY(), getZ()) < 64 * 64;
+            Camera camera = Minecraft.getInstance().gameRenderer.mainCamera();
+            boolean overrideLimiter = camera.position().distanceToSqr(getX(), getY(), getZ()) < 64 * 64;
             level().addAlwaysVisibleParticle(new BlockParticleOption(ParticleTypes.BLOCK, getBlock()), overrideLimiter, getX() + particlePos.x, getY() + 0.5 + particlePos.y, getZ() + particlePos.z, particlePos.x, particlePos.y, particlePos.z);
         }
     }

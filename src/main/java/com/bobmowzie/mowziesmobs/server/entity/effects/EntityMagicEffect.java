@@ -1,5 +1,6 @@
 package com.bobmowzie.mowziesmobs.server.entity.effects;
 
+import net.minecraft.world.damagesource.DamageSource;
 import com.bobmowzie.mowziesmobs.platform.MMDataSerializers;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.world.level.storage.ValueInput;
@@ -24,7 +25,6 @@ import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.fluids.FluidType;
 import com.bobmowzie.mowziesmobs.platform.network.PacketDistributor;
 import org.jetbrains.annotations.NotNull;
 
@@ -36,6 +36,11 @@ import java.util.UUID;
  * Created by BobMowzie on 9/2/2018.
  */
 public abstract class EntityMagicEffect extends Entity implements ILinkedEntity {
+
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        return false;
+    }
     private LivingEntity cachedCaster;
     protected boolean hasSyncedCaster = false;
     private static final EntityDataAccessor<Optional<UUID>> CASTER = SynchedEntityData.defineId(EntityMagicEffect.class, MMDataSerializers.OPTIONAL_UUID);
@@ -94,26 +99,13 @@ public abstract class EntityMagicEffect extends Entity implements ILinkedEntity 
     }
 
     @Override
-    public boolean isPushedByFluid(FluidType type) {
+    public boolean isPushedByFluid() {
         return false;
     }
 
     @Override
     public void tick() {
         super.tick();
-    }
-
-    @Override
-    public void onAddedToLevel() {
-        super.onAddedToLevel();
-//        if (!level().isClientSide() && getCasterID().isPresent() && cachedCaster == null) {
-//            Entity casterEntity = ((ServerLevel)this.level()).getEntity(getCasterID().get());
-//            if (casterEntity instanceof LivingEntity) {
-//                cachedCaster = (LivingEntity) casterEntity;
-//                MowziesMobs.NETWORK.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> this), new MessageLinkEntities(this, cachedCaster));
-//            }
-//            hasSyncedCaster = true;
-//        }
     }
 
     @Override

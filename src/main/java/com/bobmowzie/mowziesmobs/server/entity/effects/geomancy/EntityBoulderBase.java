@@ -88,10 +88,10 @@ public abstract class EntityBoulderBase extends EntityGeomancyBase {
     }
 
     @Override
-    protected @NotNull AABB makeBoundingBox() {
+    protected @NotNull AABB makeBoundingBox(Vec3 pos) {
         EntityDimensions dim = EntityBoulderBase.SIZE_MAP.get(getTier());
         dimensions = dim;
-        return dim.makeBoundingBox(this.position());
+        return dim.makeBoundingBox(pos);
     }
 
     public void activate() {

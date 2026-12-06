@@ -1,5 +1,7 @@
 package com.bobmowzie.mowziesmobs.server.entity.effects;
 
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import com.bobmowzie.mowziesmobs.MMCommon;
@@ -43,6 +45,11 @@ import java.util.List;
 import java.util.Optional;
 
 public class EntitySolarBeam extends Entity {
+
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        return false;
+    }
     public static final double RADIUS_UMVUTHI = 30;
     public static final double RADIUS_PLAYER = 20;
     public LivingEntity caster;

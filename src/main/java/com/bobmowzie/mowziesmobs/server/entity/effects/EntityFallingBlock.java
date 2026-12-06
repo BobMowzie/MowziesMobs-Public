@@ -1,5 +1,7 @@
 package com.bobmowzie.mowziesmobs.server.entity.effects;
 
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.server.level.ServerLevel;
 import java.util.Optional;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -19,6 +21,11 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.NotNull;
 
 public class EntityFallingBlock extends Entity {
+
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        return false;
+    }
     public static float GRAVITY = 0.1f;
     public double prevMotionX, prevMotionY, prevMotionZ;
 
@@ -55,15 +62,15 @@ public class EntityFallingBlock extends Entity {
         setAnimVY(vy);
     }
 
-    @Override
-    public void onAddedToLevel() {
+    // NeoForge called this on level add; Fabric has no per-entity hook, so tick() runs it once.
+    private void onAddedToLevel() {
         if (getDeltaMovement().x() > 0 || getDeltaMovement().z() > 0) setYRot((float) ((180f/Math.PI) * Math.atan2(getDeltaMovement().x(), getDeltaMovement().z())));
         setXRot(getXRot() + random.nextFloat() * 360);
-        super.onAddedToLevel();
     }
 
     @Override
     public void tick() {
+        if (tickCount == 0) onAddedToLevel();
         if (getMode() == EnumFallingBlockMode.POPUP_ANIM) {
             setDeltaMovement(0, 0, 0);
         }

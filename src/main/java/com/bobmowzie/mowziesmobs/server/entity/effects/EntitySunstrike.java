@@ -1,5 +1,8 @@
 package com.bobmowzie.mowziesmobs.server.entity.effects;
 
+import java.util.Set;
+import net.minecraft.world.entity.PositionMoveRotation;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import com.bobmowzie.mowziesmobs.MMCommon;
@@ -39,6 +42,11 @@ import org.jetbrains.annotations.NotNull;
 import java.util.List;
 
 public class EntitySunstrike extends Entity implements IEntityWithComplexSpawn {
+
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        return false;
+    }
     public static final int STRIKE_EXPLOSION = 35;
 
     private static final int STRIKE_LENGTH = 43;
@@ -184,7 +192,7 @@ public class EntitySunstrike extends Entity implements IEntityWithComplexSpawn {
                     this.setPos(getX(), hitResult.getBlockPos().getY() + 1.0625F, getZ());
                 }
                 if (this.level() instanceof ServerLevel) {
-                    ((ServerLevel) this.level()).getChunkSource().broadcast(this, new ClientboundTeleportEntityPacket(this));
+                    ((ServerLevel) this.level()).getChunkSource().broadcast(this, ClientboundTeleportEntityPacket.teleport(getId(), PositionMoveRotation.of(this), Set.of(), onGround()));
                 }
             }
         }

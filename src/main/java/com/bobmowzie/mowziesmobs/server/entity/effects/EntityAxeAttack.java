@@ -1,5 +1,9 @@
 package com.bobmowzie.mowziesmobs.server.entity.effects;
 
+import net.minecraft.world.entity.boss.enderdragon.EnderDragonPart;
+import net.minecraft.world.entity.EntityReference;
+import com.bobmowzie.mowziesmobs.platform.event.AttackEntityEvent;
+import com.bobmowzie.mowziesmobs.platform.event.MMEvents;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import com.bobmowzie.mowziesmobs.server.capability.DataHandler;
@@ -41,8 +45,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.common.CommonHooks;
-import net.neoforged.neoforge.entity.PartEntity;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
@@ -154,7 +156,7 @@ public class EntityAxeAttack extends EntityMagicEffect {
                         int hitX = Mth.floor(px);
                         int hitZ = Mth.floor(pz);
                         BlockPos pos = new BlockPos(hitX, hitY, hitZ);
-                        BlockPos abovePos = new BlockPos(pos).above();
+                        BlockPos abovePos = pos.above();
                         BlockState block = level().getBlockState(pos);
                         BlockState blockAbove = level().getBlockState(abovePos);
                         if (!block.isAir() && block.isRedstoneConductor(level(), pos) && !block.hasBlockEntity() && !blockAbove.isSolid()) {
@@ -229,7 +231,7 @@ public class EntityAxeAttack extends EntityMagicEffect {
      * Copied from player entity, with modification
      */
     public void attackTargetEntityWithCurrentItem(Entity targetEntity, Player player, float damageMult, float knockbackMult) {
-        if (!CommonHooks.onPlayerAttackTarget(player, targetEntity) || !targetEntity.isAttackable()) {
+        if (MMEvents.ATTACK_ENTITY.post(new AttackEntityEvent(player, targetEntity)).isCanceled() || !targetEntity.isAttackable()) {
             return;
         }
 
@@ -245,7 +247,7 @@ public class EntityAxeAttack extends EntityMagicEffect {
             return;
         }
 
-        if (targetEntity.getType().is(EntityTypeTags.REDIRECTABLE_PROJECTILE) && targetEntity instanceof Projectile projectile && projectile.deflect(ProjectileDeflection.AIM_DEFLECT, this, this, true)) {
+        if (targetEntity.is(EntityTypeTags.REDIRECTABLE_PROJECTILE) && targetEntity instanceof Projectile projectile && projectile.deflect(ProjectileDeflection.AIM_DEFLECT, this, EntityReference.of(this), true, 1.0)) {
             this.level().playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.PLAYER_ATTACK_NODAMAGE, this.getSoundSource());
             resetModifiers(player, newStack, oldStack);
             player.setItemInHand(InteractionHand.MAIN_HAND, oldStack);
@@ -277,7 +279,7 @@ public class EntityAxeAttack extends EntityMagicEffect {
 
                 if (knockback > 0) {
                     if (targetEntity instanceof LivingEntity livingTarget) {
-                        livingTarget.knockback(knockback * 0.5F * knockbackMult, Mth.sin(player.getYRot() * ((float) Math.PI / 180F)), -Mth.cos(player.getYRot() * ((float) Math.PI / 180F)));
+                        livingTarget.knockback(knockback * 0.5F * knockbackMult, Mth.sin(player.getYRot() * ((float) Math.PI / 180F)), -Mth.cos(player.getYRot() * ((float) Math.PI / 180F)), damageSource, damage);
                     } else {
                         targetEntity.push(-Mth.sin(player.getYRot() * ((float) Math.PI / 180F)) * knockback * 0.5F * knockbackMult, 0.1D, Mth.cos(player.getYRot() * ((float) Math.PI / 180F)) * knockback * 0.5F * knockbackMult);
                     }
@@ -301,8 +303,8 @@ public class EntityAxeAttack extends EntityMagicEffect {
                 player.setLastHurtMob(targetEntity);
                 Entity entity = targetEntity;
 
-                if (targetEntity instanceof PartEntity<?> part) {
-                    entity = part.getParent();
+                if (targetEntity instanceof EnderDragonPart part) {
+                    entity = part.parentMob;
                 }
 
                 ItemStack copy = newStack.copy();

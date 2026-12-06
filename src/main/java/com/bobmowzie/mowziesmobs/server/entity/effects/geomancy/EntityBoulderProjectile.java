@@ -1,5 +1,6 @@
 package com.bobmowzie.mowziesmobs.server.entity.effects.geomancy;
 
+import org.joml.Vector3fc;
 import com.bobmowzie.mowziesmobs.client.particle.ParticleHandler;
 import com.bobmowzie.mowziesmobs.client.particle.util.AdvancedParticleBase;
 import com.bobmowzie.mowziesmobs.client.particle.util.ParticleComponent;
@@ -42,7 +43,7 @@ public class EntityBoulderProjectile extends EntityBoulderBase {
     protected int damage = 10;
 
     private boolean didShootParticles = false;
-    private static final EntityDataAccessor<Vector3f> SHOOT_DIRECTION = SynchedEntityData.defineId(EntityBoulderProjectile.class, EntityDataSerializers.VECTOR3);
+    private static final EntityDataAccessor<Vector3fc> SHOOT_DIRECTION = SynchedEntityData.defineId(EntityBoulderProjectile.class, EntityDataSerializers.VECTOR3);
 
     private List<Entity> hitEntities = new ArrayList<>();
 
@@ -84,8 +85,8 @@ public class EntityBoulderProjectile extends EntityBoulderBase {
     }
 
     @Override
-    protected @NotNull AABB makeBoundingBox() {
-        AABB boundingBox = super.makeBoundingBox();
+    protected @NotNull AABB makeBoundingBox(Vec3 pos) {
+        AABB boundingBox = super.makeBoundingBox(pos);
         if (shouldExtendBoundsDown()) {
             boundingBox = boundingBox.expandTowards(0, -0.5, 0);
         }
