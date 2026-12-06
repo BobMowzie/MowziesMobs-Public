@@ -75,7 +75,7 @@ public class EntityPillar extends EntityGeomancyBase implements IGeomancyRumbler
     }
 
     @Override
-    public boolean canBeCollidedWith() {
+    public boolean canBeCollidedWith(Entity other) {
         return false;
     }
 

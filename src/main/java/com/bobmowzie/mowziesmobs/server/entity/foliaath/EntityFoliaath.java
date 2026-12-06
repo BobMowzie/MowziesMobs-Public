@@ -317,9 +317,9 @@ public class EntityFoliaath extends MowzieLLibraryEntity implements Enemy {
     }
 
     @Override
-    public boolean killedEntity(ServerLevel world, LivingEntity killedEntity) {
+    public boolean killedEntity(ServerLevel world, LivingEntity killedEntity, DamageSource source) {
         this.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 300, 1, true, true));
-        return super.killedEntity(world, killedEntity);
+        return super.killedEntity(world, killedEntity, source);
     }
 
     @Override

@@ -1,5 +1,6 @@
 package com.bobmowzie.mowziesmobs.server.entity.elokosa;
 
+import com.bobmowzie.mowziesmobs.platform.TimeOfDay;
 import com.bobmowzie.mowziesmobs.server.ai.ElokosaHurtByTargetGoal;
 import com.bobmowzie.mowziesmobs.server.entity.EntityHandler;
 import com.bobmowzie.mowziesmobs.server.entity.MowzieEntity;
@@ -96,7 +97,7 @@ public class EntityElokosaHowler extends EntityElokosa {
                 return false;
             }
         }
-        return super.checkSpawnRules(world, reason) && world.getDifficulty() != Difficulty.PEACEFUL && (world.getTimeOfDay(0) >= 0.7609 || world.getTimeOfDay(0) < 0.23918849);
+        return super.checkSpawnRules(world, reason) && world.getDifficulty() != Difficulty.PEACEFUL && (TimeOfDay.of(level()) >= 0.7609 || TimeOfDay.of(level()) < 0.23918849);
     }
 
     public int getMaxSpawnClusterSize()
@@ -137,7 +138,7 @@ public class EntityElokosaHowler extends EntityElokosa {
     }
 
     @Override
-    public ItemStack getPickedResult(HitResult target) {
+    public ItemStack getPickResult() {
         return new ItemStack(ItemHandler.ELOKOSA_HOWLER_SPAWN_EGG.get());
     }
 

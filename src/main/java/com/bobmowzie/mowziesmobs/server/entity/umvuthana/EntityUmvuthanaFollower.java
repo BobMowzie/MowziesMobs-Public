@@ -66,7 +66,7 @@ public abstract class EntityUmvuthanaFollower<L extends LivingEntity> extends En
     }
 
     @Override
-    public ItemStack getPickedResult(HitResult target) {
+    public ItemStack getPickResult() {
         return new ItemStack(ItemHandler.UMVUTHANA_SPAWN_EGG.get());
     }
 

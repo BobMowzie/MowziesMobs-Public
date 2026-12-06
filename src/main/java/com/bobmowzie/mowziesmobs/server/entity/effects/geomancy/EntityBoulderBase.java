@@ -1,5 +1,6 @@
 package com.bobmowzie.mowziesmobs.server.entity.effects.geomancy;
 
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import com.bobmowzie.mowziesmobs.client.particle.ParticleHandler;
@@ -65,7 +66,7 @@ public abstract class EntityBoulderBase extends EntityGeomancyBase {
     }
 
     @Override
-    public boolean canBeCollidedWith() {
+    public boolean canBeCollidedWith(Entity other) {
         return isActive();
     }
 

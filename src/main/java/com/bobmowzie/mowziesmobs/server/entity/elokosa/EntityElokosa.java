@@ -1,5 +1,6 @@
 package com.bobmowzie.mowziesmobs.server.entity.elokosa;
 
+import com.bobmowzie.mowziesmobs.platform.TimeOfDay;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -604,12 +605,12 @@ public abstract class EntityElokosa extends MowzieGeckoEntity implements Enemy {
     }
 
     private static boolean isDayTime(Level level) {
-        return level.getTimeOfDay(0) >= 0.7609 || level.getTimeOfDay(0) < 0.23918849;
+        return TimeOfDay.of(level) >= 0.7609 || TimeOfDay.of(level) < 0.23918849;
     }
 
     @Override
-    public void knockback(double strength, double x, double z) {
-        super.knockback(strength, x, z);
+    public void knockback(double strength, double x, double z, DamageSource source, float amount, boolean ignoreResistance) {
+        super.knockback(strength, x, z, source, amount, ignoreResistance);
         knockBackAngle = Math.toDegrees(Math.atan2(z, x));
     }
 
@@ -961,11 +962,6 @@ public abstract class EntityElokosa extends MowzieGeckoEntity implements Enemy {
         isStalking = compound.getBooleanOr("is_stalking", false);
         setNightForm(compound.getBooleanOr("is_night_form", false));
         preventTransform = compound.getBooleanOr("prevent_transform", false);
-    }
-
-    @Override
-    protected boolean shouldDespawnInPeaceful() {
-        return true;
     }
 
     @Override

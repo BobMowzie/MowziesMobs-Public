@@ -73,7 +73,7 @@ public abstract class EntityElokosaFollower<L extends LivingEntity> extends Enti
     }
 
     @Override
-    public ItemStack getPickedResult(HitResult target) {
+    public ItemStack getPickResult() {
         return new ItemStack(ItemHandler.ELOKOSA_SPAWN_EGG.get());
     }
 

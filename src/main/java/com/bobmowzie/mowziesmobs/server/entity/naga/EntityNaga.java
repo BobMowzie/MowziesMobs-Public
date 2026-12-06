@@ -49,7 +49,6 @@ import net.minecraft.world.entity.ai.navigation.FlyingPathNavigation;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.ai.util.AirAndWaterRandomPos;
 import net.minecraft.world.entity.ai.util.HoverRandomPos;
-import net.minecraft.world.entity.animal.FlyingAnimal;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.monster.RangedAttackMob;
 import net.minecraft.world.entity.player.Player;
@@ -72,7 +71,7 @@ import java.util.List;
 /**
  * Created by BobMowzie on 9/9/2018.
  */
-public class EntityNaga extends MowzieLLibraryEntity implements RangedAttackMob, Enemy, FlyingAnimal {
+public class EntityNaga extends MowzieLLibraryEntity implements RangedAttackMob, Enemy {
     public DynamicChain dc;
     public Vec3[] mouthPos;
 
@@ -315,7 +314,6 @@ public class EntityNaga extends MowzieLLibraryEntity implements RangedAttackMob,
         return flyingpathnavigator;
     }
 
-    @Override
     public boolean isFlying() {
         return !this.onGround();
     }
@@ -328,7 +326,7 @@ public class EntityNaga extends MowzieLLibraryEntity implements RangedAttackMob,
         builder.define(PREV_BANKING, 0.0f);
     }
 
-    @Override
+    // Not a vanilla hook in 26.x; RenderNaga must apply it.
     public AABB getBoundingBoxForCulling() {
         return super.getBoundingBoxForCulling().inflate(12.0D);
     }
@@ -660,7 +658,7 @@ public class EntityNaga extends MowzieLLibraryEntity implements RangedAttackMob,
     }
 
     @Override
-    public boolean causeFallDamage(float distance, float damageMultiplier, DamageSource source) {
+    public boolean causeFallDamage(double distance, float damageMultiplier, DamageSource source) {
         if (movement == EnumNagaMovement.FALLING) {
             return super.causeFallDamage(distance, damageMultiplier, source);
         }

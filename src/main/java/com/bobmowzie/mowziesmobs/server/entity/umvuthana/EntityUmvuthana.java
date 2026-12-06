@@ -699,7 +699,7 @@ public abstract class EntityUmvuthana extends MowzieGeckoEntity {
     }
 
     @Override
-    public boolean causeFallDamage(float distance, float damageMultipler, DamageSource source) {
+    public boolean causeFallDamage(double distance, float damageMultipler, DamageSource source) {
         if (active) {
             return super.causeFallDamage(distance, damageMultipler, source);
         }

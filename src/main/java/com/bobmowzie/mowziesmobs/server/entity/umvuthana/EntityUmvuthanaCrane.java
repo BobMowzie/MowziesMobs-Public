@@ -1,5 +1,6 @@
 package com.bobmowzie.mowziesmobs.server.entity.umvuthana;
 
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EquipmentSlot;
 import com.bobmowzie.mowziesmobs.server.ability.AbilityHandler;
 import com.bobmowzie.mowziesmobs.server.ai.AvoidProjectilesGoal;
@@ -265,9 +266,9 @@ public class EntityUmvuthanaCrane extends EntityUmvuthanaMinion {
     }
     
     @Override
-    public boolean isInvulnerableTo(DamageSource source) {
+    public boolean isInvulnerableTo(ServerLevel level, DamageSource source) {
         boolean teleporting = getActiveAbilityType() == TELEPORT_ABILITY && getActiveAbility().getTicksInUse() <= 16;
-        return super.isInvulnerableTo(source) || ((!active || teleporting || !hasTriedOrSucceededTeleport) && !source.is(DamageTypes.FELL_OUT_OF_WORLD) && timeUntilDeath != 0);
+        return super.isInvulnerableTo(level, source) || ((!active || teleporting || !hasTriedOrSucceededTeleport) && !source.is(DamageTypes.FELL_OUT_OF_WORLD) && timeUntilDeath != 0);
     }
 
     @Override

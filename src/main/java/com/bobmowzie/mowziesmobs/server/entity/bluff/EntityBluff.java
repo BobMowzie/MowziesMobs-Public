@@ -275,7 +275,7 @@ public class EntityBluff extends MowzieGeckoEntity {
     }
 
     @Override
-    public boolean canBeCollidedWith() {
+    public boolean canBeCollidedWith(Entity other) {
         return true;
     }
 
