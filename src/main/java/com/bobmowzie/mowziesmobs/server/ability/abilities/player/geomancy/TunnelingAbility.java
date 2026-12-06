@@ -141,7 +141,7 @@ public class TunnelingAbility extends PlayerAbility implements IGeomancyRumbler 
             for (ItemStack stack : player.getInventory().getNonEquipmentItems()) {
                 restoreGauntlet(stack);
             }
-            for (ItemStack stack : player.List.of(player.getOffhandItem())) {
+            for (ItemStack stack : List.of(player.getOffhandItem())) {
                 restoreGauntlet(stack);
             }
         }

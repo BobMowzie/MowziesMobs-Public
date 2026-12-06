@@ -192,7 +192,7 @@ public class EntitySunstrike extends Entity implements IEntityWithComplexSpawn {
                     this.setPos(getX(), hitResult.getBlockPos().getY() + 1.0625F, getZ());
                 }
                 if (this.level() instanceof ServerLevel) {
-                    ((ServerLevel) this.level()).getChunkSource().broadcast(this, ClientboundTeleportEntityPacket.teleport(getId(), PositionMoveRotation.of(this), Set.of(), onGround()));
+                    ((ServerLevel) this.level()).getChunkSource().sendToTrackingPlayers(this, ClientboundTeleportEntityPacket.teleport(getId(), PositionMoveRotation.of(this), Set.of(), onGround()));
                 }
             }
         }

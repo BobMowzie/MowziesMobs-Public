@@ -768,7 +768,7 @@ public class EntitySculptor extends MowzieGeckoEntity {
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         super.registerControllers(controllers);
         controller.setSoundKeyframeHandler(state -> {
-            String sound = state.getKeyframeData().getSound();
+            String sound = state.keyframeData().getSound();
             if (sound.equals("make_gauntlet_effects")) {
                 this.level().playSound(MMCommon.PROXY.getLocalPlayer(), getX(), getY(), getZ(), MMSounds.ENTITY_SCULPTOR_MAKE_GAUNTLET_EFFECTS.get(), SoundSource.NEUTRAL, 1, 1);
             }
@@ -1138,12 +1138,7 @@ public class EntitySculptor extends MowzieGeckoEntity {
             Vec3 itemVelocity = new Vec3(0.1f, 0.1f, 0).yRot((float)Math.toRadians(-getUser().yBodyRot - 90));
             ItemEntity itementity = new ItemEntity(getUser().level(), itemPos.x, itemPos.y, itemPos.z, stack, itemVelocity.x, itemVelocity.y, itemVelocity.z);
             itementity.setDefaultPickUpDelay();
-            if (getUser().captureDrops() != null) {
-                getUser().captureDrops().add(itementity);
-            }
-            else {
-                getUser().level().addFreshEntity(itementity);
-            }
+            getUser().level().addFreshEntity(itementity);
             return itementity;
         }
 

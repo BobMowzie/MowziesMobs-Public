@@ -1,5 +1,6 @@
 package com.bobmowzie.mowziesmobs.server.entity.effects.geomancy;
 
+import net.minecraft.world.entity.Entity;
 import com.bobmowzie.mowziesmobs.server.config.ConfigHandler;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.EntityType;
@@ -60,7 +61,7 @@ public class EntityRockSling extends EntityBoulderProjectile implements GeoEntit
     }
 
     @Override
-    public boolean canBeCollidedWith() {
+    public boolean canBeCollidedWith(Entity other) {
         return false;
     }
 

@@ -166,7 +166,7 @@ public class EntityBoulderProjectile extends EntityBoulderBase {
         // Hit blocks
         if (travelling) {
             if (
-                    !level().getEntities(this, getBoundingBox().inflate(0.1), (e) -> (ridingEntities == null || !ridingEntities.contains(e)) && e.canBeCollidedWith() && this.travellingBlockedBy(e)).isEmpty() ||
+                    !level().getEntities(this, getBoundingBox().inflate(0.1), (e) -> (ridingEntities == null || !ridingEntities.contains(e)) && e.canBeCollidedWith(this) && this.travellingBlockedBy(e)).isEmpty() ||
                             Iterables.size(level().getBlockCollisions(this, getBoundingBox().inflate(0.1))) > 0
             ) {
                 this.explode();

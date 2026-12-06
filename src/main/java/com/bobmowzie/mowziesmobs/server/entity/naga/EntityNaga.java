@@ -61,7 +61,6 @@ import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.common.NeoForgeMod;
 import org.jetbrains.annotations.NotNull;
 
 import org.jetbrains.annotations.Nullable;
@@ -328,7 +327,7 @@ public class EntityNaga extends MowzieLLibraryEntity implements RangedAttackMob,
 
     // Not a vanilla hook in 26.x; RenderNaga must apply it.
     public AABB getBoundingBoxForCulling() {
-        return super.getBoundingBoxForCulling().inflate(12.0D);
+        return getBoundingBox().inflate(12.0D);
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -682,8 +681,9 @@ public class EntityNaga extends MowzieLLibraryEntity implements RangedAttackMob,
         }
 
         FluidState fluidstate = this.level().getFluidState(this.blockPosition());
-        if ((this.isInWater() || (this.isInFluidType(fluidstate) && fluidstate.getFluidType() != NeoForgeMod.LAVA_TYPE.value())) && this.isAffectedByFluids() && !this.canStandOnFluid(fluidstate)) {
-            if (this.isInWater() || (this.isInFluidType(fluidstate) && !this.moveInFluid(fluidstate, motion, gravity))) {
+        // Fabric has no modded fluid types, so only water takes this branch.
+        if (this.isInWater() && this.isAffectedByFluids() && !this.canStandOnFluid(fluidstate)) {
+            {
                 double y = this.getY();
                 float waterSpeed = this.isSprinting() ? 0.9F : this.getWaterSlowDown();
                 float swimSpeed = 0.02F;
@@ -702,7 +702,6 @@ public class EntityNaga extends MowzieLLibraryEntity implements RangedAttackMob,
                     waterSpeed = 0.96F;
                 }
 
-                swimSpeed *= (float) this.getAttributeValue(NeoForgeMod.SWIM_SPEED);
                 this.moveRelative(swimSpeed, motion);
                 this.move(MoverType.SELF, this.getDeltaMovement());
                 Vec3 deltaMovement = this.getDeltaMovement();

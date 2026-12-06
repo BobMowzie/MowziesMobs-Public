@@ -34,7 +34,7 @@ public class EntityUmvuthanaCraneToPlayer extends EntityUmvuthanaFollowerToPlaye
     @Override
     protected void registerTargetGoals() {
         super.registerTargetGoals();
-        this.targetSelector.addGoal(2, new NearestAttackableTargetPredicateGoal<Player>(this, Player.class, 0, true, true, TargetingConditions.forNonCombat().range(getAttributeValue(Attributes.FOLLOW_RANGE)).selector(target -> {
+        this.targetSelector.addGoal(2, new NearestAttackableTargetPredicateGoal<Player>(this, Player.class, 0, true, true, TargetingConditions.forNonCombat().range(getAttributeValue(Attributes.FOLLOW_RANGE)).selector((target, level) -> {
             if (!active) return false;
             if (target != getLeader()) return false;
             return healAICheckTarget(target);

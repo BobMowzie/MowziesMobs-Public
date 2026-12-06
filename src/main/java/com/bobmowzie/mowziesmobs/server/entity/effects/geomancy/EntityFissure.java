@@ -1,5 +1,7 @@
 package com.bobmowzie.mowziesmobs.server.entity.effects.geomancy;
 
+import java.util.Set;
+import net.minecraft.world.entity.PositionMoveRotation;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import com.bobmowzie.mowziesmobs.MMCommon;
@@ -113,7 +115,7 @@ public class EntityFissure extends Projectile implements IGeomancyRumbler {
         }
         setPos(result.getLocation());
         if (this.level() instanceof ServerLevel) {
-            ((ServerLevel) this.level()).getChunkSource().broadcast(this, new ClientboundTeleportEntityPacket(this));
+            ((ServerLevel) this.level()).getChunkSource().sendToTrackingPlayers(this, ClientboundTeleportEntityPacket.teleport(getId(), PositionMoveRotation.of(this), Set.of(), onGround()));
         }
     }
 

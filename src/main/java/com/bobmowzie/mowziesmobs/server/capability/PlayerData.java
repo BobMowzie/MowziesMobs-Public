@@ -273,7 +273,7 @@ public class PlayerData implements NbtSerializable {
             for (ItemStack stack : player.getInventory().getNonEquipmentItems()) {
                 restoreIceCrystalStack(player, stack);
             }
-            for (ItemStack stack : player.List.of(player.getOffhandItem())) {
+            for (ItemStack stack : List.of(player.getOffhandItem())) {
                 restoreIceCrystalStack(player, stack);
             }
         }
@@ -428,7 +428,7 @@ public class PlayerData implements NbtSerializable {
         for (int l = 0; l <= 4; ++l) {
             for (int i1 = 0; i1 <= 4; ++i1) {
                 if ((l < 1 || i1 < 1 || l > 3 || i1 > 3) && umvuthana.isTeleportFriendlyBlock(x, z, y, l, i1)) {
-                    umvuthana.moveTo((float) (x + l) + 0.5F, y, (float) (z + i1) + 0.5F, umvuthana.getYRot(), umvuthana.getXRot());
+                    umvuthana.snapTo((float) (x + l) + 0.5F, y, (float) (z + i1) + 0.5F, umvuthana.getYRot(), umvuthana.getXRot());
                     umvuthana.getNavigation().stop();
                     return;
                 }

@@ -271,12 +271,11 @@ public abstract class EntityUmvuthana extends MowzieGeckoEntity {
     protected <E extends GeoEntity> PlayState predicateWalkRun(AnimationTest<E> event)
     {
         float threshold = 0.9f;
-        AnimationProcessor.QueuedAnimation currentAnim = event.controller().getCurrentAnimation();
-        if (currentAnim != null && currentAnim.animation().name().equals("run_switch")) {
+        if (event.isCurrentAnimationStage("run_switch")) {
             threshold = 0.7f;
         }
 
-        if (event.getLimbSwingAmount() > threshold && !isStrafing()) {
+        if (walkAnimation.speed(event.renderState().getPartialTick()) > threshold && !isStrafing()) {
             event.controller().setAnimation(RUN_SWITCH_ANIM);
         }
         else {

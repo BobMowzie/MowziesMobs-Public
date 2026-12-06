@@ -381,12 +381,11 @@ public abstract class EntityElokosa extends MowzieGeckoEntity implements Enemy {
     protected <E extends GeoEntity> PlayState predicateWalkRun(AnimationTest<E> event)
     {
         float threshold = getNightForm() ? 0.9f : 0.7f;
-        AnimationProcessor.QueuedAnimation currentAnim = event.controller().getCurrentAnimation();
-        if (currentAnim != null && currentAnim.animation().name().equals("run_switch")) {
+        if (event.isCurrentAnimationStage("run_switch")) {
             threshold = threshold * 0.777f;
         }
 
-        if (event.getLimbSwingAmount() > threshold && !isStrafing()) {
+        if (walkAnimation.speed(event.renderState().getPartialTick()) > threshold && !isStrafing()) {
             event.controller().setAnimation(RUN_SWITCH_ANIM);
         }
         else {
@@ -634,7 +633,7 @@ public abstract class EntityElokosa extends MowzieGeckoEntity implements Enemy {
 
     private boolean canContinueClinging() {
         BlockState blockstate = getInBlockState();
-        if (blockstate.isLadder(level(), blockPosition(), this)) {
+        if (blockstate.is(BlockTags.CLIMBABLE)) {
             return true;
         }
         Vec3 clingDirVec = Vec3.atLowerCornerOf(getClingDirection().getUnitVec3i());
@@ -727,7 +726,7 @@ public abstract class EntityElokosa extends MowzieGeckoEntity implements Enemy {
     public boolean checkForCling(int ticksInAir) {
         if (!onGround() && ticksInAir > 1 && (getDeltaMovement().y() < 0 || jumpGoalPos == null || distanceToSqr(jumpGoalPos) < 2)) {
             BlockState blockstate = getInBlockState();
-            if (blockstate.isLadder(level(), blockPosition(), this)) {
+            if (blockstate.is(BlockTags.CLIMBABLE)) {
                 setClingDirection(getDirection());
             } else {
                 // Check for block collisions in the direction of movement
@@ -754,7 +753,7 @@ public abstract class EntityElokosa extends MowzieGeckoEntity implements Enemy {
     }
 
     public static BlockPos findClosestPosWithRaycast(PathfinderMob mob, BlockPos pos) {
-        BlockHitResult result = mob.level().clip(new ClipContext(mob.position().add(0, mob.getBbHeight()/2, 0), pos.getCenter(), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, mob));
+        BlockHitResult result = mob.level().clip(new ClipContext(mob.position().add(0, mob.getBbHeight()/2, 0), Vec3.atCenterOf(pos), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, mob));
         if (result.getType() == HitResult.Type.BLOCK) {
             return result.getBlockPos();//.offset(result.getDirection().getUnitVec3i());
         }
@@ -978,7 +977,7 @@ public abstract class EntityElokosa extends MowzieGeckoEntity implements Enemy {
         }
         setNightForm(hasEffect(EffectHandler.MOONS_CURSE));
 
-        if (spawnType == EntitySpawnReason.SPAWN_EGG) {
+        if (spawnType == EntitySpawnReason.SPAWN_ITEM_USE) {
             // Try to guess which player spawned it, use the vector to them to see if it should spawn clinging
             List<Player> players = getPlayersNearby(5, 5, 5, 5);
             if (!players.isEmpty()) {
