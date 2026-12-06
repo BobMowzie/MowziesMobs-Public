@@ -4,6 +4,8 @@ import com.bobmowzie.mowziesmobs.platform.event.InputEvent;
 import com.bobmowzie.mowziesmobs.platform.event.MMClientEvents;
 import com.bobmowzie.mowziesmobs.platform.event.MMEvents;
 import com.bobmowzie.mowziesmobs.platform.event.PlayerInteractEvent;
+import com.bobmowzie.mowziesmobs.platform.event.RenderFrameEvent;
+import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.client.player.LocalPlayer;
@@ -23,6 +25,8 @@ public abstract class MinecraftMixin {
     @Shadow public @Nullable LocalPlayer player;
     @Shadow public @Nullable HitResult hitResult;
     @Shadow @Final public Options options;
+
+    @Shadow public abstract DeltaTracker getDeltaTracker();
 
     @Inject(method = "startAttack", at = @At("HEAD"))
     private void mowziesMobs$onLeftClickEmpty(CallbackInfoReturnable<Boolean> cir) {
@@ -45,6 +49,11 @@ public abstract class MinecraftMixin {
         if (leftClick && hitResult != null && hitResult.getType() == HitResult.Type.BLOCK) {
             MMClientEvents.INTERACTION_KEY.post(new InputEvent.InteractionKeyMappingTriggered(options.keyAttack));
         }
+    }
+
+    @Inject(method = "runTick", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/GameRenderer;render()V", shift = At.Shift.AFTER))
+    private void mowziesMobs$onRenderFramePost(boolean advanceGameTime, CallbackInfo ci) {
+        MMClientEvents.RENDER_FRAME_POST.post(new RenderFrameEvent.Post(getDeltaTracker()));
     }
 
     @org.spongepowered.asm.mixin.Unique

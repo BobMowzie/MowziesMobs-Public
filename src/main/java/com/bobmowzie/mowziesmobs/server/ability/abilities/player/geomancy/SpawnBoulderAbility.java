@@ -27,7 +27,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.client.event.RenderFrameEvent;
+import com.bobmowzie.mowziesmobs.platform.event.RenderFrameEvent;
 import com.bobmowzie.mowziesmobs.platform.event.PlayerInteractEvent;
 import com.geckolib.cache.animation.Animation;
 

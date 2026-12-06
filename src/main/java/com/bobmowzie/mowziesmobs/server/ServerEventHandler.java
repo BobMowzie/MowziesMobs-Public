@@ -1,5 +1,7 @@
 package com.bobmowzie.mowziesmobs.server;
 
+import net.minecraft.server.level.ServerLevel;
+import java.util.Comparator;
 import net.minecraft.world.entity.EquipmentSlot;
 import com.bobmowzie.mowziesmobs.MMCommon;
 import com.bobmowzie.mowziesmobs.client.particle.ParticleHandler;
@@ -185,7 +187,10 @@ public final class ServerEventHandler {
 
             if (livingEntity instanceof Mob mob && !(livingEntity instanceof EntityUmvuthanaCrane)) {
                 if (mob.getTarget() instanceof EntityUmvuthi && mob.getTarget().hasEffect(EffectHandler.SUNBLOCK)) {
-                    EntityUmvuthanaCrane sunblocker = mob.level().getNearestEntity(EntityUmvuthanaCrane.class, TargetingConditions.DEFAULT, mob, mob.getX(), mob.getY() + mob.getEyeHeight(), mob.getZ(), mob.getBoundingBox().inflate(40.0D, 15.0D, 40.0D));
+                    // Level.getNearestEntity is gone in 26.x.
+                    Vec3 eyePos = new Vec3(mob.getX(), mob.getY() + mob.getEyeHeight(), mob.getZ());
+                    EntityUmvuthanaCrane sunblocker = mob.level() instanceof ServerLevel serverLevel ? serverLevel.getEntitiesOfClass(EntityUmvuthanaCrane.class, mob.getBoundingBox().inflate(40.0D, 15.0D, 40.0D), crane -> TargetingConditions.DEFAULT.test(serverLevel, mob, crane))
+                            .stream().min(Comparator.comparingDouble(crane -> crane.distanceToSqr(eyePos))).orElse(null) : null;
                     mob.setTarget(sunblocker);
                 }
             }
@@ -441,8 +446,8 @@ public final class ServerEventHandler {
             block.is(BlockTags.PLANKS) ||
             block.is(BlockTags.LOGS) ||
             block.is(BlockTags.LEAVES) ||
-            block.getBlock() == Blocks.LIGHT_GRAY_TERRACOTTA ||
-            block.getBlock() == Blocks.RED_TERRACOTTA ||
+            block.getBlock() == Blocks.DYED_TERRACOTTA.lightGray() ||
+            block.getBlock() == Blocks.DYED_TERRACOTTA.red() ||
             block.getBlock() == Blocks.SMOOTH_RED_SANDSTONE_SLAB ||
             block.getBlock() == Blocks.SMOOTH_RED_SANDSTONE ||
             block.getBlock() == Blocks.SMOOTH_RED_SANDSTONE_STAIRS ||

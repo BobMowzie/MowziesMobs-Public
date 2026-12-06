@@ -15,7 +15,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.client.event.RenderFrameEvent;
+import com.bobmowzie.mowziesmobs.platform.event.RenderFrameEvent;
 import com.bobmowzie.mowziesmobs.platform.event.LivingDamageEvent;
 import com.geckolib.animatable.GeoEntity;
 import com.geckolib.animation.state.AnimationTest;
