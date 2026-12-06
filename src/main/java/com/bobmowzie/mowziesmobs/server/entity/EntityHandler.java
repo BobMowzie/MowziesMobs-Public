@@ -67,9 +67,9 @@ public class EntityHandler {
     public static final DeferredHolder<EntityType<?>, EntityType<EntitySculptor>> SCULPTOR = REG.register("sculptor", () -> EntityType.Builder.of(EntitySculptor::new, MobCategory.MISC).sized(1.0f, 2.3f).clientTrackingRange(8).updateInterval(1).build(ResourceKey.create(Registries.ENTITY_TYPE, MMCommon.resource("sculptor"))));
     public static final DeferredHolder<EntityType<?>, EntityType<EntityBluff>> BLUFF = REG.register("bluff", () -> EntityType.Builder.of(EntityBluff::new, MobCategory.MONSTER).sized(0.6F, 1.8F).clientTrackingRange(8).updateInterval(1).build(ResourceKey.create(Registries.ENTITY_TYPE, MMCommon.resource("bluff"))));
     private static EntityType.Builder<EntityElokosaFollowerToHowler> elokosaFollowerToHowlerBuilder() {
-        return EntityType.Builder.of(EntityElokosaFollowerToHowler::new, MobCategory.MONSTER).notInPeaceful();
+        return EntityType.Builder.of(EntityElokosaFollowerToHowler::new, MobCategory.MONSTER);
     }
-    public static final DeferredHolder<EntityType<?>, EntityType<EntityElokosaFollowerToHowler>> ELOKOSA_FOLLOWER_TO_HOWLER = REG.register("elokosa_follower_howler", () -> elokosaFollowerToHowlerBuilder().sized(0.9F, 1.6F).clientTrackingRange(8).updateInterval(1).build(ResourceKey.create(Registries.ENTITY_TYPE, MMCommon.resource("elokosa_follower_howler"))));
+    public static final DeferredHolder<EntityType<?>, EntityType<EntityElokosaFollowerToHowler>> ELOKOSA_FOLLOWER_TO_HOWLER = REG.register("elokosa_follower_howler", () -> elokosaFollowerToHowlerBuilder().notInPeaceful().sized(0.9F, 1.6F).clientTrackingRange(8).updateInterval(1).build(ResourceKey.create(Registries.ENTITY_TYPE, MMCommon.resource("elokosa_follower_howler"))));
     public static final DeferredHolder<EntityType<?>, EntityType<EntityElokosaHowler>> ELOKOSA_HOWLER = REG.register("elokosa_howler", () -> EntityType.Builder.of(EntityElokosaHowler::new, MobCategory.MONSTER).notInPeaceful().sized(0.95F, 1.7F).clientTrackingRange(8).updateInterval(1).build(ResourceKey.create(Registries.ENTITY_TYPE, MMCommon.resource("elokosa_howler"))));
 
     private static EntityType.Builder<EntitySunstrike> sunstrikeBuilder() {

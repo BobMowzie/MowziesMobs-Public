@@ -17,7 +17,7 @@ public class MMBossInfoServer extends ServerBossEvent {
     private final Set<ServerPlayer> unseen = new HashSet<>();
 
     public MMBossInfoServer(MowzieEntity entity) {
-        super(entity.getDisplayName(), entity.bossBarColor(), BossBarOverlay.PROGRESS);
+        super(entity.getUUID(), entity.getDisplayName(), entity.bossBarColor(), BossBarOverlay.PROGRESS);
         this.setVisible(entity.hasBossBar());
         this.entity = entity;
     }

@@ -30,3 +30,7 @@ accessible field net/minecraft/client/renderer/GameRenderer bossOverlayWorldDark
 accessible field net/minecraft/world/entity/Entity invulnerableTime I
 accessible method net/minecraft/world/entity/player/Player getEnchantedDamage (Lnet/minecraft/world/entity/Entity;FLnet/minecraft/world/damagesource/DamageSource;)F
 accessible method net/minecraft/world/entity/LivingEntity getKnockback (Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/damagesource/DamageSource;)F
+extendable class net/minecraft/world/level/pathfinder/Path
+accessible field net/minecraft/world/entity/ai/goal/LookAtPlayerGoal lookTime I
+mutable field net/minecraft/world/entity/ai/goal/LookAtPlayerGoal lookTime I
+accessible method net/minecraft/world/entity/LivingEntity handleRelativeFrictionAndCalculateMovement (Lnet/minecraft/world/phys/Vec3;F)Lnet/minecraft/world/phys/Vec3;

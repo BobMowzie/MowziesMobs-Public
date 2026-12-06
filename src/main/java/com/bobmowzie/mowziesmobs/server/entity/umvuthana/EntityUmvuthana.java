@@ -1,5 +1,8 @@
 package com.bobmowzie.mowziesmobs.server.entity.umvuthana;
 
+import net.minecraft.world.entity.monster.skeleton.AbstractSkeleton;
+import net.minecraft.world.entity.monster.zombie.ZombifiedPiglin;
+import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.storage.ValueInput;
@@ -135,7 +138,7 @@ public abstract class EntityUmvuthana extends MowzieGeckoEntity {
             getUser().discard();
             ItemUmvuthanaMask mask = getMaskFromType(getUser().getMaskType());
             if (!getUser().level().isClientSide()) {
-                ItemEntity itemEntity = getUser().spawnAtLocation(getUser().getDeactivatedMask(mask), 1.5f);
+                ItemEntity itemEntity = getUser().spawnAtLocation((ServerLevel) getUser().level(), getUser().getDeactivatedMask(mask), 1.5f);
                 if (itemEntity != null) {
                     ItemStack item = itemEntity.getItem();
                     item.setDamageValue((int) Math.ceil((1.0f - getUser().getHealthRatio()) * item.getMaxDamage()));

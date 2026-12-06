@@ -44,6 +44,8 @@ public final class MMEvents {
     public static final EventBus<EntityMountEvent> MOUNT = new EventBus<>();
     public static final EventBus<PlayerEvent.PlayerRespawnEvent> PLAYER_RESPAWN = new EventBus<>();
     public static final EventBus<MobSpawnEvent.SpawnPlacementCheck> SPAWN_PLACEMENT_CHECK = new EventBus<>();
+    public static final EventBus<com.ilexiconn.llibrary.server.event.AnimationEvent.Start<?>> ANIMATION_START = new EventBus<>();
+    public static final EventBus<com.ilexiconn.llibrary.server.event.AnimationEvent.Tick<?>> ANIMATION_TICK = new EventBus<>();
 
     private MMEvents() {
     }

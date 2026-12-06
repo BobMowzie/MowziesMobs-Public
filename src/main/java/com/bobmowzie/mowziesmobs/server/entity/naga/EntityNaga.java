@@ -259,7 +259,7 @@ public class EntityNaga extends MowzieLLibraryEntity implements RangedAttackMob,
                             List<LivingEntity> entitiesHit = getEntityLivingBaseNearby(4, 4, 4, 4);
                             for (LivingEntity entityHit : entitiesHit) {
                                 if (entityHit instanceof EntityNaga) continue;
-                                doHurtTarget(entityHit);
+                                doHurtTarget((ServerLevel) level(), entityHit);
                             }
                         }
                     }
@@ -310,7 +310,7 @@ public class EntityNaga extends MowzieLLibraryEntity implements RangedAttackMob,
         };
         flyingpathnavigator.setCanOpenDoors(false);
         flyingpathnavigator.setCanFloat(false);
-        flyingpathnavigator.setCanPassDoors(false);
+        flyingpathnavigator.getNodeEvaluator().setCanPassDoors(false);
         return flyingpathnavigator;
     }
 
@@ -746,13 +746,13 @@ public class EntityNaga extends MowzieLLibraryEntity implements RangedAttackMob,
             BlockPos ground = new BlockPos((int) this.getX(), (int) (this.getBoundingBox().minY - 1.0D), (int) this.getZ());
             float f = 0.91F;
             if (this.onGround()) {
-                f = this.level().getBlockState(ground).getFriction(level(), ground, this) * 0.91F;
+                f = this.level().getBlockState(ground).getBlock().getFriction() * 0.91F;
             }
 
             float f1 = 0.16277137F / (f * f * f);
             f = 0.91F;
             if (this.onGround()) {
-                f = this.level().getBlockState(ground).getFriction(level(), ground, this) * 0.91F;
+                f = this.level().getBlockState(ground).getBlock().getFriction() * 0.91F;
             }
 
             this.moveRelative(this.onGround() ? 0.1F * f1 : 0.02F, motion);
@@ -807,7 +807,7 @@ public class EntityNaga extends MowzieLLibraryEntity implements RangedAttackMob,
         }
         else if (movement == EnumNagaMovement.FALLING || movement == EnumNagaMovement.FALLEN || isNoAi()) {
             BlockPos blockpos = this.getBlockPosBelowThatAffectsMyMovement();
-            float f2 = this.level().getBlockState(this.getBlockPosBelowThatAffectsMyMovement()).getFriction(level(), this.getBlockPosBelowThatAffectsMyMovement(), this);
+            float f2 = this.level().getBlockState(this.getBlockPosBelowThatAffectsMyMovement()).getBlock().getFriction();
             float f3 = this.onGround() ? f2 * 0.91F : 0.91F;
             Vec3 vec35 = this.handleRelativeFrictionAndCalculateMovement(motion, f2);
             double d2 = vec35.y;

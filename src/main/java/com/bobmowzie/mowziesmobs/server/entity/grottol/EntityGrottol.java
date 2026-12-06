@@ -225,9 +225,9 @@ public class EntityGrottol extends MowzieLLibraryEntity {
         if (entity instanceof Player player) {
             if (EnchantmentUtils.getLevel(Enchantments.SILK_TOUCH, player.level(), player.getMainHandItem()) > 0) {
                 if (!level().isClientSide() && isAlive()) {
-                    spawnAtLocation(ItemHandler.CAPTURED_GROTTOL.get().create(this), 0.0F);
+                    spawnAtLocation((ServerLevel) level(), ItemHandler.CAPTURED_GROTTOL.get().create(this), 0.0F);
                     BlockState state = Blocks.STONE.defaultBlockState();
-                    SoundType sound = state.getBlock().getSoundType(state, level(), this.blockPosition(), entity);
+                    SoundType sound = state.getSoundType();
                     level().playSound(
                         null,
                         getX(), getY(), getZ(),

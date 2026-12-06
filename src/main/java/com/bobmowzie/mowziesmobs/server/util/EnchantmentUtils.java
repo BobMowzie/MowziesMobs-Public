@@ -8,7 +8,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.common.CommonHooks;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -18,11 +17,6 @@ public class EnchantmentUtils {
     }
 
     public static int getLevel(@NotNull final ResourceKey<Enchantment> enchantment, @NotNull final Level level, @NotNull final ItemStack stack) {
-        return level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).get(enchantment).map(stack::getEnchantmentLevel).orElse(0);
-    }
-
-    public static @Nullable Holder.Reference<Enchantment> getHolder(final ResourceKey<Enchantment> enchantment) {
-        var lookup = CommonHooks.resolveLookup(Registries.ENCHANTMENT);
-        return lookup == null ? null : lookup.getOrThrow(enchantment);
+        return level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).get(enchantment).map(reference -> EnchantmentHelper.getItemEnchantmentLevel(reference, stack)).orElse(0);
     }
 }

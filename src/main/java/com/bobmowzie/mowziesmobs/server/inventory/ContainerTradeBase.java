@@ -92,12 +92,12 @@ public abstract class ContainerTradeBase extends AbstractContainerMenu {
             if (!player.isAlive() || player instanceof ServerPlayer && ((ServerPlayer)player).hasDisconnected()) {
                 ItemStack itemstack = inventory.removeItemNoUpdate(0);
                 if (!itemstack.isEmpty()) {
-                    player.drop(itemstack, false);
+                    player.drop(itemstack, false, Prediction.SERVER_ONLY);
                 }
 
                 itemstack = inventory.removeItemNoUpdate(1);
                 if (!itemstack.isEmpty()) {
-                    player.drop(itemstack, false);
+                    player.drop(itemstack, false, Prediction.SERVER_ONLY);
                 }
             } else if (player instanceof ServerPlayer) {
                 ItemStack stack = inventory.removeItemNoUpdate(0);

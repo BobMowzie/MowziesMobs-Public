@@ -1,5 +1,7 @@
 package com.bobmowzie.mowziesmobs.server.entity.foliaath;
 
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import com.bobmowzie.mowziesmobs.client.model.tools.ControlledAnimation;
@@ -120,7 +122,7 @@ public class EntityBabyFoliaath extends MowzieLLibraryEntity {
         }
         if (level().isClientSide() && getAnimation() == EAT_ANIMATION && (getAnimationTick() == 3 || getAnimationTick() == 7 || getAnimationTick() == 11 || getAnimationTick() == 15 || getAnimationTick() == 19)) {
             for (int i = 0; i <= 5; i++) {
-                level().addParticle(new ItemParticleOption(ParticleTypes.ITEM, getEating()), getX(), getY() + 0.2, getZ(), random.nextFloat() * 0.2 - 0.1, random.nextFloat() * 0.2, random.nextFloat() * 0.2 - 0.1);
+                level().addParticle(new ItemParticleOption(ParticleTypes.ITEM, ItemStackTemplate.fromNonEmptyStack(getEating())), getX(), getY() + 0.2, getZ(), random.nextFloat() * 0.2 - 0.1, random.nextFloat() * 0.2, random.nextFloat() * 0.2 - 0.1);
             }
         }
 
@@ -168,7 +170,7 @@ public class EntityBabyFoliaath extends MowzieLLibraryEntity {
             for (Player player : players) {
                 ItemStack stack = player.getMainHandItem();
                 // TODO :: add own tag?
-                if ((stack.is(Tags.Items.FOODS_RAW_MEAT) || stack.is(Tags.Items.FOODS_COOKED_MEAT)) && stack.getFoodProperties(null) != null) {
+                if ((stack.is(Tags.Items.FOODS_RAW_MEAT) || stack.is(Tags.Items.FOODS_COOKED_MEAT)) && stack.has(DataComponents.FOOD)) {
                     return true;
                 }
             }
@@ -227,7 +229,7 @@ public class EntityBabyFoliaath extends MowzieLLibraryEntity {
             if (entityNeighbor instanceof ItemEntity itemEntity && distanceTo(entityNeighbor) <= radius) {
                 ItemStack stack = itemEntity.getItem();
                 // TODO :: add own tag?
-                if ((stack.is(Tags.Items.FOODS_RAW_MEAT) || stack.is(Tags.Items.FOODS_COOKED_MEAT)) && stack.getFoodProperties(null) != null) {
+                if ((stack.is(Tags.Items.FOODS_RAW_MEAT) || stack.is(Tags.Items.FOODS_COOKED_MEAT)) && stack.has(DataComponents.FOOD)) {
                     listEntityItem.add(itemEntity);
                 }
             }

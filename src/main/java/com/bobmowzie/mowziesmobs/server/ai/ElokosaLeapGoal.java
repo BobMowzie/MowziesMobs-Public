@@ -9,7 +9,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
-import net.minecraft.util.random.WeightedEntry;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.Pose;
@@ -91,7 +90,7 @@ public abstract class ElokosaLeapGoal extends Goal {
                     }
                 })
                 .filter(j -> !elokosa.level().getBlockState(j.getJumpTarget().offset(j.getSurfaceDirection().getUnitVec3i())).isSolid())
-                .sorted(Comparator.comparingInt(p -> -p.getWeight().asInt()))
+                .sorted(Comparator.comparingInt(p -> -p.getWeight()))
                 .collect(Collectors.toCollection(Lists::newArrayList));
     }
 
@@ -226,14 +225,19 @@ public abstract class ElokosaLeapGoal extends Goal {
         super.stop();
     }
 
-    public static class PossibleJump extends WeightedEntry.IntrusiveBase {
+    public static class PossibleJump {
         private final BlockPos jumpTarget;
         private final Direction surfaceDirection;
+        private final int weight;
 
         public PossibleJump(BlockPos jumpTarget, Direction surfaceDirection, int weight) {
-            super(weight);
+            this.weight = weight;
             this.jumpTarget = jumpTarget;
             this.surfaceDirection = surfaceDirection;
+        }
+
+        public int getWeight() {
+            return this.weight;
         }
 
         public BlockPos getJumpTarget() {

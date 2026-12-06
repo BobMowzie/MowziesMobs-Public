@@ -1,5 +1,8 @@
 package com.bobmowzie.mowziesmobs.server.entity.frostmaw;
 
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.component.BlocksAttacks;
+import net.minecraft.util.Prediction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -60,7 +63,6 @@ import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
 import org.jetbrains.annotations.NotNull;
 
 import org.jetbrains.annotations.Nullable;
@@ -168,7 +170,11 @@ public class EntityFrostmaw extends MowzieLLibraryEntity implements Enemy {
             protected void onAttack(LivingEntity entityTarget, float damageMultiplier, float applyKnockbackMultiplier) {
                 super.onAttack(entityTarget, damageMultiplier, applyKnockbackMultiplier);
                 if (getAnimationTick() == 21 && entityTarget instanceof Player player) {
-                    if (player.isBlocking()) player.disableShield();
+                    if (player.isBlocking() && level() instanceof ServerLevel serverLevel) {
+                        ItemStack blockingStack = player.getItemBlockingWith();
+                        BlocksAttacks blocksAttacks = blockingStack == null ? null : blockingStack.get(DataComponents.BLOCKS_ATTACKS);
+                        if (blocksAttacks != null) blocksAttacks.disable(serverLevel, player, 5.0F, blockingStack);
+                    }
                 }
             }
         });
@@ -535,7 +541,7 @@ public class EntityFrostmaw extends MowzieLLibraryEntity implements Enemy {
                 crystalPos = crystalPos.add(position());
                 for (Player player : getPlayersNearby(8, 8, 8, 8)) {
                     if (player.position().distanceTo(crystalPos) <= 1.8 && (player.isCreative() || player.isInvisible()) && !isInventoryFull(player.getInventory())) {
-                        ItemHandlerHelper.giveItemToPlayer(player, new ItemStack(ItemHandler.ICE_CRYSTAL.get()));
+                        player.getInventory().placeItemBackInInventory(new ItemStack(ItemHandler.ICE_CRYSTAL.get()), Prediction.SERVER_ONLY);
                         setHasCrystal(false);
                         if (level().getDifficulty() != Difficulty.PEACEFUL) {
                             AnimationHandler.INSTANCE.sendAnimationMessage(this, ACTIVATE_NO_CRYSTAL_ANIMATION);

@@ -3,7 +3,7 @@ package com.ilexiconn.llibrary.server.animation;
 import com.ilexiconn.llibrary.server.event.AnimationEvent;
 import com.ilexiconn.llibrary.server.network.AnimationMessage;
 import net.minecraft.world.entity.Entity;
-import net.neoforged.neoforge.common.NeoForge;
+import com.bobmowzie.mowziesmobs.platform.event.MMEvents;
 import com.bobmowzie.mowziesmobs.platform.network.PacketDistributor;
 import org.apache.commons.lang3.ArrayUtils;
 
@@ -42,13 +42,13 @@ public enum AnimationHandler {
             if (entity.getAnimation() != IAnimatedEntity.NO_ANIMATION) {
                 if (entity.getAnimationTick() == 0) {
                     AnimationEvent.Start<?> event = new AnimationEvent.Start<>(entity, entity.getAnimation());
-                    if (!NeoForge.EVENT_BUS.post(event).isCanceled()) {
+                    if (!MMEvents.ANIMATION_START.post(event).isCanceled()) {
                         this.sendAnimationMessage(entity, event.getAnimation());
                     }
                 }
                 if (entity.getAnimationTick() < entity.getAnimation().getDuration()) {
                     entity.setAnimationTick(entity.getAnimationTick() + 1);
-                    NeoForge.EVENT_BUS.post(new AnimationEvent.Tick<>(entity, entity.getAnimation(), entity.getAnimationTick()));
+                    MMEvents.ANIMATION_TICK.post(new AnimationEvent.Tick<>(entity, entity.getAnimation(), entity.getAnimationTick()));
                 }
                 if (entity.getAnimationTick() == entity.getAnimation().getDuration()) {
                     if( ! entity.getAnimation().doesLoop()) {

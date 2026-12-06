@@ -213,7 +213,7 @@ public class EntityUmvuthanaMinion extends EntityUmvuthana implements LeaderSuns
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
         if (canTradeWith(player) && getTarget() == null && isAlive()) {
             openGUI(player);
-            return InteractionResult.sidedSuccess(this.level().isClientSide());
+            return InteractionResult.SUCCESS;
         }
         return InteractionResult.PASS;
     }
@@ -273,7 +273,7 @@ public class EntityUmvuthanaMinion extends EntityUmvuthana implements LeaderSuns
             uuid = compound.read("MisbehavedPlayer", UUIDUtil.CODEC).orElse(null);
         } else {
             String s = compound.getStringOr("MisbehavedPlayer", "");
-            uuid = OldUsersConverter.convertMobOwnerIfNecessary(this.getServer(), s);
+            uuid = OldUsersConverter.convertMobOwnerIfNecessary(this.level().getServer(), s);
         }
 
         if (uuid != null) {
