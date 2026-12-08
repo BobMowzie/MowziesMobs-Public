@@ -6,18 +6,15 @@ import com.bobmowzie.mowziesmobs.server.inventory.ContainerUmvuthiTrade;
 import com.bobmowzie.mowziesmobs.server.inventory.InventoryUmvuthi;
 import com.bobmowzie.mowziesmobs.server.item.ItemHandler;
 import com.bobmowzie.mowziesmobs.server.message.MessageUmvuthiTrade;
-import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
-import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.network.chat.Style;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
@@ -76,60 +73,52 @@ public final class GuiUmvuthiTrade extends AbstractContainerScreen<ContainerUmvu
     }
 
     @Override
-    protected void renderBg(GuiGraphics guiGraphics, float partialTicks, int x, int y) {
-        RenderSystem.colorMask(true, true, true, true);
-        RenderSystem.setShader(GameRenderer::getPositionTexShader);
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-        RenderSystem.setShaderTexture(0,hasTraded ? TEXTURE_REPLENISH : TEXTURE_TRADE);
-        //minecraft.getTextureManager().bindForSetup(hasTraded ? TEXTURE_REPLENISH : TEXTURE_TRADE);
-        guiGraphics.blit(hasTraded ? TEXTURE_REPLENISH : TEXTURE_TRADE, leftPos, topPos, 0, 0, imageWidth, imageHeight);
+    public void extractBackground(GuiGraphicsExtractor guiGraphics, int x, int y, float partialTicks) {
+        super.extractBackground(guiGraphics, x, y, partialTicks);
+        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, hasTraded ? TEXTURE_REPLENISH : TEXTURE_TRADE, leftPos, topPos, 0, 0, imageWidth, imageHeight, 256, 256);
         if (umvuthi != null) {
             umvuthi.renderingInGUI = true;
             // x and y values are chosen as the first and last pixel of the black (entity) box of the gui texture
             // The two x and y values determine the size for the 'GuiGraphics#enableScissor' call (their middle point is also where the entity will be rendered)
-            InventoryScreen.renderEntityInInventoryFollowsMouse(guiGraphics, leftPos + 8, topPos + 8, leftPos + 59, topPos + 69, 20, 0.25f, x, y, umvuthi);
+            InventoryScreen.extractEntityInInventoryFollowsMouse(guiGraphics, leftPos + 8, topPos + 8, leftPos + 59, topPos + 69, 20, 0.25f, x, y, umvuthi);
             umvuthi.renderingInGUI = false;
         }
     }
 
     @Override
-    protected void renderLabels(GuiGraphics guiGraphics, int x, int y) {
+    protected void extractLabels(GuiGraphicsExtractor guiGraphics, int x, int y) {
         String title = I18n.get("entity.mowziesmobs.umvuthi.trade");
-        guiGraphics.drawString(font, title, (int) (imageWidth / 2f - font.width(title) / 2f) + 30, 6, 0x404040, false);
-        guiGraphics.drawString(font, I18n.get("container.inventory"), 8, imageHeight - 96 + 2, 0x404040, false);
+        guiGraphics.text(font, title, (int) (imageWidth / 2f - font.width(title) / 2f) + 30, 6, 0xFF404040, false);
+        guiGraphics.text(font, I18n.get("container.inventory"), 8, imageHeight - 96 + 2, 0xFF404040, false);
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTicks) {
-        super.render(guiGraphics, mouseX, mouseY, partialTicks);
-        this.renderTooltip(guiGraphics, mouseX, mouseY);
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
+        super.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
         ItemStack inSlot = inventory.getItem(0);
-        guiGraphics.pose().pushPose();
 
-        guiGraphics.pose().translate(0, 0, 100);
         if (hasTraded) {
-            guiGraphics.renderItem(output, leftPos + 106, topPos + 24);
-            guiGraphics.renderItemDecorations(font, output, leftPos + 106, topPos + 24);
+            guiGraphics.item(output, leftPos + 106, topPos + 24);
+            guiGraphics.itemDecorations(font, output, leftPos + 106, topPos + 24);
             if (isHovering(106, 24, 16, 16, mouseX, mouseY)) {
-                guiGraphics.renderTooltip(font, output, mouseX, mouseY);
+                guiGraphics.setTooltipForNextFrame(font, output, mouseX, mouseY);
             }
         }
         else {
-            guiGraphics.renderItem(umvuthi.getDesires(), leftPos + 68, topPos + 24);
-            guiGraphics.renderItemDecorations(font, umvuthi.getDesires(), leftPos + 68, topPos + 24);
-            guiGraphics.renderItem(output, leftPos + 134, topPos + 24);
-            guiGraphics.renderItemDecorations(font, output, leftPos + 134, topPos + 24);
+            guiGraphics.item(umvuthi.getDesires(), leftPos + 68, topPos + 24);
+            guiGraphics.itemDecorations(font, umvuthi.getDesires(), leftPos + 68, topPos + 24);
+            guiGraphics.item(output, leftPos + 134, topPos + 24);
+            guiGraphics.itemDecorations(font, output, leftPos + 134, topPos + 24);
             if (isHovering(68, 24, 16, 16, mouseX, mouseY)) {
-                guiGraphics.renderTooltip(font, umvuthi.getDesires(), mouseX, mouseY);
+                guiGraphics.setTooltipForNextFrame(font, umvuthi.getDesires(), mouseX, mouseY);
             } else if (isHovering(134, 24, 16, 16, mouseX, mouseY)) {
-                guiGraphics.renderTooltip(font, output, mouseX, mouseY);
+                guiGraphics.setTooltipForNextFrame(font, output, mouseX, mouseY);
             }
         }
 
         if (grantButton.isMouseOver(mouseX, mouseY)) {
-            guiGraphics.renderComponentHoverEffect(font, getHoverText(), mouseX, mouseY);
+            guiGraphics.setTooltipForNextFrame(font, getHoverText(), mouseX, mouseY);
         }
-        guiGraphics.pose().popPose();
     }
 
     @Override
@@ -148,8 +137,7 @@ public final class GuiUmvuthiTrade extends AbstractContainerScreen<ContainerUmvu
         }
     }
 
-    private Style getHoverText() {
-        MutableComponent text = Component.translatable(I18n.get(hasTraded ? "entity.mowziesmobs.umvuthi.replenish.button.hover" : "entity.mowziesmobs.umvuthi.trade.button.hover"));
-        return text.getStyle().withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, text));
+    private Component getHoverText() {
+        return Component.translatable(I18n.get(hasTraded ? "entity.mowziesmobs.umvuthi.replenish.button.hover" : "entity.mowziesmobs.umvuthi.trade.button.hover"));
     }
 }

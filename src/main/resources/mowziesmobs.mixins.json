@@ -16,6 +16,7 @@
   ],
   "client": [
     "client.AbstractClientPlayerMixin",
+    "client.BossHealthOverlayMixin",
     "client.GeoModelMixin",
     "client.HumanoidArmorLayerAccess",
     "client.MinecraftMixin"

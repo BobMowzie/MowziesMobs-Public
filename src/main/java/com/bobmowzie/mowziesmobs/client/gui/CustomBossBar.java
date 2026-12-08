@@ -2,15 +2,16 @@ package com.bobmowzie.mowziesmobs.client.gui;
 
 import com.bobmowzie.mowziesmobs.MMCommon;
 import com.bobmowzie.mowziesmobs.server.entity.EntityHandler;
-import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.util.profiling.Profiler;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.BossEvent;
-import net.neoforged.neoforge.client.event.CustomizeGuiOverlayEvent;
+import com.bobmowzie.mowziesmobs.platform.event.CustomizeGuiOverlayEvent;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -114,39 +115,35 @@ public class CustomBossBar {
     public void renderBossBar(CustomizeGuiOverlayEvent.BossEventProgress event) {
         int baseYOffset = getBaseOffsetY();
 
-        GuiGraphics guiGraphics = event.getGuiGraphics();
+        GuiGraphicsExtractor guiGraphics = event.getGuiGraphics();
         int y = event.getY();
         int i = Minecraft.getInstance().getWindow().getGuiScaledWidth();
         int j = y - 9;
         int k = i / 2 - 91;
-        Minecraft.getInstance().getProfiler().push("customBossBarBase");
-
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-        RenderSystem.setShaderTexture(0, getBaseTexture());
+        Profiler.get().push("customBossBarBase");
         drawBar(guiGraphics, event.getX() + 1, y + baseYOffset, event.getBossEvent());
         Component component = event.getBossEvent().getName().copy().withStyle(getTextColor());
-        Minecraft.getInstance().getProfiler().pop();
+        Profiler.get().pop();
 
         int l = Minecraft.getInstance().font.width(component);
         int i1 = i / 2 - l / 2;
         int j1 = j;
-        guiGraphics.drawString(Minecraft.getInstance().font, component, i1, j1, 16777215);
+        guiGraphics.text(Minecraft.getInstance().font, component, i1, j1, 0xFFFFFFFF);
 
         if (hasOverlay()) {
-            Minecraft.getInstance().getProfiler().push("customBossBarOverlay");
-            RenderSystem.setShaderTexture(0, getOverlayTexture());
-            event.getGuiGraphics().blit(getOverlayTexture(), event.getX() + 1 + getOverlayOffsetX(), y + getOverlayOffsetY() + baseYOffset, 0, 0, getOverlayWidth(), getOverlayHeight(), getOverlayWidth(), getOverlayHeight());
-            Minecraft.getInstance().getProfiler().pop();
+            Profiler.get().push("customBossBarOverlay");
+            event.getGuiGraphics().blit(RenderPipelines.GUI_TEXTURED, getOverlayTexture(), event.getX() + 1 + getOverlayOffsetX(), y + getOverlayOffsetY() + baseYOffset, 0, 0, getOverlayWidth(), getOverlayHeight(), getOverlayWidth(), getOverlayHeight());
+            Profiler.get().pop();
         }
 
         event.setIncrement(getVerticalIncrement());
     }
 
-    private void drawBar(GuiGraphics guiGraphics, int x, int y, BossEvent event) {
-        guiGraphics.blit(getBaseTexture(), x, y, 0, 0, 182, getBaseHeight(), 256, getBaseTextureHeight());
+    private void drawBar(GuiGraphicsExtractor guiGraphics, int x, int y, BossEvent event) {
+        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, getBaseTexture(), x, y, 0, 0, 182, getBaseHeight(), 256, getBaseTextureHeight());
         int i = (int)(event.getProgress() * 183.0F);
         if (i > 0) {
-            guiGraphics.blit(getBaseTexture(), x, y, 0, getBaseHeight(), i, getBaseHeight(), 256, getBaseTextureHeight());
+            guiGraphics.blit(RenderPipelines.GUI_TEXTURED, getBaseTexture(), x, y, 0, getBaseHeight(), i, getBaseHeight(), 256, getBaseTextureHeight());
         }
     }
 }

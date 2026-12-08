@@ -42,7 +42,7 @@ public final class DeferredRegister<R> {
             throw new IllegalStateException("Cannot add " + name + " after " + registry.key().identifier() + " was registered");
         }
         ResourceKey<R> key = ResourceKey.create(registry.key(), Identifier.fromNamespaceAndPath(namespace, name));
-        DeferredHolder<R, T> holder = new DeferredHolder<>(key);
+        DeferredHolder<R, T> holder = new DeferredHolder<>(registry, key);
         entries.add(new Entry<>(holder, factory));
         return holder;
     }

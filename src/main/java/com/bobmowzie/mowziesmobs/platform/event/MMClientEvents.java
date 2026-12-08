@@ -8,6 +8,7 @@ public final class MMClientEvents {
     public static final EventBus<InputEvent.InteractionKeyMappingTriggered> INTERACTION_KEY = new EventBus<>();
     public static final EventBus<ComputeFovModifierEvent> COMPUTE_FOV_MODIFIER = new EventBus<>();
     public static final EventBus<RenderFrameEvent.Post> RENDER_FRAME_POST = new EventBus<>();
+    public static final EventBus<CustomizeGuiOverlayEvent.BossEventProgress> BOSS_EVENT_PROGRESS = new EventBus<>();
 
     private MMClientEvents() {
     }
