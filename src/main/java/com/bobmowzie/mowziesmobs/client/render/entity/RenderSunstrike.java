@@ -8,8 +8,8 @@ import com.ilexiconn.llibrary.client.util.ClientUtils;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.entity.EntityRenderer;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import com.bobmowzie.mowziesmobs.client.render.MowzieRenderUtils;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
@@ -24,7 +24,7 @@ import org.joml.Matrix4f;
 
 import java.util.Random;
 
-public class RenderSunstrike extends EntityRenderer<EntitySunstrike> {
+public class RenderSunstrike extends MowzieEntityRenderer<EntitySunstrike> {
     public static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(MMCommon.MODID, "textures/effects/sunstrike.png");
     private static final Random RANDOMIZER = new Random(0);
     private static final float TEXTURE_WIDTH = 256;
@@ -53,32 +53,36 @@ public class RenderSunstrike extends EntityRenderer<EntitySunstrike> {
         super(mgr);
     }
 
-    @Override
     public Identifier getTextureLocation(EntitySunstrike entity) {
         return RenderSunstrike.TEXTURE;
     }
 
     @Override
-    public void render(EntitySunstrike sunstrike, float entityYaw, float delta, PoseStack matrixStackIn, MultiBufferSource bufferIn, int packedLightIn) {
+    public void render(EntitySunstrike sunstrike, float entityYaw, float delta, PoseStack matrixStackIn, SubmitNodeCollector collector, int packedLightIn) {
         float maxY = (float) (MAX_HEIGHT - sunstrike.getY());
         if (maxY < 0) {
             return;
         }
-        RANDOMIZER.setSeed(sunstrike.getVariant());
         boolean isLingering = sunstrike.isLingering(delta);
         boolean isStriking = sunstrike.isStriking(delta);
-        matrixStackIn.pushPose();
-        VertexConsumer ivertexbuilder = bufferIn.getBuffer(MMRenderType.getGlowingEffect(RenderSunstrike.TEXTURE));
-        if (isLingering) {
-            drawScorch(sunstrike, delta, matrixStackIn, ivertexbuilder, packedLightIn);
-        } else if (isStriking) {
-            drawStrike(sunstrike, maxY, delta, matrixStackIn, ivertexbuilder, packedLightIn);
-        }
-        matrixStackIn.popPose();
+        MowzieRenderUtils.submitGeometry(collector, matrixStackIn, MMRenderType.getGlowingEffect(RenderSunstrike.TEXTURE), (drawStack, ivertexbuilder) -> {
+            RANDOMIZER.setSeed(sunstrike.getVariant());
+            if (isLingering) {
+                drawScorch(sunstrike, delta, drawStack, ivertexbuilder, packedLightIn);
+            } else if (isStriking) {
+                drawStrike(sunstrike, maxY, delta, drawStack, ivertexbuilder, packedLightIn);
+            }
+        });
+    }
+
+    // Upstream set noCulling on the entity; 26.x moved culling opt-out to the renderer.
+    @Override
+    protected boolean affectedByCulling(EntitySunstrike entity) {
+        return false;
     }
 
     private void drawScorch(EntitySunstrike sunstrike, float delta, PoseStack matrixStack, VertexConsumer builder, int packedLightIn) {
-        Level world = sunstrike.getCommandSenderWorld();
+        Level world = sunstrike.level();
         double ex = sunstrike.xOld + (sunstrike.getX() - sunstrike.xOld) * delta;
         double ey = sunstrike.yOld + (sunstrike.getY() - sunstrike.yOld) * delta;
         double ez = sunstrike.zOld + (sunstrike.getZ() - sunstrike.zOld) * delta;
@@ -140,7 +144,7 @@ public class RenderSunstrike extends EntityRenderer<EntitySunstrike> {
             opacity *= DRAW_OPACITY_MULTIPLER;
         }
         drawRing(drawing, drawTime, strikeTime, opacity, matrixStack, builder, packedLightIn);
-        matrixStack.rotate(MathUtils.quatFromRotationXYZ(0, -Minecraft.getInstance().gameRenderer.mainCamera().getYRot(), 0, true));
+        matrixStack.rotate(MathUtils.quatFromRotationXYZ(0, -Minecraft.getInstance().gameRenderer.mainCamera().yRot(), 0, true));
         drawBeam(drawing, drawTime, strikeTime, opacity, maxY, matrixStack, builder, packedLightIn);
     }
 

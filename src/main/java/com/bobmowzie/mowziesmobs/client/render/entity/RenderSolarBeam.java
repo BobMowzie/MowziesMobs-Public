@@ -9,8 +9,8 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.entity.EntityRenderer;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import com.bobmowzie.mowziesmobs.client.render.MowzieRenderUtils;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.Direction;
@@ -21,7 +21,7 @@ import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 
-public class RenderSolarBeam extends EntityRenderer<EntitySolarBeam> {
+public class RenderSolarBeam extends MowzieEntityRenderer<EntitySolarBeam> {
     private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(MMCommon.MODID, "textures/effects/solar_beam.png");
     private static final float TEXTURE_WIDTH = 256;
     private static final float TEXTURE_HEIGHT = 32;
@@ -33,14 +33,13 @@ public class RenderSolarBeam extends EntityRenderer<EntitySolarBeam> {
         super(mgr);
     }
 
-    @Override
     public Identifier getTextureLocation(EntitySolarBeam entity) {
         return RenderSolarBeam.TEXTURE;
     }
 
     @Override
-    public void render(EntitySolarBeam solarBeam, float entityYaw, float delta, PoseStack matrixStackIn, MultiBufferSource bufferIn, int packedLightIn) {
-        clearerView = solarBeam.caster instanceof Player && Minecraft.getInstance().player == solarBeam.caster && Minecraft.getInstance().options.getCameraType() == CameraType.FIRST_PERSON;
+    public void render(EntitySolarBeam solarBeam, float entityYaw, float delta, PoseStack matrixStackIn, SubmitNodeCollector collector, int packedLightIn) {
+        boolean beamClearerView = solarBeam.caster instanceof Player && Minecraft.getInstance().player == solarBeam.caster && Minecraft.getInstance().options.getCameraType() == CameraType.FIRST_PERSON;
 
         double collidePosX = solarBeam.prevCollidePosX + (solarBeam.collidePosX - solarBeam.prevCollidePosX) * delta;
         double collidePosY = solarBeam.prevCollidePosY + (solarBeam.collidePosY - solarBeam.prevCollidePosY) * delta;
@@ -56,15 +55,24 @@ public class RenderSolarBeam extends EntityRenderer<EntitySolarBeam> {
         if (frame < 0) {
             frame = 6;
         }
-        VertexConsumer ivertexbuilder = bufferIn.getBuffer(MMRenderType.getGlowingEffect(getTextureLocation(solarBeam)));
+        int beamFrame = frame;
+        // clearerView is read by the draw helpers, which run at render time; set it per beam inside the callback.
+        MowzieRenderUtils.submitGeometry(collector, matrixStackIn, MMRenderType.getGlowingEffect(getTextureLocation(solarBeam)), (drawStack, ivertexbuilder) -> {
+            clearerView = beamClearerView;
+            renderStart(beamFrame, drawStack, ivertexbuilder, packedLightIn);
+            renderBeam(length, 180f / (float) Math.PI * yaw, 180f / (float) Math.PI * pitch, beamFrame, drawStack, ivertexbuilder, packedLightIn);
 
-        renderStart(frame, matrixStackIn, ivertexbuilder, packedLightIn);
-        renderBeam(length, 180f / (float) Math.PI * yaw, 180f / (float) Math.PI * pitch, frame, matrixStackIn, ivertexbuilder, packedLightIn);
+            drawStack.pushPose();
+            drawStack.translate(collidePosX - posX, collidePosY - posY, collidePosZ - posZ);
+            renderEnd(beamFrame, solarBeam.blockSide, drawStack, ivertexbuilder, packedLightIn);
+            drawStack.popPose();
+        });
+    }
 
-        matrixStackIn.pushPose();
-        matrixStackIn.translate(collidePosX - posX, collidePosY - posY, collidePosZ - posZ);
-        renderEnd(frame, solarBeam.blockSide, matrixStackIn, ivertexbuilder, packedLightIn);
-        matrixStackIn.popPose();
+    // Upstream set noCulling on the entity; 26.x moved culling opt-out to the renderer.
+    @Override
+    protected boolean affectedByCulling(EntitySolarBeam entity) {
+        return false;
     }
 
     private void renderFlatQuad(int frame, PoseStack matrixStackIn, VertexConsumer builder, int packedLightIn) {
@@ -86,7 +94,7 @@ public class RenderSolarBeam extends EntityRenderer<EntitySolarBeam> {
             return;
         }
         matrixStackIn.pushPose();
-        Quaternionf quat = this.entityRenderDispatcher.cameraOrientation();
+        Quaternionf quat = new Quaternionf(this.entityRenderDispatcher.camera.rotation());
         matrixStackIn.rotate(quat);
         renderFlatQuad(frame, matrixStackIn, builder, packedLightIn);
         matrixStackIn.popPose();
@@ -94,7 +102,7 @@ public class RenderSolarBeam extends EntityRenderer<EntitySolarBeam> {
 
     private void renderEnd(int frame, Direction side, PoseStack matrixStackIn, VertexConsumer builder, int packedLightIn) {
         matrixStackIn.pushPose();
-        Quaternionf quat = this.entityRenderDispatcher.cameraOrientation();
+        Quaternionf quat = new Quaternionf(this.entityRenderDispatcher.camera.rotation());
         matrixStackIn.rotate(quat);
         renderFlatQuad(frame, matrixStackIn, builder, packedLightIn);
         matrixStackIn.popPose();
@@ -132,14 +140,14 @@ public class RenderSolarBeam extends EntityRenderer<EntitySolarBeam> {
         matrixStackIn.rotate(MathUtils.quatFromRotationXYZ(-pitch, 0, 0, true));
         matrixStackIn.pushPose();
         if (!clearerView) {
-            matrixStackIn.rotate(MathUtils.quatFromRotationXYZ(0, Minecraft.getInstance().gameRenderer.mainCamera().getXRot() + 90, 0, true));
+            matrixStackIn.rotate(MathUtils.quatFromRotationXYZ(0, Minecraft.getInstance().gameRenderer.mainCamera().xRot() + 90, 0, true));
         }
         drawBeam(length, frame, matrixStackIn, builder, packedLightIn);
         matrixStackIn.popPose();
 
         if (!clearerView) {
             matrixStackIn.pushPose();
-            matrixStackIn.rotate(MathUtils.quatFromRotationXYZ(0, -Minecraft.getInstance().gameRenderer.mainCamera().getXRot() - 90, 0, true));
+            matrixStackIn.rotate(MathUtils.quatFromRotationXYZ(0, -Minecraft.getInstance().gameRenderer.mainCamera().xRot() - 90, 0, true));
             drawBeam(length, frame, matrixStackIn, builder, packedLightIn);
             matrixStackIn.popPose();
         }
