@@ -7,9 +7,9 @@ import com.bobmowzie.mowziesmobs.server.entity.effects.geomancy.EntityFissurePie
 import com.ilexiconn.llibrary.client.util.ClientUtils;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import com.bobmowzie.mowziesmobs.client.render.MowzieRenderUtils;
 import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
@@ -30,7 +30,7 @@ import java.util.Arrays;
 import java.util.Optional;
 import java.util.OptionalDouble;
 
-public class RenderFissurePiece extends EntityRenderer<EntityFissurePiece> {
+public class RenderFissurePiece extends MowzieEntityRenderer<EntityFissurePiece> {
     private static final Identifier TEXTURE0 = MMCommon.resource("textures/particle/crack_0.png");
     private static final Identifier TEXTURE1 = MMCommon.resource("textures/particle/crack_1.png");
     private static final Identifier TEXTURE2 = MMCommon.resource("textures/particle/crack_2.png");
@@ -51,7 +51,6 @@ public class RenderFissurePiece extends EntityRenderer<EntityFissurePiece> {
         super(mgr);
     }
 
-    @Override
     public Identifier getTextureLocation(EntityFissurePiece entity) {
         int fullGrownTick = EntityFissure.TICKS_PER_PIECE;
         if (entity.getGrowTick() < fullGrownTick) {
@@ -66,21 +65,19 @@ public class RenderFissurePiece extends EntityRenderer<EntityFissurePiece> {
     }
 
     @Override
-    public void render(EntityFissurePiece entityIn, float entityYaw, float partialTicks, PoseStack matrixStackIn, MultiBufferSource bufferIn, int packedLightIn) {
+    public void render(EntityFissurePiece entityIn, float entityYaw, float partialTicks, PoseStack matrixStackIn, SubmitNodeCollector collector, int packedLightIn) {
         Vec3 corner0 = new Vec3(-SPRITE_SCALE/2, 0, -SPRITE_SCALE/2).yRot(entityYaw);
         Vec3 corner1 = new Vec3(SPRITE_SCALE/2, 0, SPRITE_SCALE/2).yRot(entityYaw);
         double extent = max(corner0.x(), corner1.x(), corner0.z(), corner1.z()).orElse(1);
         Vec3 minCorner = new Vec3(-extent, -1, -extent).add(entityIn.getX(), entityIn.getY(), entityIn.getZ());
         Vec3 maxCorner = new Vec3(extent, 1, extent).add(entityIn.getX(), entityIn.getY(), entityIn.getZ());
 
-        matrixStackIn.pushPose();
-        VertexConsumer ivertexbuilder = bufferIn.getBuffer(RenderTypes.entityTranslucent(getTextureLocation(entityIn)));
-
-        for(BlockPos blockpos : BlockPos.betweenClosed(BlockPos.containing(minCorner), BlockPos.containing(maxCorner))) {
-            BlockState block = entityIn.level().getBlockState(blockpos.below());
-            renderBlockDecal(entityIn, entityIn.level(), block, blockpos, entityIn.getX(), entityIn.getY(), entityIn.getZ(), matrixStackIn, ivertexbuilder, packedLightIn);
-        }
-        matrixStackIn.popPose();
+        MowzieRenderUtils.submitGeometry(collector, matrixStackIn, RenderTypes.entityTranslucent(getTextureLocation(entityIn)), (drawStack, ivertexbuilder) -> {
+            for(BlockPos blockpos : BlockPos.betweenClosed(BlockPos.containing(minCorner), BlockPos.containing(maxCorner))) {
+                BlockState block = entityIn.level().getBlockState(blockpos.below());
+                renderBlockDecal(entityIn, entityIn.level(), block, blockpos, entityIn.getX(), entityIn.getY(), entityIn.getZ(), drawStack, ivertexbuilder, packedLightIn);
+            }
+        });
     }
 
     private static Vec2 rotateVec2(Vec2 v, float angle) {
@@ -113,7 +110,7 @@ public class RenderFissurePiece extends EntityRenderer<EntityFissurePiece> {
         if (segmentVec.get(perp) == 0) return Optional.empty();
 
         whichBorder.step();
-        Vec3 colliderCenter = pos.getCenter().add(whichBorder.getStepX() / 2d, whichBorder.getStepY() / 2d, whichBorder.getStepZ() / 2d);
+        Vec3 colliderCenter = Vec3.atCenterOf(pos).add(whichBorder.getStepX() / 2d, whichBorder.getStepY() / 2d, whichBorder.getStepZ() / 2d);
         double segmentPos = colliderCenter.get(perp);
         Vec3 intersect;
         if (segmentVec.get(axis) == 0) {

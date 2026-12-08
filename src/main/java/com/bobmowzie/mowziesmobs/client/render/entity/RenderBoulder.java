@@ -8,9 +8,7 @@ import com.bobmowzie.mowziesmobs.server.entity.effects.geomancy.EntityGeomancyBa
 import com.ilexiconn.llibrary.client.model.tools.AdvancedModelRenderer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.block.BlockRenderDispatcher;
-import net.minecraft.client.renderer.entity.EntityRenderer;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
@@ -20,7 +18,7 @@ import org.joml.Quaternionf;
 import java.util.Map;
 import java.util.TreeMap;
 
-public class RenderBoulder extends EntityRenderer<EntityBoulderBase> {
+public class RenderBoulder extends MowzieEntityRenderer<EntityBoulderBase> {
     private static final Identifier TEXTURE_DIRT = Identifier.withDefaultNamespace("textures/block/dirt.png");
     private static final Identifier TEXTURE_STONE = Identifier.withDefaultNamespace("textures/block/stone.png");
     private static final Identifier TEXTURE_SANDSTONE = Identifier.withDefaultNamespace("textures/block/sandstone.png");
@@ -39,7 +37,6 @@ public class RenderBoulder extends EntityRenderer<EntityBoulderBase> {
         texMap.put(Blocks.SANDSTONE.getDescriptionId(), TEXTURE_SANDSTONE);
     }
 
-    @Override
     public Identifier getTextureLocation(EntityBoulderBase entity) {
 //        if (entity.storedBlock != null) {
 //            return Minecraft.getInstance().getBlockRendererDispatcher().getModelForState(entity.storedBlock).;
@@ -53,7 +50,7 @@ public class RenderBoulder extends EntityRenderer<EntityBoulderBase> {
     }
 
     @Override
-    public void render(EntityBoulderBase entityIn, float entityYaw, float partialTicks, PoseStack matrixStackIn, MultiBufferSource bufferIn, int packedLightIn) {
+    public void render(EntityBoulderBase entityIn, float entityYaw, float partialTicks, PoseStack matrixStackIn, SubmitNodeCollector collector, int packedLightIn) {
         if (entityIn.isActive()) {
             float frame = entityIn.risingTick + partialTicks;
             matrixStackIn.pushPose();
@@ -63,14 +60,13 @@ public class RenderBoulder extends EntityRenderer<EntityBoulderBase> {
                     matrixStackIn.rotate(new Quaternionf().rotationXYZ(0.03f * (float) Math.cos(frame * 4f + 234f), 0.03f * (float) Math.cos(frame * 2.2f + 45), 0.03f * (float) Math.cos(frame * 3.5f + 409)));
                 }
             }
-            BlockRenderDispatcher blockrendererdispatcher = Minecraft.getInstance().getBlockRenderer();
             AdvancedModelRenderer root;
             if (entityIn.boulderSize == EntityGeomancyBase.GeomancyTier.SMALL) root = model.boulder0block1;
             else if (entityIn.boulderSize == EntityGeomancyBase.GeomancyTier.MEDIUM) root = model.boulder1;
             else if (entityIn.boulderSize == EntityGeomancyBase.GeomancyTier.LARGE) root = model.boulder2;
             else root = model.boulder3;
             matrixStackIn.translate(-0.5f, 0.5f, -0.5f);
-            BlockLayer.processModelRenderer(root, matrixStackIn, bufferIn, packedLightIn, OverlayTexture.NO_OVERLAY, 1, 1, 1, 1, blockrendererdispatcher);
+            BlockLayer.processModelRenderer(root, matrixStackIn, collector, packedLightIn, OverlayTexture.NO_OVERLAY, 1, 1, 1, 1);
             matrixStackIn.popPose();
         }
     }
