@@ -12,7 +12,11 @@ import net.minecraft.client.renderer.rendertype.LayeringTransform;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.TextureTransform;
+import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.resources.Identifier;
+
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 public final class MMRenderType {
     // 26.x depth is reversed: "closer" passes GREATER_THAN_OR_EQUAL.
@@ -56,6 +60,32 @@ public final class MMRenderType {
                 .setLayeringTransform(LayeringTransform.VIEW_OFFSET_Z_LAYERING).createRenderSetup());
     }
 
-    // shortcut: vanilla translucent layer still writes depth, upstream did not; give it its own pipeline with the custom particle group.
-    public static final SingleQuadParticle.Layer PARTICLE_SHEET_TRANSLUCENT_NO_DEPTH = SingleQuadParticle.Layer.TRANSLUCENT;
+    private static final RenderPipeline PARTICLE_NO_DEPTH_WRITE = RenderPipeline.builder(RenderPipelines.PARTICLE_SNIPPET)
+            .withLocation(MMCommon.resource("pipeline/particle_no_depth_write"))
+            .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
+            .withDepthStencilState(DEPTH_TEST_NO_WRITE)
+            .withCull(false)
+            .build();
+
+    private static final RenderPipeline TERRAIN_PARTICLE_NO_CULL = RenderPipeline.builder(RenderPipelines.PARTICLE_SNIPPET)
+            .withLocation(MMCommon.resource("pipeline/terrain_particle_no_cull"))
+            .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
+            .withCull(false)
+            .build();
+
+    // Vanilla throws for a translucent layer without OIT pipelines when OIT is on; there the vanilla particle ones apply.
+    public static final SingleQuadParticle.Layer PARTICLE_SHEET_TRANSLUCENT_NO_DEPTH = new SingleQuadParticle.Layer(true, TextureAtlas.LOCATION_PARTICLES, PARTICLE_NO_DEPTH_WRITE, RenderPipelines.OIT_PARTICLE);
+    public static final SingleQuadParticle.Layer TERRAIN_SHEET_NO_CULL = new SingleQuadParticle.Layer(true, TextureAtlas.LOCATION_BLOCKS, TERRAIN_PARTICLE_NO_CULL, RenderPipelines.OIT_PARTICLE);
+
+    private static final Map<SingleQuadParticle.Layer, RenderType> PARTICLE_LAYER_TYPES = new ConcurrentHashMap<>();
+
+    /** Render type drawing {@code layer}'s pipeline and atlas, for particles that build their own vertices. */
+    public static RenderType particleLayer(SingleQuadParticle.Layer layer) {
+        return PARTICLE_LAYER_TYPES.computeIfAbsent(layer, l -> {
+            RenderSetup.RenderSetupBuilder setup = RenderSetup.builder(l.pipeline()).withTexture("Sampler0", l.textureAtlasLocation()).useLightmap();
+            if (l.oitPipelineSet() != null) setup.setOitPipelines(l.oitPipelineSet());
+            if (l.translucent()) setup.sortOnUpload();
+            return RenderType.create("mm_particle", setup.createRenderSetup());
+        });
+    }
 }

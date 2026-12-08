@@ -2,6 +2,7 @@ package com.bobmowzie.mowziesmobs;
 
 import com.bobmowzie.mowziesmobs.server.ability.AbilityClientEventHandler;
 import com.bobmowzie.mowziesmobs.client.particle.ParticleHandler;
+import com.bobmowzie.mowziesmobs.client.particle.util.AdvancedParticleGroup;
 import com.bobmowzie.mowziesmobs.client.ClientEventBusSubscriber;
 import com.bobmowzie.mowziesmobs.client.ClientEventHandler;
 import com.bobmowzie.mowziesmobs.platform.event.MMClientEvents;
@@ -9,6 +10,7 @@ import com.bobmowzie.mowziesmobs.server.config.ConfigHandler;
 import com.bobmowzie.mowziesmobs.server.message.NetworkHandler;
 import fuzs.forgeconfigapiport.fabric.api.v5.ConfigRegistry;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.particle.v1.ParticleGroupRegistry;
 import net.neoforged.fml.config.ModConfig;
 
 public final class MMClient implements ClientModInitializer {
@@ -21,6 +23,7 @@ public final class MMClient implements ClientModInitializer {
         MMClientEvents.RENDER_FRAME_POST.register(AbilityClientEventHandler::onRenderTick);
         ClientEventHandler.register();
         ParticleHandler.registerParticles();
+        ParticleGroupRegistry.register(AdvancedParticleGroup.RENDER_TYPE, AdvancedParticleGroup::new);
 
         ClientEventBusSubscriber.onClientSetup();
         ClientEventBusSubscriber.onRegisterMenuScreens();
