@@ -1,5 +1,6 @@
 package com.bobmowzie.mowziesmobs.client.model.armor;
 
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import com.bobmowzie.mowziesmobs.MMCommon;
 import com.bobmowzie.mowziesmobs.client.render.entity.RenderUmvuthi;
 import com.bobmowzie.mowziesmobs.server.item.ItemSolVisage;
@@ -26,6 +27,6 @@ public class SolVisageModel extends GeoModel<ItemSolVisage> {
 
 	@Override
 	public RenderType getRenderType(ItemSolVisage animatable, Identifier texture) {
-		return RenderType.entityCutoutNoCull(texture);
+		return RenderTypes.entityCutout(texture);
 	}
 }

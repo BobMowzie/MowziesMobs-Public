@@ -1,5 +1,6 @@
 package com.bobmowzie.mowziesmobs.client.render.item;
 
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import com.bobmowzie.mowziesmobs.client.model.item.ModelSculptorStaff;
 import com.bobmowzie.mowziesmobs.server.item.ItemSculptorStaff;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -30,7 +31,7 @@ public class RenderSculptorStaff extends GeoItemRenderer<ItemSculptorStaff> {
     @Override
     public RenderType getRenderType(ItemSculptorStaff animatable, Identifier texture, @Nullable MultiBufferSource bufferSource, float partialTick) {
         if (disappearController > 0) {
-            return RenderType.entityTranslucent(texture);
+            return RenderTypes.entityTranslucent(texture);
         }
         else {
             return super.getRenderType(animatable, texture, bufferSource, partialTick);

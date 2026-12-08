@@ -4,13 +4,12 @@ import com.bobmowzie.mowziesmobs.MMCommon;
 import com.bobmowzie.mowziesmobs.client.model.entity.ModelGrottol;
 import com.bobmowzie.mowziesmobs.server.entity.grottol.EntityGrottol;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.resources.Identifier;
 
 /**
  * Created by BobMowzie on 5/8/2017.
  */
-public class RenderGrottol extends MobRenderer<EntityGrottol, ModelGrottol<EntityGrottol>> {
+public class RenderGrottol extends MowzieMobRenderer<EntityGrottol, ModelGrottol<EntityGrottol>> {
     private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(MMCommon.MODID, "textures/entity/grottol.png");
     private static final Identifier TEXTURE_DEEPSLATE = Identifier.fromNamespaceAndPath(MMCommon.MODID, "textures/entity/grottol_deepslate.png");
     private static final Identifier TEXTURE_BLACKPINK = Identifier.fromNamespaceAndPath(MMCommon.MODID, "textures/entity/grottol_blackpink.png");
@@ -21,7 +20,7 @@ public class RenderGrottol extends MobRenderer<EntityGrottol, ModelGrottol<Entit
     }
 
     @Override
-    protected float getFlipDegrees(EntityGrottol entity) {
+    protected float getFlipDegrees() {
         return 0;
     }
 

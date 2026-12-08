@@ -1,5 +1,6 @@
 package com.bobmowzie.mowziesmobs.client.render.entity.layer;
 
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.world.item.equipment.ArmorType;
 import com.bobmowzie.mowziesmobs.client.model.tools.geckolib.MowzieGeoBone;
 import com.bobmowzie.mowziesmobs.client.model.tools.geckolib.MowzieGeoModel;
@@ -60,7 +61,7 @@ public class UmvuthanaArmorLayer extends GeoRenderLayer<EntityUmvuthana> {
                 armoritem.getMaterial().value().layers().forEach(layer -> {
                     Identifier armorTexture = armoritem.getArmorTexture(itemStack, entityLivingBaseIn, EquipmentSlot.HEAD, layer, false);
                     if (armorTexture != null) {
-                        VertexConsumer ivertexbuilder = ItemRenderer.getFoilBuffer(bufferIn, RenderType.entityCutoutNoCull(armorTexture), false, glintIn);
+                        VertexConsumer ivertexbuilder = ItemRenderer.getFoilBuffer(bufferIn, RenderTypes.entityCutout(armorTexture), false, glintIn);
                         poseStack.pushPose();
                         poseStack.rotate((new Quaternionf()).rotationXYZ(0.0F, 0.0F, (float) Math.PI));
                         poseStack.scale(1.511f, 1.511f, 1.511f);

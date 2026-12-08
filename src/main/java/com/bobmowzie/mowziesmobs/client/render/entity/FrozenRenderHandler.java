@@ -26,7 +26,7 @@ import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.FastColor;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
@@ -57,7 +57,7 @@ public class FrozenRenderHandler {
         public void render(PoseStack matrixStackIn, MultiBufferSource bufferIn, int packedLightIn, LivingEntity living, float limbSwing, float limbSwingAmount, float partialTicks, float ageInTicks, float netHeadYaw, float headPitch) {
             if (DataHandler.getData(living, DataHandler.FROZEN_DATA).getFrozen()) {
                 EntityModel<?> model = this.renderer.getModel();
-                VertexConsumer ivertexbuilder = bufferIn.getBuffer(RenderType.entityTranslucent(FROZEN_TEXTURE));
+                VertexConsumer ivertexbuilder = bufferIn.getBuffer(RenderTypes.entityTranslucent(FROZEN_TEXTURE));
                 model.renderToBuffer(matrixStackIn, ivertexbuilder, packedLightIn, OverlayTexture.NO_OVERLAY, -1);
             }
         }
@@ -151,7 +151,7 @@ public class FrozenRenderHandler {
         model.swimAmount = 0.0F;
         model.setupAnim(playerIn, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F);
         rendererArmwearIn.xRot = 0.0F;
-        rendererArmwearIn.render(matrixStackIn, bufferIn.getBuffer(RenderType.entityTranslucent(FROZEN_TEXTURE)), combinedLightIn, OverlayTexture.NO_OVERLAY, FastColor.ARGB32.colorFromFloat(0.8f, 1, 1,1));
+        rendererArmwearIn.render(matrixStackIn, bufferIn.getBuffer(RenderTypes.entityTranslucent(FROZEN_TEXTURE)), combinedLightIn, OverlayTexture.NO_OVERLAY, ARGB.colorFromFloat(0.8f, 1, 1,1));
     }
 
     private static void setModelVisibilities(AbstractClientPlayer clientPlayer, PlayerModel<AbstractClientPlayer> playermodel) {

@@ -1,5 +1,6 @@
 package com.bobmowzie.mowziesmobs.client.render.entity.layer;
 
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import com.bobmowzie.mowziesmobs.client.model.entity.ModelBipedAnimated;
 import com.bobmowzie.mowziesmobs.client.render.entity.MowzieGeoArmorRenderer;
 import com.bobmowzie.mowziesmobs.mixin.client.HumanoidArmorLayerAccess;
@@ -90,7 +91,7 @@ public class GeckoArmorLayer<T extends LivingEntity, M extends HumanoidModel<T>,
     }
 
     private void renderModel(PoseStack poseStack, MultiBufferSource buffer, int packedLight, Model model, int color, Identifier armorResource) {
-        VertexConsumer vertexconsumer = buffer.getBuffer(RenderType.armorCutoutNoCull(armorResource));
+        VertexConsumer vertexconsumer = buffer.getBuffer(RenderTypes.armorCutoutNoCull(armorResource));
 
         // Custom logic
         if (model instanceof MowzieGeoArmorRenderer<?> mowzieRenderer) {

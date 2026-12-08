@@ -9,7 +9,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 import org.joml.Vector4f;
-import com.geckolib.cache.model.GeoBone;
+import com.bobmowzie.mowziesmobs.client.model.tools.geckolib.MowzieGeoBone;
 import com.geckolib.cache.model.cuboid.GeoCube;
 
 public class MowzieRenderUtils {
@@ -34,7 +34,7 @@ public class MowzieRenderUtils {
         return new Vec3(vec.x(), vec.y(), vec.z());
     }
 
-    public static void translateRotateGeckolib(GeoBone bone, PoseStack matrixStackIn) {
+    public static void translateRotateGeckolib(MowzieGeoBone bone, PoseStack matrixStackIn) {
         matrixStackIn.translate((double)(bone.getPivotX() / 16.0F), (double)(bone.getPivotY() / 16.0F), (double)(bone.getPivotZ() / 16.0F));
         if (bone.getRotZ() != 0.0F) {
             matrixStackIn.mulPose(Axis.ZP.rotation(bone.getRotZ()));
@@ -51,13 +51,13 @@ public class MowzieRenderUtils {
         matrixStackIn.scale(bone.getScaleX(), bone.getScaleY(), bone.getScaleZ());
     }
 
-    public static void matrixStackFromModel(PoseStack matrixStack, GeoBone geoBone) {
-        GeoBone parent = geoBone.getParent();
+    public static void matrixStackFromModel(PoseStack matrixStack, MowzieGeoBone geoBone) {
+        MowzieGeoBone parent = geoBone.getParent();
         if (parent != null) matrixStackFromModel(matrixStack, parent);
         translateRotateGeckolib(geoBone, matrixStack);
     }
 
-    public static Vec3 getWorldPosFromModel(Entity entity, float entityYaw, GeoBone geoBone) {
+    public static Vec3 getWorldPosFromModel(Entity entity, float entityYaw, MowzieGeoBone geoBone) {
         PoseStack matrixStack = new PoseStack();
         matrixStack.translate(entity.getX(), entity.getY(), entity.getZ());
         matrixStack.rotate(MathUtils.quatFromRotationXYZ(0, -entityYaw + 180, 0, true));
@@ -83,19 +83,19 @@ public class MowzieRenderUtils {
         stack.translate((double)(pivot.x() / 16.0F), (double)(-pivot.y() / 16.0F), (double)(-pivot.z() / 16.0F));
     }
 
-    public static void moveToPivotMirror(PoseStack stack, GeoBone bone) {
+    public static void moveToPivotMirror(PoseStack stack, MowzieGeoBone bone) {
         stack.translate((double)(-bone.getPivotX() / 16.0F), (double)(bone.getPivotY() / 16.0F), (double)(bone.getPivotZ() / 16.0F));
     }
 
-    public static void translateAwayFromPivotPointMirror(PoseStack stack, GeoBone bone) {
+    public static void translateAwayFromPivotPointMirror(PoseStack stack, MowzieGeoBone bone) {
         stack.translate((double)(bone.getPivotX() / 16.0F), (double)(-bone.getPivotY() / 16.0F), (double)(-bone.getPivotZ() / 16.0F));
     }
 
-    public static void translateMirror(PoseStack stack, GeoBone bone) {
+    public static void translateMirror(PoseStack stack, MowzieGeoBone bone) {
         stack.translate((double)(bone.getPosX() / 16.0F), (double)(bone.getPosY() / 16.0F), (double)(bone.getPosZ() / 16.0F));
     }
 
-    public static void rotateMirror(PoseStack stack, GeoBone bone) {
+    public static void rotateMirror(PoseStack stack, MowzieGeoBone bone) {
         if (bone.getRotZ() != 0.0F) {
             stack.mulPose(Axis.ZP.rotation(-bone.getRotZ()));
         }

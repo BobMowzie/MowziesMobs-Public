@@ -5,14 +5,13 @@ import com.bobmowzie.mowziesmobs.client.model.entity.ModelLantern;
 import com.bobmowzie.mowziesmobs.client.render.entity.layer.LanternGelLayer;
 import com.bobmowzie.mowziesmobs.server.entity.lantern.EntityLantern;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 
 /**
  * Created by BobMowzie on 5/8/2017.
  */
-public class RenderLantern extends MobRenderer<EntityLantern, ModelLantern<EntityLantern>> {
+public class RenderLantern extends MowzieMobRenderer<EntityLantern, ModelLantern<EntityLantern>> {
     private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(MMCommon.MODID, "textures/entity/mmlantern.png");
 
     public RenderLantern(EntityRendererProvider.Context mgr) {
@@ -21,7 +20,7 @@ public class RenderLantern extends MobRenderer<EntityLantern, ModelLantern<Entit
     }
 
     @Override
-    protected float getFlipDegrees(EntityLantern entity) {
+    protected float getFlipDegrees() {
         return 0;
     }
 

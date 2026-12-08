@@ -1,5 +1,6 @@
 package com.bobmowzie.mowziesmobs.client.render.entity.player;
 
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import com.bobmowzie.mowziesmobs.client.model.entity.ModelGeckoPlayerFirstPerson;
 import com.bobmowzie.mowziesmobs.client.model.tools.geckolib.MowzieGeoBone;
 import com.bobmowzie.mowziesmobs.client.render.MowzieRenderUtils;
@@ -78,7 +79,7 @@ public class GeckoFirstPersonRenderer extends ItemInHandRenderer implements GeoR
             this.geoModel.addAdditionalStateData(geckoPlayer, instanceId, animationState::setData);
             this.geoModel.handleAnimations(geckoPlayer, instanceId, animationState, partialTicks);
 
-            RenderType rendertype = RenderType.itemEntityTranslucentCull(getTextureLocation(geckoPlayer));
+            RenderType rendertype = RenderTypes.itemEntityTranslucentCull(getTextureLocation(geckoPlayer));
             VertexConsumer ivertexbuilder = bufferIn.getBuffer(rendertype);
             matrixStackIn.translate(0, -2, -1);
             actuallyRender(matrixStackIn, geckoPlayer, getGeoModel().getBakedModel(getGeoModel().getModelResource(geckoPlayer)), rendertype, bufferIn, ivertexbuilder, false, partialTicks, combinedLightIn, OverlayTexture.NO_OVERLAY, -1);

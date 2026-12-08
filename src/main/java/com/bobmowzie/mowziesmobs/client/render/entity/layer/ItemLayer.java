@@ -1,23 +1,27 @@
 package com.bobmowzie.mowziesmobs.client.render.entity.layer;
 
 import com.bobmowzie.mowziesmobs.client.render.MowzieRenderUtils;
+import com.bobmowzie.mowziesmobs.client.render.entity.state.MowzieLivingRenderState;
 import com.ilexiconn.llibrary.client.model.tools.AdvancedModelRenderer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.EntityModel;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 
-public class ItemLayer<T extends LivingEntity, M extends EntityModel<T>> extends RenderLayer<T, M> {
+public class ItemLayer<T extends LivingEntity, M extends EntityModel<? super MowzieLivingRenderState<T>>> extends RenderLayer<MowzieLivingRenderState<T>, M> {
     private AdvancedModelRenderer modelRenderer;
     private ItemStack itemstack;
     private ItemDisplayContext transformType;
+    private final ItemStackRenderState itemState = new ItemStackRenderState();
 
-    public ItemLayer(RenderLayerParent<T, M> renderer, AdvancedModelRenderer modelRenderer, ItemStack itemstack, ItemDisplayContext transformType) {
+    public ItemLayer(RenderLayerParent<MowzieLivingRenderState<T>, M> renderer, AdvancedModelRenderer modelRenderer, ItemStack itemstack, ItemDisplayContext transformType) {
         super(renderer);
         this.itemstack = itemstack;
         this.modelRenderer = modelRenderer;
@@ -25,11 +29,12 @@ public class ItemLayer<T extends LivingEntity, M extends EntityModel<T>> extends
     }
 
     @Override
-    public void render(PoseStack matrixStackIn, MultiBufferSource bufferIn, int packedLightIn, T entitylivingbaseIn, float limbSwing, float limbSwingAmount, float partialTicks, float ageInTicks, float netHeadYaw, float headPitch) {
+    public void submit(PoseStack matrixStackIn, SubmitNodeCollector collector, int packedLightIn, MowzieLivingRenderState<T> state, float yRot, float xRot) {
         if (!modelRenderer.showModel || modelRenderer.isHidden()) return;
         matrixStackIn.pushPose();
         MowzieRenderUtils.matrixStackFromModel(matrixStackIn, getModelRenderer());
-        Minecraft.getInstance().getEntityRenderDispatcher().getItemInHandRenderer().renderItem(entitylivingbaseIn, getItemstack(), transformType, false, matrixStackIn, bufferIn, packedLightIn);
+        Minecraft.getInstance().getItemModelResolver().updateForLiving(itemState, getItemstack(), transformType, state.entity);
+        itemState.submit(matrixStackIn, collector, packedLightIn, OverlayTexture.NO_OVERLAY, state.outlineColor);
         matrixStackIn.popPose();
     }
 

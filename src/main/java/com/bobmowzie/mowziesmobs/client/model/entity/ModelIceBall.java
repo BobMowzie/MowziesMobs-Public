@@ -47,7 +47,7 @@ public class ModelIceBall<T extends EntityIceBall> extends AdvancedModelBase<T> 
 	}
 
 	@Override
-	public void renderToBuffer(PoseStack matrixStackIn, VertexConsumer bufferIn, int packedLightIn, int packedOverlayIn, int color) {
+	public void renderModel(PoseStack matrixStackIn, VertexConsumer bufferIn, int packedLightIn, int packedOverlayIn, int color) {
 		core.render(matrixStackIn, bufferIn, packedLightIn, packedOverlayIn, color);
 		body1.render(matrixStackIn, bufferIn, packedLightIn, packedOverlayIn, color);
 		body2.render(matrixStackIn, bufferIn, packedLightIn, packedOverlayIn, color);

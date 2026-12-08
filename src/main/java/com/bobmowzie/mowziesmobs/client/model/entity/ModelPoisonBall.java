@@ -29,7 +29,7 @@ public class ModelPoisonBall<T extends EntityPoisonBall> extends AdvancedModelBa
 	}
 
 	@Override
-	public void renderToBuffer(PoseStack matrixStackIn, VertexConsumer bufferIn, int packedLightIn, int packedOverlayIn, int color) {
+	public void renderModel(PoseStack matrixStackIn, VertexConsumer bufferIn, int packedLightIn, int packedOverlayIn, int color) {
 		inner.render(matrixStackIn, bufferIn, packedLightIn, packedOverlayIn, color);
 		outer.render(matrixStackIn, bufferIn, packedLightIn, packedOverlayIn, color);
 	}

@@ -1,5 +1,6 @@
 package com.bobmowzie.mowziesmobs.client.render.item;
 
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import com.bobmowzie.mowziesmobs.client.model.armor.SolVisageModel;
 import com.bobmowzie.mowziesmobs.server.item.ItemSolVisage;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -16,6 +17,6 @@ public class RenderSolVisageItem extends GeoItemRenderer<ItemSolVisage> {
 
     @Override
     public RenderType getRenderType(ItemSolVisage animatable, Identifier texture, @Nullable MultiBufferSource bufferSource, float partialTick) {
-        return RenderType.armorCutoutNoCull(texture);
+        return RenderTypes.armorCutoutNoCull(texture);
     }
 }

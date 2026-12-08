@@ -1,5 +1,6 @@
 package com.bobmowzie.mowziesmobs.client.model.entity;
 
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import com.bobmowzie.mowziesmobs.MMCommon;
 import com.bobmowzie.mowziesmobs.server.entity.effects.geomancy.EntityRockSling;
 import net.minecraft.client.renderer.rendertype.RenderType;
@@ -48,6 +49,6 @@ public class ModelRockSling extends GeoModel<EntityRockSling> {
 
     @Override
     public RenderType getRenderType(EntityRockSling animatable, Identifier texture) {
-        return RenderType.entityCutout(texture);
+        return RenderTypes.entityCutoutCull(texture);
     }
 }

@@ -475,7 +475,7 @@ public class ModelWroughtnaut<T extends EntityWroughtnaut> extends MowzieEntityM
     }
 
     @Override
-    public void renderToBuffer(PoseStack matrixStackIn, VertexConsumer bufferIn, int packedLightIn, int packedOverlayIn, int color) {
+    public void renderModel(PoseStack matrixStackIn, VertexConsumer bufferIn, int packedLightIn, int packedOverlayIn, int color) {
         this.rootBox.render(matrixStackIn, bufferIn, packedLightIn, packedOverlayIn, color);
     }
 

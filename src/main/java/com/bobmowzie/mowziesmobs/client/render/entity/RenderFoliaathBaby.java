@@ -4,10 +4,9 @@ import com.bobmowzie.mowziesmobs.MMCommon;
 import com.bobmowzie.mowziesmobs.client.model.entity.ModelFoliaathBaby;
 import com.bobmowzie.mowziesmobs.server.entity.foliaath.EntityBabyFoliaath;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.resources.Identifier;
 
-public class RenderFoliaathBaby extends MobRenderer<EntityBabyFoliaath, ModelFoliaathBaby<EntityBabyFoliaath>> {
+public class RenderFoliaathBaby extends MowzieMobRenderer<EntityBabyFoliaath, ModelFoliaathBaby<EntityBabyFoliaath>> {
     private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(MMCommon.MODID, "textures/entity/foliaath_baby.png");
 
     public RenderFoliaathBaby(EntityRendererProvider.Context mgr) {
@@ -15,7 +14,7 @@ public class RenderFoliaathBaby extends MobRenderer<EntityBabyFoliaath, ModelFol
     }
 
     @Override
-    protected float getFlipDegrees(EntityBabyFoliaath entity) {
+    protected float getFlipDegrees() {
         return 0;
     }
 

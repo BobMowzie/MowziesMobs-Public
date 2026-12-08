@@ -115,7 +115,7 @@ public class ModelAxeAttack<T extends EntityAxeAttack> extends AdvancedModelBase
     }
 
     @Override
-    public void renderToBuffer(@NotNull PoseStack poseStack, @NotNull VertexConsumer buffer, int packedLight, int packedOverlay, int color) {
+    public void renderModel(@NotNull PoseStack poseStack, @NotNull VertexConsumer buffer, int packedLight, int packedOverlay, int color) {
         axeBase.render(poseStack, buffer, packedLight, packedOverlay, color);
     }
 

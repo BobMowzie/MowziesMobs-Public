@@ -1,5 +1,6 @@
 package com.bobmowzie.mowziesmobs.client.model.armor;
 
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import com.bobmowzie.mowziesmobs.MMCommon;
 import com.bobmowzie.mowziesmobs.server.item.ItemUmvuthanaMask;
 import net.minecraft.client.renderer.rendertype.RenderType;
@@ -25,6 +26,6 @@ public class UmvuthanaMaskModel extends GeoModel<ItemUmvuthanaMask> {
 
     @Override
     public RenderType getRenderType(ItemUmvuthanaMask animatable, Identifier texture) {
-        return RenderType.entityCutoutNoCull(texture);
+        return RenderTypes.entityCutout(texture);
     }
 }

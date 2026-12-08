@@ -1,5 +1,6 @@
 package com.bobmowzie.mowziesmobs.client.model.armor;
 
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import com.bobmowzie.mowziesmobs.MMCommon;
 import com.bobmowzie.mowziesmobs.server.item.ItemGeomancerArmor;
 import net.minecraft.client.renderer.rendertype.RenderType;
@@ -30,7 +31,7 @@ public class ModelGeomancerArmor extends GeoModel<ItemGeomancerArmor> {
 
     @Override
     public RenderType getRenderType(ItemGeomancerArmor animatable, Identifier texture) {
-        return RenderType.entityCutoutNoCull(texture);
+        return RenderTypes.entityCutout(texture);
     }
 
     @Override

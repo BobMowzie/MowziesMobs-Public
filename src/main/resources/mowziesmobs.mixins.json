@@ -19,7 +19,8 @@
     "client.BossHealthOverlayMixin",
     "client.GeoModelMixin",
     "client.HumanoidArmorLayerAccess",
-    "client.MinecraftMixin"
+    "client.MinecraftMixin",
+    "client.ModelMixin"
   ],
   "injectors": {
     "defaultRequire": 1

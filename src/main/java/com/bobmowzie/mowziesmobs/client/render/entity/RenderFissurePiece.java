@@ -1,5 +1,6 @@
 package com.bobmowzie.mowziesmobs.client.render.entity;
 
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import com.bobmowzie.mowziesmobs.MMCommon;
 import com.bobmowzie.mowziesmobs.server.entity.effects.geomancy.EntityFissure;
 import com.bobmowzie.mowziesmobs.server.entity.effects.geomancy.EntityFissurePiece;
@@ -73,7 +74,7 @@ public class RenderFissurePiece extends EntityRenderer<EntityFissurePiece> {
         Vec3 maxCorner = new Vec3(extent, 1, extent).add(entityIn.getX(), entityIn.getY(), entityIn.getZ());
 
         matrixStackIn.pushPose();
-        VertexConsumer ivertexbuilder = bufferIn.getBuffer(RenderType.entityTranslucent(getTextureLocation(entityIn)));
+        VertexConsumer ivertexbuilder = bufferIn.getBuffer(RenderTypes.entityTranslucent(getTextureLocation(entityIn)));
 
         for(BlockPos blockpos : BlockPos.betweenClosed(BlockPos.containing(minCorner), BlockPos.containing(maxCorner))) {
             BlockState block = entityIn.level().getBlockState(blockpos.below());

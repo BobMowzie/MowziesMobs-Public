@@ -1,5 +1,6 @@
 package com.bobmowzie.mowziesmobs.client.render.block;
 
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import com.bobmowzie.mowziesmobs.MMCommon;
 import com.bobmowzie.mowziesmobs.client.model.LayerHandler;
 import com.bobmowzie.mowziesmobs.client.model.tools.MathUtils;
@@ -81,7 +82,7 @@ public class GongRenderer implements BlockEntityRenderer<GongBlockEntity> {
 
         this.chain.xRot = f1;
 
-        VertexConsumer vertexconsumer = buffer.getBuffer(RenderType.entityCutoutNoCull(TEXTURE));
+        VertexConsumer vertexconsumer = buffer.getBuffer(RenderTypes.entityCutout(TEXTURE));
         this.gongBase.render(poseStack, vertexconsumer, packedLight, overlay);
         poseStack.popPose();
     }
