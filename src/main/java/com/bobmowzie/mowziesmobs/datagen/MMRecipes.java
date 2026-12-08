@@ -7,7 +7,15 @@ import net.minecraft.advancements.triggers.Criterion;
 import net.minecraft.advancements.triggers.InventoryChangeTrigger;
 import net.minecraft.advancements.predicates.ItemPredicate;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.data.PackOutput;
+import net.fabricmc.fabric.api.datagen.v1.FabricPackOutput;
+import net.fabricmc.fabric.api.datagen.v1.provider.FabricRecipeProvider;
+import net.minecraft.advancements.Advancement;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.data.worldgen.BootstrapContext;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.item.crafting.CookingBookCategory;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.data.recipes.*;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -17,15 +25,34 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.concurrent.CompletableFuture;
 
-public class MMRecipes extends RecipeProvider {
-    public MMRecipes(PackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
+public class MMRecipes extends FabricRecipeProvider {
+    public MMRecipes(FabricPackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
         super(output, registries);
     }
 
     @Override
-    protected void buildRecipes(@NotNull RecipeOutput output, @NotNull HolderLookup.Provider lookup) {
+    protected RecipeProvider createRecipeProvider(HolderLookup.Provider lookup, BootstrapContext<Recipe<?>> recipes, BootstrapContext<Advancement> advancements) {
+        return new Generator(recipes, advancements);
+    }
+
+    @Override
+    public String getName() {
+        return "Mowzie's Mobs recipes";
+    }
+
+    private static ResourceKey<Recipe<?>> key(String path) {
+        return ResourceKey.create(Registries.RECIPE, MMCommon.resource(path));
+    }
+
+    private static class Generator extends RecipeProvider {
+    Generator(BootstrapContext<Recipe<?>> recipes, BootstrapContext<Advancement> advancements) {
+        super(recipes, advancements);
+    }
+
+    @Override
+    public void buildRecipes() {
         // Shaped
-        ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, ItemHandler.SPEAR.value())
+        shaped(RecipeCategory.COMBAT, ItemHandler.SPEAR.value())
                 .pattern(" F ")
                 .pattern("ES ")
                 .pattern(" S ")
@@ -35,7 +62,7 @@ public class MMRecipes extends RecipeProvider {
                 .unlockedBy(getHasName(Items.FLINT), has(Items.FLINT))
                 .save(output);
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, ItemHandler.BLOWGUN.value())
+        shaped(RecipeCategory.COMBAT, ItemHandler.BLOWGUN.value())
                 .pattern(" B ")
                 .pattern("SBS")
                 .pattern(" B ")
@@ -44,7 +71,7 @@ public class MMRecipes extends RecipeProvider {
                 .unlockedBy(getHasName(Items.BAMBOO), has(Items.BAMBOO))
                 .save(output);
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, ItemHandler.DART.value(), 8)
+        shaped(RecipeCategory.COMBAT, ItemHandler.DART.value(), 8)
                 .pattern("F")
                 .pattern("S")
                 .pattern("E")
@@ -54,7 +81,7 @@ public class MMRecipes extends RecipeProvider {
                 .unlockedBy(getHasName(ItemHandler.NAGA_FANG.value()), has(ItemHandler.NAGA_FANG.value()))
                 .save(output);
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, ItemHandler.NAGA_FANG_DAGGER.value())
+        shaped(RecipeCategory.COMBAT, ItemHandler.NAGA_FANG_DAGGER.value())
                 .pattern("F")
                 .pattern("I")
                 .pattern("S")
@@ -64,62 +91,63 @@ public class MMRecipes extends RecipeProvider {
                 .unlockedBy(getHasName(ItemHandler.NAGA_FANG.value()), has(ItemHandler.NAGA_FANG.value()))
                 .save(output);
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, BlockHandler.PAINTED_ACACIA.value())
+        shaped(RecipeCategory.BUILDING_BLOCKS, BlockHandler.PAINTED_ACACIA.value())
                 .pattern("S")
                 .pattern("S")
                 .define('S', BlockHandler.PAINTED_ACACIA_SLAB.value())
                 .unlockedBy(getHasName(BlockHandler.PAINTED_ACACIA_SLAB.value()), has(BlockHandler.PAINTED_ACACIA_SLAB.value()))
-                .save(output, MMCommon.resource("painted_acacia_block_from_slab"));
+                .save(output, key("painted_acacia_block_from_slab"));
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, BlockHandler.PAINTED_ACACIA_SLAB.value())
+        shaped(RecipeCategory.BUILDING_BLOCKS, BlockHandler.PAINTED_ACACIA_SLAB.value())
                 .pattern("###")
                 .define('#', BlockHandler.PAINTED_ACACIA.value())
                 .unlockedBy(getHasName(BlockHandler.PAINTED_ACACIA.value()), has(BlockHandler.PAINTED_ACACIA.value()))
                 .save(output);
 
         // Shapeless
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.BUILDING_BLOCKS, Items.JUNGLE_PLANKS, 4)
+        shapeless(RecipeCategory.BUILDING_BLOCKS, Items.JUNGLE_PLANKS, 4)
                 .requires(BlockHandler.CLAWED_LOG.value())
                 .unlockedBy(getHasName(BlockHandler.CLAWED_LOG.value()), has(BlockHandler.CLAWED_LOG.value()))
-                .save(output, MMCommon.resource("jungle_planks_from_clawed_log"));
+                .save(output, key("jungle_planks_from_clawed_log"));
 
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.BUILDING_BLOCKS, BlockHandler.PAINTED_ACACIA.value(), 4)
+        shapeless(RecipeCategory.BUILDING_BLOCKS, BlockHandler.PAINTED_ACACIA.value(), 4)
                 .requires(Items.ACACIA_PLANKS, 4)
-                .requires(Items.YELLOW_DYE)
-                .requires(Items.WHITE_DYE)
-                .requires(Items.CYAN_DYE)
+                .requires(Items.DYE.yellow())
+                .requires(Items.DYE.white())
+                .requires(Items.DYE.cyan())
                 .unlockedBy("has_painted_acacia_materials", has(
                         BlockHandler.PAINTED_ACACIA.value(),
-                        Items.YELLOW_DYE,
-                        Items.WHITE_DYE,
-                        Items.CYAN_DYE)
+                        Items.DYE.yellow(),
+                        Items.DYE.white(),
+                        Items.DYE.cyan())
                 )
                 .save(output);
 
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.BUILDING_BLOCKS, BlockHandler.THATCH.value())
+        shapeless(RecipeCategory.BUILDING_BLOCKS, BlockHandler.THATCH.value())
                 .requires(Ingredient.of(Items.SHORT_GRASS, Items.TALL_GRASS), 9)
                 .unlockedBy("has_thatch_material", has(Items.SHORT_GRASS, Items.TALL_GRASS))
                 .save(output);
 
         // Smelting
         SimpleCookingRecipeBuilder
-                .smelting(Ingredient.of(BlockHandler.CLAWED_LOG.value()), RecipeCategory.MISC, Items.CHARCOAL, 0.15f, 200)
+                .smelting(Ingredient.of(BlockHandler.CLAWED_LOG.value()), RecipeCategory.MISC, CookingBookCategory.MISC, Items.CHARCOAL, 0.15f, 200)
                 .unlockedBy(getHasName(BlockHandler.CLAWED_LOG.value()), has(BlockHandler.CLAWED_LOG.value()))
-                .save(output, MMCommon.resource("charcoal"));
+                .save(output, key("charcoal"));
 
         SimpleCookingRecipeBuilder
-                .smelting(Ingredient.of(ItemHandler.CAPTURED_GROTTOL.value()), RecipeCategory.MISC, Items.DIAMOND, 1, 200)
+                .smelting(Ingredient.of(ItemHandler.CAPTURED_GROTTOL.value()), RecipeCategory.MISC, CookingBookCategory.MISC, Items.DIAMOND, 1, 200)
                 .unlockedBy(getHasName(ItemHandler.CAPTURED_GROTTOL.value()), has(ItemHandler.CAPTURED_GROTTOL.value()))
-                .save(output, MMCommon.resource("grottol_smelt"));
+                .save(output, key("grottol_smelt"));
 
         // Blasting
         SimpleCookingRecipeBuilder
-                .blasting(Ingredient.of(ItemHandler.CAPTURED_GROTTOL.value()), RecipeCategory.MISC, Items.DIAMOND, 1, 200)
+                .blasting(Ingredient.of(ItemHandler.CAPTURED_GROTTOL.value()), RecipeCategory.MISC, CookingBookCategory.MISC, Items.DIAMOND, 1, 200)
                 .unlockedBy(getHasName(ItemHandler.CAPTURED_GROTTOL.value()), has(ItemHandler.CAPTURED_GROTTOL.value()))
-                .save(output, MMCommon.resource("grottol_blast"));
+                .save(output, key("grottol_blast"));
     }
 
-    protected static @NotNull Criterion<InventoryChangeTrigger.TriggerInstance> has(ItemLike... items) {
-        return inventoryTrigger(ItemPredicate.Builder.item().of(items));
+    protected @NotNull Criterion<InventoryChangeTrigger.TriggerInstance> has(ItemLike... items) {
+        return InventoryChangeTrigger.TriggerInstance.hasItems(ItemPredicate.Builder.item().of(BuiltInRegistries.ITEM, items));
+    }
     }
 }

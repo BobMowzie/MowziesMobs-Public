@@ -3,27 +3,28 @@ package com.bobmowzie.mowziesmobs.datagen;
 import com.bobmowzie.mowziesmobs.MMCommon;
 import com.bobmowzie.mowziesmobs.server.block.BlockHandler;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.data.PackOutput;
+import net.fabricmc.fabric.api.datagen.v1.FabricPackOutput;
+import com.bobmowzie.mowziesmobs.platform.datagen.MMTagsProvider;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import com.bobmowzie.mowziesmobs.platform.Tags;
-import net.neoforged.neoforge.common.data.BlockTagsProvider;
-import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.concurrent.CompletableFuture;
 
-public class MMBlockTags extends BlockTagsProvider {
+public class MMBlockTags extends MMTagsProvider<Block> {
     public static final TagKey<Block> GEOMANCY_USEABLE = key("geomancy_useable");
     public static final TagKey<Block> CAN_GROTTOL_DIG = key("can_grottol_dig");
     public static final TagKey<Block> GEOMANCY_TUNNELABLE = key("geomancy_tunnelable");
 
-    public MMBlockTags(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider, @Nullable ExistingFileHelper existingFileHelper) {
-        super(output, lookupProvider, MMCommon.MODID, existingFileHelper);
+    public MMBlockTags(FabricPackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider) {
+        super(output, BuiltInRegistries.BLOCK, lookupProvider);
     }
 
     @Override
@@ -77,7 +78,7 @@ public class MMBlockTags extends BlockTagsProvider {
                 .add(BlockHandler.RAKED_SAND.value())
                 .add(BlockHandler.RED_RAKED_SAND.value());
 
-        tag(BlockTags.BAMBOO_PLANTABLE_ON)
+        tag(BlockTags.SUPPORTS_BAMBOO)
                 .add(BlockHandler.RAKED_SAND.value())
                 .add(BlockHandler.RED_RAKED_SAND.value());
 
@@ -159,21 +160,21 @@ public class MMBlockTags extends BlockTagsProvider {
 
     private void tagConcretePowder(TagKey<Block> key) {
         tag(key)
-                .add(Blocks.WHITE_CONCRETE_POWDER)
-                .add(Blocks.LIGHT_GRAY_CONCRETE_POWDER)
-                .add(Blocks.GRAY_CONCRETE_POWDER)
-                .add(Blocks.BLACK_CONCRETE_POWDER)
-                .add(Blocks.BROWN_CONCRETE_POWDER)
-                .add(Blocks.RED_CONCRETE_POWDER)
-                .add(Blocks.ORANGE_CONCRETE_POWDER)
-                .add(Blocks.YELLOW_CONCRETE_POWDER)
-                .add(Blocks.LIME_CONCRETE_POWDER)
-                .add(Blocks.GREEN_CONCRETE_POWDER)
-                .add(Blocks.CYAN_CONCRETE_POWDER)
-                .add(Blocks.LIGHT_BLUE_CONCRETE_POWDER)
-                .add(Blocks.PURPLE_CONCRETE_POWDER)
-                .add(Blocks.MAGENTA_CONCRETE_POWDER)
-                .add(Blocks.PINK_CONCRETE_POWDER);
+                .add(Blocks.CONCRETE_POWDER.white())
+                .add(Blocks.CONCRETE_POWDER.lightGray())
+                .add(Blocks.CONCRETE_POWDER.gray())
+                .add(Blocks.CONCRETE_POWDER.black())
+                .add(Blocks.CONCRETE_POWDER.brown())
+                .add(Blocks.CONCRETE_POWDER.red())
+                .add(Blocks.CONCRETE_POWDER.orange())
+                .add(Blocks.CONCRETE_POWDER.yellow())
+                .add(Blocks.CONCRETE_POWDER.lime())
+                .add(Blocks.CONCRETE_POWDER.green())
+                .add(Blocks.CONCRETE_POWDER.cyan())
+                .add(Blocks.CONCRETE_POWDER.lightBlue())
+                .add(Blocks.CONCRETE_POWDER.purple())
+                .add(Blocks.CONCRETE_POWDER.magenta())
+                .add(Blocks.CONCRETE_POWDER.pink());
     }
 
     private void tagConcrete(TagKey<Block> key) {
@@ -203,6 +204,6 @@ public class MMBlockTags extends BlockTagsProvider {
     }
 
     private static TagKey<Block> key(String path) {
-        return BlockTags.create(Identifier.fromNamespaceAndPath(MMCommon.MODID, path));
+        return TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath(MMCommon.MODID, path));
     }
 }

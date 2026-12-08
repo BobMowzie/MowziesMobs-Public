@@ -10,7 +10,8 @@
   "environment": "*",
   "entrypoints": {
     "main": ["com.bobmowzie.mowziesmobs.MMCommon"],
-    "client": ["com.bobmowzie.mowziesmobs.MMClient"]
+    "client": ["com.bobmowzie.mowziesmobs.MMClient"],
+    "fabric-datagen": ["com.bobmowzie.mowziesmobs.datagen.DataGenerators"]
   },
   "mixins": ["mowziesmobs.mixins.json"],
   "accessWidener": "mowziesmobs.accesswidener",

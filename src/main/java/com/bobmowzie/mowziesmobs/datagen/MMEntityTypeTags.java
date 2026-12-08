@@ -4,22 +4,22 @@ import com.bobmowzie.mowziesmobs.MMCommon;
 import com.bobmowzie.mowziesmobs.server.entity.EntityHandler;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.data.PackOutput;
-import net.minecraft.data.tags.EntityTypeTagsProvider;
+import net.fabricmc.fabric.api.datagen.v1.FabricPackOutput;
+import com.bobmowzie.mowziesmobs.platform.datagen.MMTagsProvider;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EntityType;
 import com.bobmowzie.mowziesmobs.platform.Tags;
-import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.concurrent.CompletableFuture;
 
-public class MMEntityTypeTags extends EntityTypeTagsProvider {
-    public MMEntityTypeTags(PackOutput output, CompletableFuture<HolderLookup.Provider> provider, @Nullable ExistingFileHelper existingFileHelper) {
-        super(output, provider, MMCommon.MODID, existingFileHelper);
+public class MMEntityTypeTags extends MMTagsProvider<EntityType<?>> {
+    public MMEntityTypeTags(FabricPackOutput output, CompletableFuture<HolderLookup.Provider> provider) {
+        super(output, BuiltInRegistries.ENTITY_TYPE, provider);
     }
 
     @Override

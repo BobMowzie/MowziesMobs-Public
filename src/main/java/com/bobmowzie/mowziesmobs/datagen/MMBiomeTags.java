@@ -3,25 +3,24 @@ package com.bobmowzie.mowziesmobs.datagen;
 import com.bobmowzie.mowziesmobs.MMCommon;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.data.PackOutput;
-import net.minecraft.data.tags.BiomeTagsProvider;
+import net.fabricmc.fabric.api.datagen.v1.FabricPackOutput;
+import net.fabricmc.fabric.api.datagen.v1.provider.FabricTagsProvider;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import com.bobmowzie.mowziesmobs.platform.Tags;
-import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.concurrent.CompletableFuture;
 
-public class MMBiomeTags extends BiomeTagsProvider {
+public class MMBiomeTags extends FabricTagsProvider<Biome> {
     public static final TagKey<Biome> HAS_MOWZIE_STRUCTURE = key("has_structure/has_mowzie_structure");
     public static final TagKey<Biome> IS_MAGICAL = key("is_magical");
 
-    public MMBiomeTags(PackOutput output, CompletableFuture<HolderLookup.Provider> provider, @Nullable ExistingFileHelper existingFileHelper) {
-        super(output, provider, MMCommon.MODID, existingFileHelper);
+    public MMBiomeTags(FabricPackOutput output, CompletableFuture<HolderLookup.Provider> provider) {
+        super(output, Registries.BIOME, provider);
     }
 
     @Override
