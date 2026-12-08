@@ -140,7 +140,7 @@ public class RenderSunstrike extends EntityRenderer<EntitySunstrike> {
             opacity *= DRAW_OPACITY_MULTIPLER;
         }
         drawRing(drawing, drawTime, strikeTime, opacity, matrixStack, builder, packedLightIn);
-        matrixStack.mulPose(MathUtils.quatFromRotationXYZ(0, -Minecraft.getInstance().gameRenderer.mainCamera().getYRot(), 0, true));
+        matrixStack.rotate(MathUtils.quatFromRotationXYZ(0, -Minecraft.getInstance().gameRenderer.mainCamera().getYRot(), 0, true));
         drawBeam(drawing, drawTime, strikeTime, opacity, maxY, matrixStack, builder, packedLightIn);
     }
 

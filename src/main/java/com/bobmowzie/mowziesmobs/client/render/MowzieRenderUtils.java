@@ -4,6 +4,16 @@ import com.bobmowzie.mowziesmobs.client.model.tools.MathUtils;
 import com.bobmowzie.mowziesmobs.client.model.tools.ModelPartMatrix;
 import com.ilexiconn.llibrary.client.model.tools.AdvancedModelRenderer;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.block.BlockModelRenderState;
+import net.minecraft.client.renderer.block.BlockModelResolver;
+import net.minecraft.client.renderer.block.model.BlockDisplayContext;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.world.level.block.state.BlockState;
+import java.util.function.BiConsumer;
 import com.mojang.math.Axis;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
@@ -13,6 +23,24 @@ import com.bobmowzie.mowziesmobs.client.model.tools.geckolib.MowzieGeoBone;
 import com.geckolib.cache.model.cuboid.GeoCube;
 
 public class MowzieRenderUtils {
+    private static final BlockDisplayContext BLOCK_DISPLAY_CONTEXT = BlockDisplayContext.create();
+
+    /** Replaces upstream's {@code buffer.getBuffer(type)} + direct drawing: {@code draw} runs at render time with the submitted pose. */
+    public static void submitGeometry(SubmitNodeCollector collector, PoseStack poseStack, RenderType renderType, BiConsumer<PoseStack, VertexConsumer> draw) {
+        collector.submitCustomGeometry(poseStack, renderType, (pose, buffer) -> {
+            PoseStack drawStack = new PoseStack();
+            drawStack.last().set(pose);
+            draw.accept(drawStack, buffer);
+        });
+    }
+
+    /** Replaces {@code BlockRenderDispatcher.renderSingleBlock}. */
+    public static void submitBlock(BlockState blockState, PoseStack poseStack, SubmitNodeCollector collector, int packedLight, int packedOverlay) {
+        BlockModelRenderState renderState = new BlockModelRenderState();
+        new BlockModelResolver(Minecraft.getInstance().getModelManager()).update(renderState, blockState, BLOCK_DISPLAY_CONTEXT);
+        renderState.submit(poseStack, collector, packedLight, packedOverlay, EntityRenderState.NO_OUTLINE);
+    }
+
     public static void matrixStackFromModel(PoseStack matrixStack, AdvancedModelRenderer modelRenderer) {
         AdvancedModelRenderer parent = modelRenderer.getParent();
         if (parent != null) matrixStackFromModel(matrixStack, parent);
@@ -37,15 +65,15 @@ public class MowzieRenderUtils {
     public static void translateRotateGeckolib(MowzieGeoBone bone, PoseStack matrixStackIn) {
         matrixStackIn.translate((double)(bone.getPivotX() / 16.0F), (double)(bone.getPivotY() / 16.0F), (double)(bone.getPivotZ() / 16.0F));
         if (bone.getRotZ() != 0.0F) {
-            matrixStackIn.mulPose(Axis.ZP.rotation(bone.getRotZ()));
+            matrixStackIn.rotate(Axis.ZP.rotation(bone.getRotZ()));
         }
 
         if (bone.getRotY() != 0.0F) {
-            matrixStackIn.mulPose(Axis.YP.rotation(bone.getRotY()));
+            matrixStackIn.rotate(Axis.YP.rotation(bone.getRotY()));
         }
 
         if (bone.getRotX() != 0.0F) {
-            matrixStackIn.mulPose(Axis.XP.rotation(bone.getRotX()));
+            matrixStackIn.rotate(Axis.XP.rotation(bone.getRotX()));
         }
 
         matrixStackIn.scale(bone.getScaleX(), bone.getScaleY(), bone.getScaleZ());
@@ -97,15 +125,15 @@ public class MowzieRenderUtils {
 
     public static void rotateMirror(PoseStack stack, MowzieGeoBone bone) {
         if (bone.getRotZ() != 0.0F) {
-            stack.mulPose(Axis.ZP.rotation(-bone.getRotZ()));
+            stack.rotate(Axis.ZP.rotation(-bone.getRotZ()));
         }
 
         if (bone.getRotY() != 0.0F) {
-            stack.mulPose(Axis.YP.rotation(-bone.getRotY()));
+            stack.rotate(Axis.YP.rotation(-bone.getRotY()));
         }
 
         if (bone.getRotX() != 0.0F) {
-            stack.mulPose(Axis.XP.rotation(bone.getRotX()));
+            stack.rotate(Axis.XP.rotation(bone.getRotX()));
         }
 
     }

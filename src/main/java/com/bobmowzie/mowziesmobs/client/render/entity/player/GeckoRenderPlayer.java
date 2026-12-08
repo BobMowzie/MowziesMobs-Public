@@ -366,7 +366,7 @@ public class GeckoRenderPlayer extends PlayerRenderer implements GeoRenderer<Gec
                 f = 1.0F;
             }
 
-            matrixStackIn.mulPose(Axis.ZP.rotationDegrees(f * this.getFlipDegrees(entityLiving)));
+            matrixStackIn.rotate(Axis.ZP.rotationDegrees(f * this.getFlipDegrees(entityLiving)));
         } else if (entityLiving.isAutoSpinAttack()) {
             matrixStackIn.rotate(Axis.XP.rotationDegrees(-90.0F - entityLiving.getXRot()));
             matrixStackIn.rotate(Axis.YP.rotationDegrees(((float)entityLiving.tickCount + partialTicks) * -75.0F));
@@ -374,7 +374,7 @@ public class GeckoRenderPlayer extends PlayerRenderer implements GeoRenderer<Gec
             Direction direction = entityLiving.getBedOrientation();
             float f1 = direction != null ? getFacingAngle(direction) : rotationYaw;
             matrixStackIn.rotate(Axis.YP.rotationDegrees(f1));
-            matrixStackIn.mulPose(Axis.ZP.rotationDegrees(this.getFlipDegrees(entityLiving)));
+            matrixStackIn.rotate(Axis.ZP.rotationDegrees(this.getFlipDegrees(entityLiving)));
             matrixStackIn.rotate(Axis.YP.rotationDegrees(270.0F));
         } else if (isEntityUpsideDown(entityLiving)) {
             matrixStackIn.translate(0.0F, entityLiving.getBbHeight() + 0.1F, 0.0F);

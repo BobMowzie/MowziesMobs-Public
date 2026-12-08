@@ -1,12 +1,13 @@
 package com.bobmowzie.mowziesmobs.client.render.entity;
 
 import com.bobmowzie.mowziesmobs.MMCommon;
+import com.bobmowzie.mowziesmobs.server.entity.EntityDart;
 import net.minecraft.client.renderer.entity.ArrowRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.state.ArrowRenderState;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.entity.Entity;
 
-public class RenderDart extends ArrowRenderer {
+public class RenderDart extends ArrowRenderer<EntityDart, ArrowRenderState> {
     private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(MMCommon.MODID, "textures/entity/dart.png");
 
     public RenderDart(EntityRendererProvider.Context mgr) {
@@ -14,7 +15,12 @@ public class RenderDart extends ArrowRenderer {
     }
 
     @Override
-    public Identifier getTextureLocation(Entity entity) {
+    public ArrowRenderState createRenderState() {
+        return new ArrowRenderState();
+    }
+
+    @Override
+    protected Identifier getTextureLocation(ArrowRenderState state) {
         return TEXTURE;
     }
 }

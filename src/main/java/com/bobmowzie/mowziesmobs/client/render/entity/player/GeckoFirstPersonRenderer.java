@@ -132,8 +132,8 @@ public class GeckoFirstPersonRenderer extends ItemInHandRenderer implements GeoR
 
             PoseStack toWorldSpace = new PoseStack();
             toWorldSpace.translate(player.getX(), player.getY() + player.getEyeHeight(), player.getZ());
-//            toWorldSpace.mulPose(MathUtils.quatFromRotationXYZ(0,-player.getYRot() + 180, 0, true));
-//            toWorldSpace.mulPose(MathUtils.quatFromRotationXYZ(-player.getXRot(),0, 0, true));
+//            toWorldSpace.rotate(MathUtils.quatFromRotationXYZ(0,-player.getYRot() + 180, 0, true));
+//            toWorldSpace.rotate(MathUtils.quatFromRotationXYZ(-player.getXRot(),0, 0, true));
             MowzieGeoBone particleEmitterRootBone = geoModel.getMowzieBone("ParticleEmitterRoot");
             Vector4f emitterRootPos = new Vector4f(0, 0, 0, 1);
             emitterRootPos.mul(particleEmitterRootBone.getWorldSpaceMatrix());
