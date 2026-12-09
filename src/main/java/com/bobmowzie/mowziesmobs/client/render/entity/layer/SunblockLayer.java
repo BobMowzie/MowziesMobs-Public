@@ -1,36 +1,30 @@
 package com.bobmowzie.mowziesmobs.client.render.entity.layer;
 
-import net.minecraft.client.renderer.rendertype.RenderTypes;
 import com.bobmowzie.mowziesmobs.MMCommon;
-import com.bobmowzie.mowziesmobs.server.capability.DataHandler;
+import com.bobmowzie.mowziesmobs.client.render.MMRenderStateData;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.model.EntityModel;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
-import net.minecraft.world.entity.LivingEntity;
 
-public class SunblockLayer<T extends LivingEntity, M extends EntityModel<T>> extends RenderLayer<T,M> {
+public class SunblockLayer<S extends LivingEntityRenderState, M extends EntityModel<? super S>> extends RenderLayer<S, M> {
     private static final Identifier SUNBLOCK_ARMOR = Identifier.fromNamespaceAndPath(MMCommon.MODID, "textures/entity/sunblock_glow.png");
 
-    public SunblockLayer(RenderLayerParent<T, M> entityRendererIn) {
+    public SunblockLayer(RenderLayerParent<S, M> entityRendererIn) {
         super(entityRendererIn);
     }
 
-    public void render(PoseStack matrixStackIn, MultiBufferSource bufferIn, int packedLightIn, T entitylivingbaseIn, float limbSwing, float limbSwingAmount, float partialTicks, float ageInTicks, float netHeadYaw, float headPitch) {
-        if (DataHandler.getData(entitylivingbaseIn, DataHandler.LIVING_DATA).getHasSunblock()) {
-            float f = (float) entitylivingbaseIn.tickCount + partialTicks;
-            EntityModel<T> entitymodel = this.getParentModel();
-            entitymodel.prepareMobModel(entitylivingbaseIn, limbSwing, limbSwingAmount, partialTicks);
-            this.getParentModel().copyPropertiesTo(entitymodel);
-            VertexConsumer ivertexbuilder = bufferIn.getBuffer(RenderTypes.energySwirl(this.getTextureLocation(), this.xOffset(f), f * 0.01F));
-            entitymodel.setupAnim(entitylivingbaseIn, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
-            entitymodel.renderToBuffer(matrixStackIn, ivertexbuilder, packedLightIn, OverlayTexture.NO_OVERLAY, ARGB.colorFromFloat(1, 1, 1, 0.1f));
+    @Override
+    public void submit(PoseStack matrixStackIn, SubmitNodeCollector collector, int packedLightIn, S state, float yRot, float xRot) {
+        if (state.getDataOrDefault(MMRenderStateData.SUNBLOCK, false)) {
+            float f = state.ageInTicks;
+            collector.order(1).submitModel(this.getParentModel(), state, matrixStackIn, RenderTypes.energySwirl(this.getTextureLocation(), this.xOffset(f) % 1.0F, f * 0.01F % 1.0F), packedLightIn, OverlayTexture.NO_OVERLAY, ARGB.colorFromFloat(1, 1, 1, 0.1f));
         }
     }
 

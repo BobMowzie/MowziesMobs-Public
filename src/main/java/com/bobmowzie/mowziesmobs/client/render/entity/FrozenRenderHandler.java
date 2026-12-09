@@ -21,7 +21,8 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.LivingEntityRenderer;
+import net.minecraft.client.renderer.entity.RenderLayerParent;
+import com.bobmowzie.mowziesmobs.client.render.MMRenderStateData;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -45,20 +46,15 @@ import com.geckolib.renderer.layer.GeoRenderLayer;
 public class FrozenRenderHandler {
     private static final Identifier FROZEN_TEXTURE = Identifier.fromNamespaceAndPath(MMCommon.MODID, "textures/entity/frozen.png");
 
-    public static class LayerFrozen<T extends LivingEntity, M extends EntityModel<T>> extends RenderLayer<T,M> {
-        private final LivingEntityRenderer<T, M> renderer;
-
-        public LayerFrozen(LivingEntityRenderer<T, M> renderer) {
+    public static class LayerFrozen<S extends LivingEntityRenderState, M extends EntityModel<? super S>> extends RenderLayer<S, M> {
+        public LayerFrozen(RenderLayerParent<S, M> renderer) {
             super(renderer);
-            this.renderer = renderer;
         }
 
         @Override
-        public void render(PoseStack matrixStackIn, MultiBufferSource bufferIn, int packedLightIn, LivingEntity living, float limbSwing, float limbSwingAmount, float partialTicks, float ageInTicks, float netHeadYaw, float headPitch) {
-            if (DataHandler.getData(living, DataHandler.FROZEN_DATA).getFrozen()) {
-                EntityModel<?> model = this.renderer.getModel();
-                VertexConsumer ivertexbuilder = bufferIn.getBuffer(RenderTypes.entityTranslucent(FROZEN_TEXTURE));
-                model.renderToBuffer(matrixStackIn, ivertexbuilder, packedLightIn, OverlayTexture.NO_OVERLAY, -1);
+        public void submit(PoseStack matrixStackIn, SubmitNodeCollector collector, int packedLightIn, S state, float yRot, float xRot) {
+            if (state.getDataOrDefault(MMRenderStateData.FROZEN, false)) {
+                collector.order(1).submitModel(this.getParentModel(), state, matrixStackIn, RenderTypes.entityTranslucent(FROZEN_TEXTURE), packedLightIn, OverlayTexture.NO_OVERLAY, -1);
             }
         }
     }

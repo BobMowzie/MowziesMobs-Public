@@ -35,3 +35,4 @@ extendable class net/minecraft/world/level/pathfinder/Path
 accessible field net/minecraft/world/entity/ai/goal/LookAtPlayerGoal lookTime I
 mutable field net/minecraft/world/entity/ai/goal/LookAtPlayerGoal lookTime I
 accessible method net/minecraft/world/entity/LivingEntity handleRelativeFrictionAndCalculateMovement (Lnet/minecraft/world/phys/Vec3;F)Lnet/minecraft/world/phys/Vec3;
+accessible method net/minecraft/client/renderer/entity/LivingEntityRenderer addLayer (Lnet/minecraft/client/renderer/entity/layers/RenderLayer;)Z
