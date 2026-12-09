@@ -1,17 +1,15 @@
 package com.bobmowzie.mowziesmobs.client.model.entity;
 
-import net.minecraft.client.renderer.rendertype.RenderTypes;
 import com.bobmowzie.mowziesmobs.MMCommon;
 import com.bobmowzie.mowziesmobs.server.entity.effects.geomancy.EntityRockSling;
-import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Blocks;
-import com.geckolib.model.GeoModel;
+import com.bobmowzie.mowziesmobs.client.model.tools.geckolib.MowzieGeoModel;
 
 import java.util.Map;
 import java.util.TreeMap;
 
-public class ModelRockSling extends GeoModel<EntityRockSling> {
+public class ModelRockSling extends MowzieGeoModel<EntityRockSling> {
     static Map<String, Identifier> texMap;
     private static final Identifier TEXTURE_DIRT = Identifier.withDefaultNamespace("textures/block/dirt.png");
     private static final Identifier TEXTURE_STONE = Identifier.withDefaultNamespace("textures/block/stone.png");
@@ -47,8 +45,4 @@ public class ModelRockSling extends GeoModel<EntityRockSling> {
         return TEXTURE_DIRT;
     }
 
-    @Override
-    public RenderType getRenderType(EntityRockSling animatable, Identifier texture) {
-        return RenderTypes.entityCutoutCull(texture);
-    }
 }

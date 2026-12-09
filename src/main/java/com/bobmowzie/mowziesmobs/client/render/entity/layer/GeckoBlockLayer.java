@@ -1,56 +1,61 @@
 package com.bobmowzie.mowziesmobs.client.render.entity.layer;
 
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.client.model.data.ModelData;
+import com.bobmowzie.mowziesmobs.client.model.tools.geckolib.MowzieGeoModel;
+import com.bobmowzie.mowziesmobs.client.render.MowzieRenderUtils;
 import com.geckolib.animatable.GeoAnimatable;
 import com.geckolib.cache.model.GeoBone;
+import com.geckolib.renderer.base.GeoRenderState;
 import com.geckolib.renderer.base.GeoRenderer;
-import com.geckolib.renderer.layer.builtin.BlockAndItemGeoLayer;
+import com.geckolib.renderer.base.RenderPassInfo;
+import com.geckolib.renderer.layer.GeoRenderLayer;
 import com.geckolib.util.RenderUtil;
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.function.BiFunction;
 
-public class GeckoBlockLayer<T extends GeoAnimatable> extends BlockAndItemGeoLayer<T> {
+/** Draws a block at each bone {@code blockForBone} picks, centred on the bone's pivot. Needs a {@link MowzieGeoModel}. */
+public class GeckoBlockLayer<T extends GeoAnimatable, O, R extends GeoRenderState> extends GeoRenderLayer<T, O, R> {
+    private final BiFunction<GeoBone, T, BlockState> blockForBone;
+    private final float blockOffsetY;
 
-    public GeckoBlockLayer(GeoRenderer<T> rendererIn, BiFunction<GeoBone, T, BlockState> blockForBone) {
-        super(rendererIn,  (bone, animatable) -> null, blockForBone);
+    public GeckoBlockLayer(GeoRenderer<T, O, R> rendererIn, BiFunction<GeoBone, T, BlockState> blockForBone) {
+        this(rendererIn, blockForBone, 0);
+    }
+
+    public GeckoBlockLayer(GeoRenderer<T, O, R> rendererIn, BiFunction<GeoBone, T, BlockState> blockForBone, float blockOffsetY) {
+        super(rendererIn);
+        this.blockForBone = blockForBone;
+        this.blockOffsetY = blockOffsetY;
     }
 
     @Override
-    public void renderForBone(PoseStack poseStack, T animatable, GeoBone bone, RenderType renderType, MultiBufferSource bufferSource,
-                              VertexConsumer buffer, float partialTick, int packedLight, int packedOverlay) {
-        ItemStack stack = getStackForBone(bone, animatable);
-        BlockState blockState = getBlockForBone(bone, animatable);
-
-        if (stack == null && blockState == null)
-            return;
-
-        poseStack.pushPose();
-        RenderUtil.translateToPivotPoint(poseStack, bone);
-
-        if (stack != null)
-            renderStackForBone(poseStack, bone, stack, animatable, bufferSource, partialTick, packedLight, packedOverlay);
-
-        if (blockState != null)
-            renderBlockForBone(poseStack, bone, blockState, animatable, bufferSource, partialTick, packedLight, packedOverlay);
-
-        buffer = bufferSource.getBuffer(renderType);
-
-        poseStack.popPose();
+    public void submitRenderTask(RenderPassInfo<R> renderPassInfo, SubmitNodeCollector renderTasks) {
+        T animatable = MowzieGeoModel.animatableOf(renderPassInfo.renderState());
+        if (animatable == null || renderPassInfo.model().isMissingno()) return;
+        renderPassInfo.renderPosed(() -> {
+            for (GeoBone bone : renderPassInfo.model().topLevelBones()) {
+                submitBone(renderPassInfo, renderTasks, animatable, bone);
+            }
+        });
     }
 
-    @Override
-    protected void renderBlockForBone(PoseStack poseStack, GeoBone bone, BlockState state, T animatable, MultiBufferSource bufferSource, float partialTick, int packedLight, int packedOverlay) {
+    private void submitBone(RenderPassInfo<R> renderPassInfo, SubmitNodeCollector renderTasks, T animatable, GeoBone bone) {
+        PoseStack poseStack = renderPassInfo.poseStack();
         poseStack.pushPose();
-        poseStack.translate(-0.5F, 0, -0.5F);
-        Minecraft.getInstance().getBlockRenderer().renderSingleBlock(state, poseStack, bufferSource, packedLight, packedOverlay, ModelData.EMPTY, (RenderType)null);
+        RenderUtil.prepMatrixForBone(poseStack, bone);
+        BlockState blockState = blockForBone.apply(bone, animatable);
+        if (blockState != null) {
+            poseStack.pushPose();
+            bone.translateToPivotPoint(poseStack);
+            poseStack.translate(-0.5F, blockOffsetY, -0.5F);
+            MowzieRenderUtils.submitBlock(blockState, poseStack, renderTasks, renderPassInfo.packedLight(), renderPassInfo.packedOverlay());
+            poseStack.popPose();
+        }
+        for (GeoBone child : bone.children()) {
+            submitBone(renderPassInfo, renderTasks, animatable, child);
+        }
         poseStack.popPose();
     }
-
 }
