@@ -169,7 +169,11 @@ public class MowzieGeoBone {
     public void updatePivot(float x, float y, float z) { pivotX = x; pivotY = y; pivotZ = z; }
 
     public boolean isHidden() { return hidden; }
-    public void setHidden(boolean hidden) { this.hidden = hidden; }
+    /** Hides the children too, as GeckoLib 4 did; {@link #setChildrenHidden} can differ afterwards. */
+    public void setHidden(boolean hidden) {
+        this.hidden = hidden;
+        this.childrenHidden = hidden;
+    }
     public boolean isHidingChildren() { return childrenHidden; }
     public void setChildrenHidden(boolean hideChildren) { this.childrenHidden = hideChildren; }
 
@@ -339,6 +343,10 @@ public class MowzieGeoBone {
 
     public Matrix3f getWorldSpaceNormal() {
         return worldSpaceNormal;
+    }
+
+    public void setWorldSpaceNormal(Matrix3f normal) {
+        worldSpaceNormal.set(normal);
     }
 
     public Vector3d getWorldPosition() {

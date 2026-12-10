@@ -10,15 +10,18 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.player.PlayerModel;
-import net.minecraft.client.player.AbstractClientPlayer;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 
-public class GeckoPlayerItemInHandLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> implements IGeckoRenderLayer {
+public class GeckoPlayerItemInHandLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
     private GeckoRenderPlayer renderPlayerAnimated;
 
     public GeckoPlayerItemInHandLayer(GeckoRenderPlayer entityRendererIn) {
@@ -27,8 +30,10 @@ public class GeckoPlayerItemInHandLayer extends RenderLayer<AbstractClientPlayer
     }
 
     @Override
-    public void render(PoseStack matrixStackIn, MultiBufferSource bufferIn, int packedLightIn, AbstractClientPlayer entitylivingbaseIn, float limbSwing, float limbSwingAmount, float partialTicks, float ageInTicks, float netHeadYaw, float headPitch) {
+    public void submit(PoseStack matrixStackIn, SubmitNodeCollector collector, int packedLightIn, AvatarRenderState state, float yRot, float xRot) {
         if (!renderPlayerAnimated.getAnimatedPlayerModel().isInitialized()) return;
+        Entity entity = Minecraft.getInstance().level == null ? null : Minecraft.getInstance().level.getEntity(state.id);
+        if (!(entity instanceof LivingEntity entitylivingbaseIn)) return;
         boolean flag = entitylivingbaseIn.getMainArm() == HumanoidArm.RIGHT;
         ItemStack mainHandStack = entitylivingbaseIn.getMainHandItem();
         ItemStack offHandStack = entitylivingbaseIn.getOffhandItem();
@@ -43,20 +48,13 @@ public class GeckoPlayerItemInHandLayer extends RenderLayer<AbstractClientPlayer
         ItemStack itemstack = flag ? offHandStack : mainHandStack;
         ItemStack itemstack1 = flag ? mainHandStack : offHandStack;
         if (!itemstack.isEmpty() || !itemstack1.isEmpty()) {
-            matrixStackIn.pushPose();
-            if (this.getParentModel().young) {
-                float f = 0.5F;
-                matrixStackIn.translate(0.0D, 0.75D, 0.0D);
-                matrixStackIn.scale(0.5F, 0.5F, 0.5F);
-            }
-
-            this.renderArmWithItem(entitylivingbaseIn, itemstack1, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, HumanoidArm.RIGHT, matrixStackIn, bufferIn, packedLightIn);
-            this.renderArmWithItem(entitylivingbaseIn, itemstack, ItemDisplayContext.THIRD_PERSON_LEFT_HAND, HumanoidArm.LEFT, matrixStackIn, bufferIn, packedLightIn);
-            matrixStackIn.popPose();
+            this.renderArmWithItem(entitylivingbaseIn, itemstack1, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, HumanoidArm.RIGHT, collector, packedLightIn, state.outlineColor);
+            this.renderArmWithItem(entitylivingbaseIn, itemstack, ItemDisplayContext.THIRD_PERSON_LEFT_HAND, HumanoidArm.LEFT, collector, packedLightIn, state.outlineColor);
         }
     }
 
-    private void renderArmWithItem(LivingEntity entity, ItemStack itemStack, ItemDisplayContext transformType, HumanoidArm side, PoseStack matrixStack, MultiBufferSource buffer, int packedLightIn) {
+    // The held item bones carry absolute poses, so upstream's baby scaling of the layer stack had no effect and is dropped.
+    private void renderArmWithItem(LivingEntity entity, ItemStack itemStack, ItemDisplayContext transformType, HumanoidArm side, SubmitNodeCollector collector, int packedLightIn, int outlineColor) {
         if (!itemStack.isEmpty()) {
             String boneName = side == HumanoidArm.RIGHT ? "RightHeldItem" : "LeftHeldItem";
             MowzieGeoBone bone = renderPlayerAnimated.getAnimatedPlayerModel().getMowzieBone(boneName);
@@ -64,8 +62,9 @@ public class GeckoPlayerItemInHandLayer extends RenderLayer<AbstractClientPlayer
             newMatrixStack.last().normal().mul(bone.getWorldSpaceNormal());
             newMatrixStack.last().pose().mul(bone.getWorldSpaceMatrix());
             newMatrixStack.rotate(Axis.XP.rotationDegrees(-90.0F));
-            boolean flag = side == HumanoidArm.LEFT;
-            Minecraft.getInstance().getEntityRenderDispatcher().getItemInHandRenderer().renderItem(entity, itemStack, transformType, flag, newMatrixStack, buffer, packedLightIn);
+            ItemStackRenderState itemState = new ItemStackRenderState();
+            renderPlayerAnimated.getItemModelResolver().updateForLiving(itemState, itemStack, transformType, entity);
+            itemState.submit(newMatrixStack, collector, packedLightIn, OverlayTexture.NO_OVERLAY, outlineColor);
         }
     }
 }

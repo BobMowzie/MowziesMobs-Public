@@ -51,7 +51,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.client.model.EntityModel;
+import org.jetbrains.annotations.Nullable;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.player.LocalPlayer;
@@ -63,6 +63,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.player.PlayerModelType;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -104,7 +105,7 @@ public class ClientEventHandler {
                 GeckoFirstPersonRenderer firstPersonRenderer = (GeckoFirstPersonRenderer) geckoPlayer.getPlayerRenderer();
 
                 if (geckoFirstPersonModel != null && firstPersonRenderer != null) {
-                    if (!geckoFirstPersonModel.isUsingSmallArms() && player.getSkin().model().name().equals("slim")) {
+                    if (!geckoFirstPersonModel.isUsingSmallArms() && player.getSkin().model() == PlayerModelType.SLIM) {
                         firstPersonRenderer.setSmallArms();
                     }
                     event.setCanceled(true);
@@ -112,37 +113,26 @@ public class ClientEventHandler {
                     if (event.isCanceled()) {
                         float delta = event.getPartialTick();
                         float f1 = Mth.lerp(delta, player.xRotO, player.getXRot());
-                        firstPersonRenderer.renderItemInFirstPerson(player, f1, delta, event.getHand(), event.getSwingProgress(), event.getItemStack(), event.getEquipProgress(), event.getPoseStack(), event.getSubmitNodeCollector(), event.getPackedLight(), geckoPlayer);
+                        firstPersonRenderer.renderItemInFirstPerson(player, f1, delta, event.getHand(), event.getSwingProgress(), event.getItemStack(), event.getEquipProgress(), event.getPoseStack(), event.getSubmitNodeCollector(), event.getPackedLight(), geckoPlayer, event.getPlayerState(), event.getHandsState());
                     }
                 }
             }
         }
     }
 
-    public static void renderLivingEvent(RenderLivingEvent.Pre<? extends LivingEntity, ? extends EntityModel<? extends LivingEntity>> event) {
-        if (event.getEntity() instanceof Player player) {
-            if (!ConfigHandler.CLIENT.customPlayerAnims.get()) return;
-            if (ConfigHandler.CLIENT.hidePlayerAnimsInFirstPerson.get() && player == Minecraft.getInstance().player && Minecraft.getInstance().options.getCameraType() == CameraType.FIRST_PERSON) return;
-            float delta = event.getPartialTick();
-            AbilityData abilityData = DataHandler.getData(player, DataHandler.ABILITY_DATA);
-//            if ((player.tickCount / 20) % 2 == 0) {
-            if (abilityData.getActiveAbility() != null) {
-                GeckoPlayer.GeckoPlayerThirdPerson geckoPlayer = DataHandler.getData(player, DataHandler.PLAYER_DATA).getGeckoPlayer();
-
-                if (geckoPlayer != null) {
-                    ModelGeckoPlayerThirdPerson geckoPlayerModel = (ModelGeckoPlayerThirdPerson) geckoPlayer.getModel();
-                    GeckoRenderPlayer animatedPlayerRenderer = (GeckoRenderPlayer) geckoPlayer.getPlayerRenderer();
-
-                    if (geckoPlayerModel != null && animatedPlayerRenderer != null) {
-                        event.setCanceled(true);
-
-                        if (event.isCanceled()) {
-                            animatedPlayerRenderer.render((AbstractClientPlayer) event.getEntity(), event.getEntity().getYRot(), delta, event.getPoseStack(), event.getSubmitNodeCollector(), event.getPackedLight(), geckoPlayer);
-                        }
-                    }
-                }
-            }
-        }
+    /**
+     * The animated player to draw instead of the vanilla model, or null. Was a cancelled RenderLivingEvent; now read
+     * at extract by {@code LivingEntityRendererMixin}, which hands the player to {@link GeckoRenderPlayer} at submit.
+     */
+    @Nullable
+    public static GeckoPlayer.GeckoPlayerThirdPerson geckoPlayerToRender(Player player) {
+        if (!ConfigHandler.CLIENT.customPlayerAnims.get()) return null;
+        if (ConfigHandler.CLIENT.hidePlayerAnimsInFirstPerson.get() && player == Minecraft.getInstance().player && Minecraft.getInstance().options.getCameraType() == CameraType.FIRST_PERSON) return null;
+        AbilityData abilityData = DataHandler.getData(player, DataHandler.ABILITY_DATA);
+        if (abilityData.getActiveAbility() == null) return null;
+        GeckoPlayer.GeckoPlayerThirdPerson geckoPlayer = DataHandler.getData(player, DataHandler.PLAYER_DATA).getGeckoPlayer();
+        if (geckoPlayer == null || geckoPlayer.getModel() == null || geckoPlayer.getPlayerRenderer() == null) return null;
+        return geckoPlayer;
     }
 
     public static void onPlayerTick(PlayerTickEvent.Post event) {

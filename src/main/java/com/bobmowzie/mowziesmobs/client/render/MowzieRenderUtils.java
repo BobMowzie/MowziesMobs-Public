@@ -1,7 +1,6 @@
 package com.bobmowzie.mowziesmobs.client.render;
 
 import com.bobmowzie.mowziesmobs.client.model.tools.MathUtils;
-import com.bobmowzie.mowziesmobs.client.model.tools.ModelPartMatrix;
 import com.ilexiconn.llibrary.client.model.tools.AdvancedModelRenderer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -139,11 +138,8 @@ public class MowzieRenderUtils {
     }
 
     // Used for elytra layer, parrot layer, cape layer
-    public static void transformStackToModelPart(PoseStack stack, ModelPartMatrix part) {
-        stack.last().pose().identity();
-        stack.last().normal().identity();
+    public static void transformStackToModelPart(PoseStack stack, PoseStack.Pose worldPose) {
         stack.pushPose();
-        stack.last().pose().mul(part.getWorldXform());
-        stack.last().normal().mul(part.getWorldNormal());
+        stack.last().set(worldPose);
     }
 }

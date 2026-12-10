@@ -6,29 +6,23 @@ import com.bobmowzie.mowziesmobs.client.model.tools.geckolib.MowzieAnimationCont
 import com.bobmowzie.mowziesmobs.client.model.tools.geckolib.MowzieGeoModel;
 import com.bobmowzie.mowziesmobs.server.capability.AbilityData;
 import com.bobmowzie.mowziesmobs.server.capability.DataHandler;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Font;
-import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.player.AbstractClientPlayer;
-import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.ItemRenderer;
-import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.player.PlayerModelType;
 import com.geckolib.animatable.GeoEntity;
 import com.geckolib.animatable.instance.AnimatableInstanceCache;
 import com.geckolib.animatable.manager.AnimatableManager;
 import com.geckolib.animation.state.AnimationTest;
 import com.geckolib.animation.object.PlayState;
 import com.geckolib.animation.RawAnimation;
-import com.geckolib.renderer.base.GeoRenderer;
 import com.geckolib.util.GeckoLibUtil;
 
 import org.jetbrains.annotations.Nullable;
 
 public abstract class GeckoPlayer implements GeoEntity {
 
-	protected GeoRenderer<GeckoPlayer> renderer;
+	protected Object renderer;
 	protected MowzieGeoModel<GeckoPlayer> model;
 	protected MowzieAnimationController<GeckoPlayer> controller;
 
@@ -65,11 +59,6 @@ public abstract class GeckoPlayer implements GeoEntity {
 
 	public void tick() {
 		tickTimer++;
-	}
-
-	@Override
-	public double getTick(Object entity) {
-		return ((GeckoPlayer)entity).tickTimer;
 	}
 
 	private static RawAnimation IDLE_ANIMATION = RawAnimation.begin().thenLoop("idle");
@@ -115,7 +104,8 @@ public abstract class GeckoPlayer implements GeoEntity {
         return null;
 	}
 
-	public GeoRenderer<GeckoPlayer> getPlayerRenderer() {
+	/** {@link GeckoRenderPlayer} in third person, {@link GeckoFirstPersonRenderer} in first person. */
+	public Object getPlayerRenderer() {
 		return renderer;
 	}
 
@@ -153,14 +143,7 @@ public abstract class GeckoPlayer implements GeoEntity {
 		public void setup(Player player) {
 			ModelGeckoPlayerFirstPerson modelGeckoPlayer = new ModelGeckoPlayerFirstPerson();
 			model = modelGeckoPlayer;
-			GeckoFirstPersonRenderer geckoRenderer = new GeckoFirstPersonRenderer(Minecraft.getInstance(), modelGeckoPlayer);
-			renderer = geckoRenderer;
-			if (!geckoRenderer.getModelsToLoad().containsKey(this.getClass())) {
-				geckoRenderer.getModelsToLoad().put(this.getClass(), geckoRenderer);
-			}
-
-			getAnimatableInstanceCache().getManagerForId(renderer.getInstanceId(this));
-			getController().setLastModel(model);
+			renderer = new GeckoFirstPersonRenderer(modelGeckoPlayer);
 			GeckoFirstPersonRenderer.GECKO_PLAYER_FIRST_PERSON = this;
 		}
 	}
@@ -171,7 +154,7 @@ public abstract class GeckoPlayer implements GeoEntity {
 		public static GeckoRenderPlayer GECKO_RENDERER_THIRD_PERSON_SLIM;
 		public static ModelGeckoPlayerThirdPerson GECKO_MODEL_THIRD_PERSON_SLIM;
 
-		protected GeoRenderer<GeckoPlayer> rendererSlim;
+		protected GeckoRenderPlayer rendererSlim;
 		protected MowzieGeoModel<GeckoPlayer> modelSlim;
 
 		public GeckoPlayerThirdPerson(Player player) {
@@ -194,13 +177,10 @@ public abstract class GeckoPlayer implements GeoEntity {
 			renderer = GECKO_RENDERER_THIRD_PERSON_NORMAL;
 			modelSlim = GECKO_MODEL_THIRD_PERSON_SLIM;
 			rendererSlim = GECKO_RENDERER_THIRD_PERSON_SLIM;
-
-			getAnimatableInstanceCache().getManagerForId(renderer.getInstanceId(this));
-			getController().setLastModel(model);
 		}
 
 		public boolean isPlayerSlim() {
-			return ((AbstractClientPlayer) getPlayer()).getSkin().model().name().equals("SLIM");
+			return ((AbstractClientPlayer) getPlayer()).getSkin().model() == PlayerModelType.SLIM;
 		}
 
 		@Override
@@ -209,33 +189,18 @@ public abstract class GeckoPlayer implements GeoEntity {
 		}
 
 		@Override
-		public GeoRenderer<GeckoPlayer> getPlayerRenderer() {
-			return isPlayerSlim() ? rendererSlim : renderer;
+		public GeckoRenderPlayer getPlayerRenderer() {
+			return isPlayerSlim() ? rendererSlim : (GeckoRenderPlayer) renderer;
 		}
 
-		public static void initRenderer() {
+		/** Called when vanilla builds the player renderers. GeckoPlayers created earlier keep the old ones, as upstream. */
+		public static void initRenderer(EntityRendererProvider.Context context) {
 			GECKO_MODEL_THIRD_PERSON_NORMAL = new ModelGeckoPlayerThirdPerson();
 			GECKO_MODEL_THIRD_PERSON_SLIM = new ModelGeckoPlayerThirdPerson();
 			GECKO_MODEL_THIRD_PERSON_SLIM.setUseSmallArms(true);
 
-			Minecraft minecraft = Minecraft.getInstance();
-			EntityRenderDispatcher dispatcher = minecraft.getEntityRenderDispatcher();
-			ItemRenderer itemRenderer = minecraft.getItemRenderer();
-			ResourceManager resourceManager = minecraft.getResourceManager();
-			EntityModelSet entityModelSet = minecraft.getEntityModels();
-			Font font = minecraft.font;
-			EntityRendererProvider.Context context = new EntityRendererProvider.Context(dispatcher, itemRenderer, minecraft.getBlockRenderer(), dispatcher.getItemInHandRenderer(), resourceManager, entityModelSet, font);
-			GeckoRenderPlayer geckoRenderer = new GeckoRenderPlayer(context, false, GECKO_MODEL_THIRD_PERSON_NORMAL);
-			if (!geckoRenderer.getModelsToLoad().containsKey(GeckoPlayer.GeckoPlayerThirdPerson.class)) {
-				geckoRenderer.getModelsToLoad().put(GeckoPlayer.GeckoPlayerThirdPerson.class, geckoRenderer);
-			}
-			GECKO_RENDERER_THIRD_PERSON_NORMAL = geckoRenderer;
-
-			GeckoRenderPlayer geckoRendererSlim = new GeckoRenderPlayer(context, true, GECKO_MODEL_THIRD_PERSON_SLIM);
-			if (!geckoRendererSlim.getModelsToLoad().containsKey(GeckoPlayer.GeckoPlayerThirdPerson.class)) {
-				geckoRendererSlim.getModelsToLoad().put(GeckoPlayer.GeckoPlayerThirdPerson.class, geckoRendererSlim);
-			}
-			GECKO_RENDERER_THIRD_PERSON_SLIM = geckoRendererSlim;
+			GECKO_RENDERER_THIRD_PERSON_NORMAL = new GeckoRenderPlayer(context, false, GECKO_MODEL_THIRD_PERSON_NORMAL);
+			GECKO_RENDERER_THIRD_PERSON_SLIM = new GeckoRenderPlayer(context, true, GECKO_MODEL_THIRD_PERSON_SLIM);
 		}
 	}
 }

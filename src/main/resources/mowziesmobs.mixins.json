@@ -18,12 +18,13 @@
     "client.AbstractClientPlayerMixin",
     "client.BossHealthOverlayMixin",
     "client.CameraMixin",
+    "client.FirstPersonHandsAndItemsRendererInvoker",
     "client.FirstPersonHandsAndItemsRendererMixin",
     "client.GeoModelMixin",
-    "client.HumanoidArmorLayerAccess",
     "client.LivingEntityRendererMixin",
     "client.MinecraftMixin",
-    "client.ModelMixin"
+    "client.ModelMixin",
+    "client.ModelPartMixin"
   ],
   "injectors": {
     "defaultRequire": 1

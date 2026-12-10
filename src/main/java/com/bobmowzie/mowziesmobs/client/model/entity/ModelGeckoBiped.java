@@ -13,6 +13,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 
 
@@ -46,7 +47,7 @@ public class ModelGeckoBiped extends MowzieGeoModel<GeckoPlayer> {
 	}
 
 	public void setTextureFromPlayer(AbstractClientPlayer player) {
-		this.textureLocation = player.getSkin().texture();
+		this.textureLocation = player.getSkin().body().texturePath();
 	}
 
 	public void setUseSmallArms(boolean useSmallArms) {
@@ -287,7 +288,8 @@ public class ModelGeckoBiped extends MowzieGeoModel<GeckoPlayer> {
 
 	protected HumanoidArm getMainHand(Player entityIn) {
 		HumanoidArm handside = entityIn.getMainArm();
-		return entityIn.swingingArm == InteractionHand.MAIN_HAND ? handside : handside.getOpposite();
+		LivingEntity.SwingDescription swing = entityIn.getCurrentSwing();
+		return swing == null || swing.hand() == InteractionHand.MAIN_HAND ? handside : handside.getOpposite();
 	}
 
 	public static void breathAnim(MowzieGeoBone rightArm, MowzieGeoBone leftArm, float ageInTicks, float armBreathAmount) {

@@ -1,6 +1,13 @@
 package com.bobmowzie.mowziesmobs.mixin.client;
 
 import com.bobmowzie.mowziesmobs.client.ClientEventHandler;
+import com.bobmowzie.mowziesmobs.client.render.entity.player.GeckoPlayer;
+import com.bobmowzie.mowziesmobs.client.render.entity.player.GeckoRenderPlayer;
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.world.entity.player.Player;
 import com.bobmowzie.mowziesmobs.client.render.MMRenderStateData;
 import com.bobmowzie.mowziesmobs.server.capability.DataHandler;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
@@ -23,5 +30,18 @@ public abstract class LivingEntityRendererMixin {
         state.setData(MMRenderStateData.FROZEN, DataHandler.getData(entity, DataHandler.FROZEN_DATA).getFrozen());
         state.setData(MMRenderStateData.SUNBLOCK, DataHandler.getData(entity, DataHandler.LIVING_DATA).getHasSunblock());
         ClientEventHandler.onRenderLivingState(entity, state);
+        if (state instanceof AvatarRenderState && entity instanceof Player player) {
+            state.setData(MMRenderStateData.GECKO_PLAYER, ClientEventHandler.geckoPlayerToRender(player));
+            state.setData(MMRenderStateData.GECKO_PLAYER_POSES, null);
+        }
+    }
+
+    @Inject(method = "submit(Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/level/CameraRenderState;)V", at = @At("HEAD"), cancellable = true)
+    private void mowziesMobs$submitGeckoPlayer(LivingEntityRenderState state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera, CallbackInfo ci) {
+        if ((Object) this instanceof GeckoRenderPlayer || !(state instanceof AvatarRenderState avatarState)) return;
+        GeckoPlayer.GeckoPlayerThirdPerson geckoPlayer = state.getData(MMRenderStateData.GECKO_PLAYER);
+        if (geckoPlayer == null) return;
+        geckoPlayer.getPlayerRenderer().submitGecko(avatarState, poseStack, collector, camera, geckoPlayer);
+        ci.cancel();
     }
 }

@@ -119,9 +119,14 @@ public abstract class MowzieGeoEntityRenderer<T extends MowzieGeckoEntity> exten
     public static void submitPosedModel(RenderPassInfo<?> renderPassInfo, OrderedSubmitNodeCollector renderTasks, RenderType renderType, int packedLight, int packedOverlay, int renderColor) {
         PosedBones posedBones = renderPassInfo.renderState().getGeckolibData(POSED_BONES);
         if (posedBones == null) return;
+        submitBonePoses(renderPassInfo, renderTasks, renderType, posedBones.poses(), packedLight, packedOverlay, renderColor);
+    }
+
+    /** Draws each bone's cubes at its recorded pose, at render time. */
+    public static void submitBonePoses(RenderPassInfo<?> renderPassInfo, OrderedSubmitNodeCollector renderTasks, RenderType renderType, List<BonePose> poses, int packedLight, int packedOverlay, int renderColor) {
         renderTasks.submitCustomGeometry(renderPassInfo.poseStack(), renderType, (pose, vertexConsumer) -> {
             PoseStack poseStack = new PoseStack();
-            for (BonePose bonePose : posedBones.poses()) {
+            for (BonePose bonePose : poses) {
                 poseStack.last().set(bonePose.pose());
                 bonePose.bone().render(renderPassInfo, poseStack, vertexConsumer, packedLight, packedOverlay, renderColor);
             }
