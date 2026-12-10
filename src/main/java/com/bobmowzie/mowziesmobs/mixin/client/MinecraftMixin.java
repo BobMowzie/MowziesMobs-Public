@@ -51,6 +51,11 @@ public abstract class MinecraftMixin {
         }
     }
 
+    @Inject(method = "runTick", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/GameRenderer;render()V"))
+    private void mowziesMobs$onRenderFramePre(boolean advanceGameTime, CallbackInfo ci) {
+        MMClientEvents.RENDER_FRAME_PRE.post(new RenderFrameEvent.Pre(getDeltaTracker()));
+    }
+
     @Inject(method = "runTick", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/GameRenderer;render()V", shift = At.Shift.AFTER))
     private void mowziesMobs$onRenderFramePost(boolean advanceGameTime, CallbackInfo ci) {
         MMClientEvents.RENDER_FRAME_POST.post(new RenderFrameEvent.Post(getDeltaTracker()));

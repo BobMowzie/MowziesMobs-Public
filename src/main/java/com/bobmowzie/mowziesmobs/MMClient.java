@@ -5,6 +5,7 @@ import com.bobmowzie.mowziesmobs.client.particle.ParticleHandler;
 import com.bobmowzie.mowziesmobs.client.particle.util.AdvancedParticleGroup;
 import com.bobmowzie.mowziesmobs.client.ClientEventBusSubscriber;
 import com.bobmowzie.mowziesmobs.client.ClientEventHandler;
+import com.bobmowzie.mowziesmobs.client.render.entity.FrozenRenderHandler;
 import com.bobmowzie.mowziesmobs.client.ClientLayerRegistry;
 import com.bobmowzie.mowziesmobs.client.model.LayerHandler;
 import com.bobmowzie.mowziesmobs.platform.event.MMClientEvents;
@@ -24,6 +25,7 @@ public final class MMClient implements ClientModInitializer {
         MMClientEvents.init();
         MMClientEvents.RENDER_FRAME_POST.register(AbilityClientEventHandler::onRenderTick);
         ClientEventHandler.register();
+        MMClientEvents.RENDER_HAND.register(FrozenRenderHandler::onRenderHand);
         ParticleHandler.registerParticles();
         ParticleGroupRegistry.register(AdvancedParticleGroup.RENDER_TYPE, AdvancedParticleGroup::new);
 

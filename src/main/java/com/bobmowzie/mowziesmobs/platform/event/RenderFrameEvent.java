@@ -13,6 +13,12 @@ public abstract class RenderFrameEvent extends Event {
         return partialTick;
     }
 
+    public static class Pre extends RenderFrameEvent {
+        public Pre(DeltaTracker partialTick) {
+            super(partialTick);
+        }
+    }
+
     public static class Post extends RenderFrameEvent {
         public Post(DeltaTracker partialTick) {
             super(partialTick);

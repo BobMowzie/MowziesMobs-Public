@@ -30,14 +30,32 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import com.bobmowzie.mowziesmobs.platform.event.RenderHandEvent;
+import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
+import net.minecraft.client.renderer.entity.state.ArmedEntityRenderState;
+import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
+import net.minecraft.core.Direction;
+import com.mojang.blaze3d.vertex.QuadInstance;
+import com.bobmowzie.mowziesmobs.platform.event.RenderFrameEvent;
+import com.bobmowzie.mowziesmobs.platform.event.ViewportEvent;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.block.BlockRenderDispatcher;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -45,21 +63,27 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.client.event.*;
-import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
-import net.neoforged.neoforge.client.model.data.ModelData;
+import com.bobmowzie.mowziesmobs.platform.event.CustomizeGuiOverlayEvent;
 
 public class ClientEventHandler {
-    /** Render, HUD and camera listeners are wired in the rendering phase. */
+    /** {@link #onRenderLiving} and {@link #onRenderLivingState} are called from {@code LivingEntityRendererMixin}. */
     public static void register() {
         MMEvents.PLAYER_TICK.register(ClientEventHandler::onPlayerTick);
         MMClientEvents.LEVEL_TICK.register(ClientEventHandler::onLevelTick);
         MMClientEvents.INTERACTION_KEY.register(ClientEventHandler::onInteractionKeyMappingTriggered);
         MMClientEvents.COMPUTE_FOV_MODIFIER.register(ClientEventHandler::updateFOV);
+        MMClientEvents.RENDER_HAND.register(ClientEventHandler::onHandRender);
+        MMClientEvents.RENDER_FRAME_PRE.register(ClientEventHandler::onRenderTick);
+        MMClientEvents.COMPUTE_CAMERA_ANGLES.register(ClientEventHandler::onSetupCamera);
+        MMClientEvents.BOSS_EVENT_PROGRESS.register(ClientEventHandler::onRenderBossBar);
+        HudElementRegistry.attachElementAfter(VanillaHudElements.MISC_OVERLAYS, MMCommon.resource("frozen_overlay"), ClientEventHandler::onRenderOverlay);
+        HudElementRegistry.replaceElement(VanillaHudElements.MOUNT_HEALTH, mountHealth -> (graphics, deltaTracker) -> {
+            if (!onRenderHUD()) mountHealth.extractRenderState(graphics, deltaTracker);
+        });
+        LevelRenderEvents.COLLECT_SUBMITS.register(ClientEventHandler::onRenderLevelStage);
     }
 
     private static final Identifier FROZEN_BLUR = Identifier.withDefaultNamespace("textures/misc/powder_snow_outline.png");
@@ -88,7 +112,7 @@ public class ClientEventHandler {
                     if (event.isCanceled()) {
                         float delta = event.getPartialTick();
                         float f1 = Mth.lerp(delta, player.xRotO, player.getXRot());
-                        firstPersonRenderer.renderItemInFirstPerson(player, f1, delta, event.getHand(), event.getSwingProgress(), event.getItemStack(), event.getEquipProgress(), event.getPoseStack(), event.getMultiBufferSource(), event.getPackedLight(), geckoPlayer);
+                        firstPersonRenderer.renderItemInFirstPerson(player, f1, delta, event.getHand(), event.getSwingProgress(), event.getItemStack(), event.getEquipProgress(), event.getPoseStack(), event.getSubmitNodeCollector(), event.getPackedLight(), geckoPlayer);
                     }
                 }
             }
@@ -113,7 +137,7 @@ public class ClientEventHandler {
                         event.setCanceled(true);
 
                         if (event.isCanceled()) {
-                            animatedPlayerRenderer.render((AbstractClientPlayer) event.getEntity(), event.getEntity().getYRot(), delta, event.getPoseStack(), event.getMultiBufferSource(), event.getPackedLight(), geckoPlayer);
+                            animatedPlayerRenderer.render((AbstractClientPlayer) event.getEntity(), event.getEntity().getYRot(), delta, event.getPoseStack(), event.getSubmitNodeCollector(), event.getPackedLight(), geckoPlayer);
                         }
                     }
                 }
@@ -177,45 +201,49 @@ public class ClientEventHandler {
         }
     }
 
-    public static void onRenderLiving(RenderLivingEvent.Pre<?, ?> event) {
-        LivingEntity entity = event.getEntity();
+    public static void onRenderLiving(LivingEntity entity) {
         FrozenData data = DataHandler.getData(entity, DataHandler.FROZEN_DATA);
         if (data.getFrozen() && data.getPrevFrozen()) {
             entity.setYRot(entity.yRotO = data.getFrozenYaw());
             entity.setXRot(entity.xRotO = data.getFrozenPitch());
             entity.yHeadRot = entity.yHeadRotO = data.getFrozenYawHead();
             entity.yBodyRot = entity.yBodyRotO = data.getFrozenRenderYawOffset();
-            entity.getSwingAnimation(1.0F) = entity.oAttackAnim = data.getFrozenSwingProgress();
             entity.walkAnimation.setSpeed(0);
-            entity.walkAnimation.update(0, 0);
+            entity.walkAnimation.update(0, 0, 1);
             entity.setShiftKeyDown(false);
         }
     }
 
-    public static void onRenderOverlay(RenderGuiLayerEvent.Post event) {
-        if (event.getName() == VanillaGuiLayers.CAMERA_OVERLAYS) {
-            if (Minecraft.getInstance().player != null) {
-                FrozenData data = DataHandler.getData(Minecraft.getInstance().player, DataHandler.FROZEN_DATA);
+    /** Frozen swing pose; the render state is already filled, so this sets it directly. */
+    public static void onRenderLivingState(LivingEntity entity, LivingEntityRenderState state) {
+        if (!(state instanceof ArmedEntityRenderState armedState)) return;
+        FrozenData data = DataHandler.getData(entity, DataHandler.FROZEN_DATA);
+        if (data.getFrozen() && data.getPrevFrozen()) {
+            armedState.swingAnimation = data.getFrozenSwingProgress();
+            if (armedState instanceof HumanoidRenderState humanoidState) humanoidState.isCrouching = false;
+        }
+    }
 
-                if (data.getFrozen() && Minecraft.getInstance().options.getCameraType() == CameraType.FIRST_PERSON) {
-                    GuiGraphics graphics = event.getGuiGraphics();
-                    graphics.blit(FROZEN_BLUR, 0, 0, 0, 0, graphics.guiWidth(), graphics.guiHeight(), graphics.guiWidth(), graphics.guiHeight());
-                }
+    public static void onRenderOverlay(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
+        if (Minecraft.getInstance().player != null) {
+            FrozenData data = DataHandler.getData(Minecraft.getInstance().player, DataHandler.FROZEN_DATA);
+
+            if (data.getFrozen() && Minecraft.getInstance().options.getCameraType() == CameraType.FIRST_PERSON) {
+                graphics.blit(RenderPipelines.GUI_TEXTURED, FROZEN_BLUR, 0, 0, 0, 0, graphics.guiWidth(), graphics.guiHeight(), graphics.guiWidth(), graphics.guiHeight());
             }
         }
     }
 
-    // Remove frozen overlay
-    public static void onRenderHUD(RenderGuiLayerEvent.Pre event) {
+    /** Clears the frozen action bar message; returns true to hide the mount health bar. */
+    public static boolean onRenderHUD() {
         LocalPlayer player = Minecraft.getInstance().player;
         if (player != null && player.isPassenger()) {
             if (player.getVehicle() instanceof EntityFrozenController) {
-                if (event.getName() == VanillaGuiLayers.VEHICLE_HEALTH) {
-                    event.setCanceled(true);
-                }
-                Minecraft.getInstance().gui.setOverlayMessage(Component.empty(), false);
+                Minecraft.getInstance().gui.hud.setOverlayMessage(Component.empty(), false);
+                return true;
             }
         }
+        return false;
     }
 
     public static void updateFOV(ComputeFovModifierEvent event) {
@@ -265,38 +293,44 @@ public class ClientEventHandler {
 
     private static Identifier SCULPTOR_BLOCK_GLOW = Identifier.fromNamespaceAndPath(MMCommon.MODID, "textures/entity/sculptor_highlight.png");
 
-    public static void onRenderLevelStage(RenderLevelStageEvent event) {
-        if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES) {
-            ClientLevel level = Minecraft.getInstance().level;
-            if (Minecraft.getInstance().player != null && level != null) {
-                Vec3 cameraPos = event.getCamera().getPosition();
-                double d0 = cameraPos.x();
-                double d1 = cameraPos.y();
-                double d2 = cameraPos.z();
-                for (Long2ObjectMap.Entry<SculptorBlockMarking> entry : ClientProxy.sculptorMarkedBlocks.long2ObjectEntrySet()) {
-                    BlockPos blockpos2 = BlockPos.of(entry.getLongKey());
-                    event.getPoseStack().pushPose();
-                    event.getPoseStack().translate((double) blockpos2.getX() - d0, (double) blockpos2.getY() - d1, (double) blockpos2.getZ() - d2);
-                    PoseStack.Pose posestack$pose1 = event.getPoseStack().last();
-                    float tick = event.getRenderTick();
-                    float blockOffset = (blockpos2.getX() + blockpos2.getY() + blockpos2.getZ()) * 0.25f;
-                    VertexConsumer vertexconsumer1 = new SheetedDecalTextureGenerator(Minecraft.getInstance().renderBuffers().bufferSource().getBuffer(MMRenderType.highlight(SCULPTOR_BLOCK_GLOW, tick * 0.02f + blockOffset, tick * 0.01f + blockOffset)), posestack$pose1, 0.25F);
-                    ModelData modelData = level.getModelDataManager().getAt(blockpos2);
-                    renderBreakingTexture(level.getBlockState(blockpos2), blockpos2, level, event.getPoseStack(), level.getRandom(), vertexconsumer1, modelData);
-
-                    event.getPoseStack().popPose();
-                }
+    public static void onRenderLevelStage(LevelRenderContext context) {
+        ClientLevel level = Minecraft.getInstance().level;
+        if (Minecraft.getInstance().player != null && level != null) {
+            Vec3 cameraPos = context.levelState().cameraRenderState.pos;
+            double d0 = cameraPos.x();
+            double d1 = cameraPos.y();
+            double d2 = cameraPos.z();
+            PoseStack poseStack = context.poseStack();
+            float tick = context.levelState().gameTime + context.levelState().worldPartialTicks;
+            for (Long2ObjectMap.Entry<SculptorBlockMarking> entry : ClientProxy.sculptorMarkedBlocks.long2ObjectEntrySet()) {
+                BlockPos blockpos2 = BlockPos.of(entry.getLongKey());
+                poseStack.pushPose();
+                poseStack.translate((double) blockpos2.getX() - d0, (double) blockpos2.getY() - d1, (double) blockpos2.getZ() - d2);
+                float blockOffset = (blockpos2.getX() + blockpos2.getY() + blockpos2.getZ()) * 0.25f;
+                RenderType renderType = MMRenderType.highlight(SCULPTOR_BLOCK_GLOW, tick * 0.02f + blockOffset, tick * 0.01f + blockOffset);
+                renderBreakingTexture(level.getBlockState(blockpos2), blockpos2, poseStack, level.getRandom(), renderType, context.submitNodeCollector());
+                poseStack.popPose();
             }
         }
     }
 
-    private static void renderBreakingTexture(BlockState state, BlockPos pos, BlockAndTintGetter blockAndTintGetter, PoseStack poseStack, RandomSource random, VertexConsumer vertexConsumer, ModelData modelData) {
-        if (state.getRenderShape() == RenderShape.MODEL) {
-            BlockRenderDispatcher blockRenderDispatcher = Minecraft.getInstance().getBlockRenderer();
-            BakedModel bakedmodel = blockRenderDispatcher.getBlockModel(state);
-            long i = state.getSeed(pos);
-            blockRenderDispatcher.getModelRenderer().tesselateBlock(blockAndTintGetter, bakedmodel, state, pos, poseStack, vertexConsumer, true, random, i, OverlayTexture.NO_OVERLAY, modelData, null);
-        }
+    /** Draws every face of the block model; upstream's tesselateBlock also skipped faces hidden by neighbours. */
+    private static void renderBreakingTexture(BlockState state, BlockPos pos, PoseStack poseStack, RandomSource random, RenderType renderType, SubmitNodeCollector collector) {
+        if (state.getRenderShape() != RenderShape.MODEL) return;
+        List<BlockStateModelPart> parts = new ArrayList<>();
+        random.setSeed(state.getSeed(pos));
+        Minecraft.getInstance().getModelManager().getBlockStateModelSet().get(state).collectParts(random, parts);
+        collector.submitCustomGeometry(poseStack, renderType, (pose, buffer) -> {
+            VertexConsumer decal = new SheetedDecalTextureGenerator(buffer, pose, 0.25F);
+            QuadInstance quadInstance = new QuadInstance();
+            quadInstance.setOverlayCoords(OverlayTexture.NO_OVERLAY);
+            for (BlockStateModelPart part : parts) {
+                for (Direction direction : Direction.values()) {
+                    for (BakedQuad quad : part.getQuads(direction)) decal.putBakedQuad(pose, quad, quadInstance);
+                }
+                for (BakedQuad quad : part.getQuads(null)) decal.putBakedQuad(pose, quad, quadInstance);
+            }
+        });
     }
 
     public static void onLevelTick(LevelTickEvent.Post event) {

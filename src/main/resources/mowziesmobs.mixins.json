@@ -17,6 +17,8 @@
   "client": [
     "client.AbstractClientPlayerMixin",
     "client.BossHealthOverlayMixin",
+    "client.CameraMixin",
+    "client.FirstPersonHandsAndItemsRendererMixin",
     "client.GeoModelMixin",
     "client.HumanoidArmorLayerAccess",
     "client.LivingEntityRendererMixin",
