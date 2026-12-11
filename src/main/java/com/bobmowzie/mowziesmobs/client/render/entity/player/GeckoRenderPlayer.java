@@ -178,6 +178,8 @@ public class GeckoRenderPlayer extends AvatarRenderer<AbstractClientPlayer> {
             limbSwing = state.walkAnimationPos;
         }
 
+        final float finalLimbSwing = limbSwing;
+        final float finalLimbSwingAmount = limbSwingAmount;
         List<BonePose> poses = new ArrayList<>();
         renderPassInfo.renderPosed(() -> {
             List<MowzieGeoBone> roots = geoModel.prepareBones(renderPassInfo.model());
@@ -186,7 +188,7 @@ public class GeckoRenderPlayer extends AvatarRenderer<AbstractClientPlayer> {
 
             this.setupRotations(state, entity, poseStack, ageInTicks, bodyRot, partialTick, bodyRot + netHeadYaw);
             float bodyRotateAmount = this.geoModel.getControllerValueInverted("BodyRotateController");
-            this.geoModel.setRotationAngles(entity, limbSwing, limbSwingAmount, ageInTicks, Mth.rotLerp(bodyRotateAmount, 0, netHeadYaw), headPitch, partialTick);
+            this.geoModel.setRotationAngles(entity, finalLimbSwing, finalLimbSwingAmount, ageInTicks, Mth.rotLerp(bodyRotateAmount, 0, netHeadYaw), headPitch, partialTick);
             poseStack.translate(0, 0.01f, 0);
 
             for (MowzieGeoBone root : roots) {

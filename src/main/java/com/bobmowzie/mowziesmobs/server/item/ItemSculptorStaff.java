@@ -1,10 +1,11 @@
 package com.bobmowzie.mowziesmobs.server.item;
 
+import com.geckolib.renderer.GeoItemRenderer;
+import com.geckolib.animatable.client.GeoRenderProvider;
 import java.util.function.Consumer;
 import net.minecraft.world.item.component.TooltipDisplay;
 import com.bobmowzie.mowziesmobs.client.render.item.RenderSculptorStaff;
 import com.bobmowzie.mowziesmobs.server.ability.AbilityHandler;
-import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionHand;
@@ -16,7 +17,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ToolMaterial;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import com.geckolib.animatable.GeoItem;
 import com.geckolib.animatable.SingletonGeoAnimatable;
 import com.geckolib.animatable.instance.AnimatableInstanceCache;
@@ -74,12 +74,16 @@ public class ItemSculptorStaff extends Item implements GeoItem {
         return this.cache;
     }
 
-    public static class ClientExtensions implements IClientItemExtensions {
-        private final BlockEntityWithoutLevelRenderer renderer = new RenderSculptorStaff();
+    @Override
+    public void createGeoRenderer(Consumer<GeoRenderProvider> consumer) {
+        consumer.accept(new GeoRenderProvider() {
+            private GeoItemRenderer<?> itemRenderer;
 
-        @Override
-        public BlockEntityWithoutLevelRenderer getCustomRenderer() {
-            return renderer;
-        }
+            @Override
+            public GeoItemRenderer<?> getGeoItemRenderer() {
+                if (itemRenderer == null) itemRenderer = new RenderSculptorStaff();
+                return itemRenderer;
+            }
+        });
     }
 }

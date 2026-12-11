@@ -1,24 +1,23 @@
 package com.bobmowzie.mowziesmobs.server.item;
 
+import com.geckolib.renderer.GeoArmorRenderer;
+import com.geckolib.animatable.client.GeoRenderProvider;
 import net.minecraft.world.item.equipment.ArmorType;
 import java.util.function.Consumer;
 import net.minecraft.world.item.component.TooltipDisplay;
 import com.bobmowzie.mowziesmobs.client.render.item.RenderGeomancerArmor;
-import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import com.geckolib.animatable.GeoItem;
 import com.geckolib.animatable.instance.AnimatableInstanceCache;
 import com.geckolib.animatable.manager.AnimatableManager;
 import com.geckolib.animation.AnimationController;
 import com.geckolib.animation.state.AnimationTest;
 import com.geckolib.animation.object.PlayState;
-import com.geckolib.renderer.GeoArmorRenderer;
 import com.geckolib.util.GeckoLibUtil;
 
 import java.util.List;
@@ -54,15 +53,16 @@ public class ItemGeomancerArmor extends Item implements GeoItem {
         tooltip.accept(Component.translatable(getDescriptionId() + ".text.0").setStyle(ItemHandler.TOOLTIP_STYLE));
     }
 
-    public static class ClientExtensions implements IClientItemExtensions {
-        @Override
-        public HumanoidModel<?> getHumanoidArmorModel(LivingEntity entityLiving, ItemStack itemStack, EquipmentSlot
-        equipmentSlot, HumanoidModel<?> original) {
-            if (this.armorRenderer == null)
-                this.armorRenderer = new RenderGeomancerArmor();
-            armorRenderer.prepForRender(entityLiving, itemStack, equipmentSlot, original);
-            return armorRenderer;
-        }
-        private GeoArmorRenderer<?> armorRenderer;
+    @Override
+    public void createGeoRenderer(Consumer<GeoRenderProvider> consumer) {
+        consumer.accept(new GeoRenderProvider() {
+            private GeoArmorRenderer<?, ?> armorRenderer;
+
+            @Override
+            public GeoArmorRenderer<?, ?> getGeoArmorRenderer(ItemStack itemStack, EquipmentSlot equipmentSlot) {
+                if (armorRenderer == null) armorRenderer = new RenderGeomancerArmor();
+                return armorRenderer;
+            }
+        });
     }
 }

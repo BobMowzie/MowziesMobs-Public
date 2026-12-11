@@ -1,5 +1,7 @@
 package com.bobmowzie.mowziesmobs.server.item;
 
+import com.geckolib.renderer.GeoItemRenderer;
+import com.geckolib.animatable.client.GeoRenderProvider;
 import java.util.function.Consumer;
 import net.minecraft.world.item.component.TooltipDisplay;
 import com.bobmowzie.mowziesmobs.client.render.item.RenderEarthrendGauntlet;
@@ -7,7 +9,6 @@ import com.bobmowzie.mowziesmobs.platform.item.MMItemExtensions;
 import com.bobmowzie.mowziesmobs.server.ability.AbilityHandler;
 import com.bobmowzie.mowziesmobs.server.capability.DataHandler;
 import com.bobmowzie.mowziesmobs.server.config.ConfigHandler;
-import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
@@ -18,7 +19,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.*;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import org.jetbrains.annotations.NotNull;
 import com.geckolib.animatable.GeoItem;
 import com.geckolib.animatable.SingletonGeoAnimatable;
@@ -95,7 +95,7 @@ public class ItemEarthrendGauntlet extends Item implements GeoItem, MMItemExtens
                 .triggerableAnim(ATTACK_ANIM_NAME, ATTACK_ANIM));
     }
 
-    public <P extends Item & GeoItem> PlayState predicateIdle(AnimationTest<P> event) {
+    public PlayState predicateIdle(AnimationTest<ItemEarthrendGauntlet> event) {
         event.controller().setAnimation(IDLE_ANIM);
         return PlayState.CONTINUE;
     }
@@ -127,12 +127,16 @@ public class ItemEarthrendGauntlet extends Item implements GeoItem, MMItemExtens
         return this.cache;
     }
 
-    public static class ClientExtensions implements IClientItemExtensions {
-        private final BlockEntityWithoutLevelRenderer renderer = new RenderEarthrendGauntlet();
+    @Override
+    public void createGeoRenderer(Consumer<GeoRenderProvider> consumer) {
+        consumer.accept(new GeoRenderProvider() {
+            private GeoItemRenderer<?> itemRenderer;
 
-        @Override
-        public BlockEntityWithoutLevelRenderer getCustomRenderer() {
-            return renderer;
-        }
+            @Override
+            public GeoItemRenderer<?> getGeoItemRenderer() {
+                if (itemRenderer == null) itemRenderer = new RenderEarthrendGauntlet();
+                return itemRenderer;
+            }
+        });
     }
 }

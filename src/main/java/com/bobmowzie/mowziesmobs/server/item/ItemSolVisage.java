@@ -1,5 +1,8 @@
 package com.bobmowzie.mowziesmobs.server.item;
 
+import com.geckolib.renderer.GeoArmorRenderer;
+import com.geckolib.renderer.GeoItemRenderer;
+import com.geckolib.animatable.client.GeoRenderProvider;
 import net.minecraft.world.item.equipment.ArmorType;
 import java.util.function.Consumer;
 import net.minecraft.world.item.component.TooltipDisplay;
@@ -7,22 +10,18 @@ import com.bobmowzie.mowziesmobs.client.render.entity.RenderUmvuthi;
 import com.bobmowzie.mowziesmobs.client.render.item.RenderSolVisageArmor;
 import com.bobmowzie.mowziesmobs.client.render.item.RenderSolVisageItem;
 import com.bobmowzie.mowziesmobs.server.config.ConfigHandler;
-import net.minecraft.client.model.HumanoidModel;
-import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.*;
-import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import com.geckolib.animatable.GeoItem;
 import com.geckolib.animatable.instance.AnimatableInstanceCache;
 import com.geckolib.animatable.manager.AnimatableManager;
 import com.geckolib.animation.AnimationController;
 import com.geckolib.animation.state.AnimationTest;
 import com.geckolib.animation.object.PlayState;
-import com.geckolib.renderer.GeoArmorRenderer;
 import com.geckolib.util.GeckoLibUtil;
 
 import org.jetbrains.annotations.Nullable;
@@ -62,22 +61,24 @@ public class ItemSolVisage extends Item implements UmvuthanaMask, GeoItem {
         return cache;
     }
 
-    public static class ClientExtensions implements IClientItemExtensions {
-        @Override
-        public HumanoidModel<?> getHumanoidArmorModel(LivingEntity entityLiving, ItemStack itemStack, EquipmentSlot equipmentSlot, HumanoidModel<?> original) {
-            if (this.armorRenderer == null)
-                this.armorRenderer = new RenderSolVisageArmor();
-            if (equipmentSlot == EquipmentSlot.HEAD)
-                armorRenderer.prepForRender(entityLiving, itemStack, equipmentSlot, original);
-            return armorRenderer;
-        }
+    @Override
+    public void createGeoRenderer(Consumer<GeoRenderProvider> consumer) {
+        consumer.accept(new GeoRenderProvider() {
+            private GeoItemRenderer<?> itemRenderer;
 
-        private final BlockEntityWithoutLevelRenderer itemRenderer = new RenderSolVisageItem();
-        private GeoArmorRenderer<?> armorRenderer;
+            @Override
+            public GeoItemRenderer<?> getGeoItemRenderer() {
+                if (itemRenderer == null) itemRenderer = new RenderSolVisageItem();
+                return itemRenderer;
+            }
 
-        @Override
-        public BlockEntityWithoutLevelRenderer getCustomRenderer() {
-            return itemRenderer;
-        }
+            private GeoArmorRenderer<?, ?> armorRenderer;
+
+            @Override
+            public GeoArmorRenderer<?, ?> getGeoArmorRenderer(ItemStack itemStack, EquipmentSlot equipmentSlot) {
+                if (armorRenderer == null) armorRenderer = new RenderSolVisageArmor();
+                return armorRenderer;
+            }
+        });
     }
 }

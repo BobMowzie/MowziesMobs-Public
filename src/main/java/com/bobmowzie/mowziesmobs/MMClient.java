@@ -1,5 +1,8 @@
 package com.bobmowzie.mowziesmobs;
 
+import com.bobmowzie.mowziesmobs.client.render.item.WroughtHelmArmorRenderer;
+import com.bobmowzie.mowziesmobs.server.item.ItemHandler;
+import net.fabricmc.fabric.api.client.rendering.v1.ArmorRenderer;
 import com.bobmowzie.mowziesmobs.server.ability.AbilityClientEventHandler;
 import com.bobmowzie.mowziesmobs.client.particle.ParticleHandler;
 import com.bobmowzie.mowziesmobs.client.particle.util.AdvancedParticleGroup;
@@ -33,5 +36,6 @@ public final class MMClient implements ClientModInitializer {
         ClientLayerRegistry.register();
         ClientEventBusSubscriber.onClientSetup();
         ClientEventBusSubscriber.onRegisterMenuScreens();
+        ArmorRenderer.register(WroughtHelmArmorRenderer::new, ItemHandler.WROUGHT_HELMET.get());
     }
 }

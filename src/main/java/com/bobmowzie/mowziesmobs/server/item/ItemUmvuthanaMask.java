@@ -1,5 +1,8 @@
 package com.bobmowzie.mowziesmobs.server.item;
 
+import com.geckolib.renderer.GeoArmorRenderer;
+import com.geckolib.renderer.GeoItemRenderer;
+import com.geckolib.animatable.client.GeoRenderProvider;
 import net.minecraft.world.item.equipment.ArmorType;
 import java.util.function.Consumer;
 import net.minecraft.world.item.component.TooltipDisplay;
@@ -14,8 +17,6 @@ import com.bobmowzie.mowziesmobs.server.entity.umvuthana.EntityUmvuthanaCraneToP
 import com.bobmowzie.mowziesmobs.server.entity.umvuthana.EntityUmvuthanaFollowerToPlayer;
 import com.bobmowzie.mowziesmobs.server.entity.umvuthana.MaskType;
 import com.bobmowzie.mowziesmobs.server.sound.MMSounds;
-import net.minecraft.client.model.HumanoidModel;
-import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
@@ -29,7 +30,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.*;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import com.geckolib.animatable.GeoItem;
 import com.geckolib.animatable.instance.AnimatableInstanceCache;
 import com.geckolib.animation.*;
@@ -37,8 +37,7 @@ import com.geckolib.animation.state.AnimationTest;
 import com.geckolib.animation.object.PlayState;
 import com.geckolib.animation.object.LoopType;
 import com.geckolib.animatable.manager.AnimatableManager;
-import com.geckolib.constant.DataTickets;
-import com.geckolib.renderer.GeoArmorRenderer;
+import com.bobmowzie.mowziesmobs.client.model.tools.geckolib.MowzieDataTickets;
 import com.geckolib.util.GeckoLibUtil;
 
 import org.jetbrains.annotations.Nullable;
@@ -125,8 +124,8 @@ public class ItemUmvuthanaMask extends Item implements UmvuthanaMask, GeoItem {
 
     private static final RawAnimation UMVUTHANA_ANIM = RawAnimation.begin().thenLoop("umvuthana");
     private static final RawAnimation PLAYER_ANIM = RawAnimation.begin().thenLoop("player");
-    public <P extends Item & GeoItem> PlayState predicate(AnimationTest<P> event) {
-        Entity entity = event.getData(DataTickets.ENTITY);
+    public PlayState predicate(AnimationTest<ItemUmvuthanaMask> event) {
+        Entity entity = event.getData(MowzieDataTickets.ENTITY);
         if (entity instanceof EntityUmvuthana) {
             event.controller().setAnimation(UMVUTHANA_ANIM);
         }
@@ -146,21 +145,24 @@ public class ItemUmvuthanaMask extends Item implements UmvuthanaMask, GeoItem {
         return cache;
     }
 
-    public static class ClientExtensions implements IClientItemExtensions {
-        @Override
-        public HumanoidModel<?> getHumanoidArmorModel(LivingEntity entityLiving, ItemStack itemStack, EquipmentSlot equipmentSlot, HumanoidModel<?> original) {
-            if (this.armorRenderer == null)
-                this.armorRenderer = new RenderUmvuthanaMaskArmor();
-            if (equipmentSlot == EquipmentSlot.HEAD) armorRenderer.prepForRender(entityLiving, itemStack, equipmentSlot, original);
-            return armorRenderer;
-        }
+    @Override
+    public void createGeoRenderer(Consumer<GeoRenderProvider> consumer) {
+        consumer.accept(new GeoRenderProvider() {
+            private GeoItemRenderer<?> itemRenderer;
 
-        private final BlockEntityWithoutLevelRenderer itemRenderer = new RenderUmvuthanaMaskItem();
-        private GeoArmorRenderer<?> armorRenderer;
+            @Override
+            public GeoItemRenderer<?> getGeoItemRenderer() {
+                if (itemRenderer == null) itemRenderer = new RenderUmvuthanaMaskItem(type);
+                return itemRenderer;
+            }
 
-        @Override
-        public BlockEntityWithoutLevelRenderer getCustomRenderer() {
-            return itemRenderer;
-        }
+            private GeoArmorRenderer<?, ?> armorRenderer;
+
+            @Override
+            public GeoArmorRenderer<?, ?> getGeoArmorRenderer(ItemStack itemStack, EquipmentSlot equipmentSlot) {
+                if (armorRenderer == null) armorRenderer = new RenderUmvuthanaMaskArmor(type);
+                return armorRenderer;
+            }
+        });
     }
 }
