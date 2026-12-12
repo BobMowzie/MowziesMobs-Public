@@ -24,7 +24,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.syncher.EntityDataSerializer;
-import net.minecraft.network.syncher.EntityDataSerializers;
+import net.fabricmc.fabric.api.object.builder.v1.entity.FabricEntityDataRegistry;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import com.bobmowzie.mowziesmobs.platform.DeferredHolder;
@@ -36,7 +36,7 @@ public class EntityHandler {
     public static final EntityDataSerializer<Optional<Trade>> OPTIONAL_TRADE = EntityDataSerializer.forValueType(Trade.STREAM_CODEC.apply(ByteBufCodecs::optional));
 
     public static void registerDataSerializers() {
-        EntityDataSerializers.registerSerializer(OPTIONAL_TRADE);
+        FabricEntityDataRegistry.register(MMCommon.resource("optional_trade"), OPTIONAL_TRADE);
     }
 
     public static final DeferredRegister<EntityType<?>> REG = DeferredRegister.create(BuiltInRegistries.ENTITY_TYPE, MMCommon.MODID);

@@ -3198,8 +3198,8 @@
 			"timeline": {
 				"0.2": "closeHandR;",
 				"0.48": "closeHandL;",
-				"2.24": ["openHandL;", "openHandR;"],
-				"2.28": ["openHandL;", "openHandR;"]
+				"2.24": "openHandL;openHandR;",
+				"2.28": "openHandL;openHandR;"
 			}
 		},
 		"idle": {

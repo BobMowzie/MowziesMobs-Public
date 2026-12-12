@@ -1,7 +1,8 @@
 {
 	"parent": "mowziesmobs:item/umvuthana_mask_frame",
 	"textures": {
-		"layer0": "mowziesmobs:item/umvuthana_mask_faith"
+		"layer0": "mowziesmobs:item/umvuthana_mask_faith",
+		"particle": "mowziesmobs:item/umvuthana_mask_faith"
 	},
 	"display": {
 		"fixed": {

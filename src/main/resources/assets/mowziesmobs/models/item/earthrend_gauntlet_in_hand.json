@@ -124,5 +124,8 @@
         1.2
       ]
     }
+  },
+  "textures": {
+    "particle": "mowziesmobs:item/earthrend_gauntlet_icon"
   }
 }

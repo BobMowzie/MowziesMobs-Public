@@ -4,12 +4,13 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.syncher.EntityDataSerializer;
-import net.minecraft.network.syncher.EntityDataSerializers;
+import com.bobmowzie.mowziesmobs.MMCommon;
+import net.fabricmc.fabric.api.object.builder.v1.entity.FabricEntityDataRegistry;
 
 import java.util.Optional;
 import java.util.UUID;
 
-/** Entity data serializers vanilla 26.x dropped. Ids depend on registration order, so register once from common init on both sides. */
+/** Entity data serializers vanilla 26.x dropped. */
 public final class MMDataSerializers {
     private MMDataSerializers() {}
 
@@ -18,7 +19,7 @@ public final class MMDataSerializers {
     public static final EntityDataSerializer<CompoundTag> COMPOUND_TAG = EntityDataSerializer.forValueType(ByteBufCodecs.COMPOUND_TAG);
 
     public static void register() {
-        EntityDataSerializers.registerSerializer(OPTIONAL_UUID);
-        EntityDataSerializers.registerSerializer(COMPOUND_TAG);
+        FabricEntityDataRegistry.register(MMCommon.resource("optional_uuid"), OPTIONAL_UUID);
+        FabricEntityDataRegistry.register(MMCommon.resource("compound_tag"), COMPOUND_TAG);
     }
 }
