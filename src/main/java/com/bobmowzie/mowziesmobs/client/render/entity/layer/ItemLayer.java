@@ -12,18 +12,20 @@ import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 
 public class ItemLayer<T extends LivingEntity, M extends EntityModel<? super MowzieLivingRenderState<T>>> extends RenderLayer<MowzieLivingRenderState<T>, M> {
     private AdvancedModelRenderer modelRenderer;
+    private final Item item;
     private ItemStack itemstack;
     private ItemDisplayContext transformType;
     private final ItemStackRenderState itemState = new ItemStackRenderState();
 
-    public ItemLayer(RenderLayerParent<MowzieLivingRenderState<T>, M> renderer, AdvancedModelRenderer modelRenderer, ItemStack itemstack, ItemDisplayContext transformType) {
+    public ItemLayer(RenderLayerParent<MowzieLivingRenderState<T>, M> renderer, AdvancedModelRenderer modelRenderer, Item item, ItemDisplayContext transformType) {
         super(renderer);
-        this.itemstack = itemstack;
+        this.item = item;
         this.modelRenderer = modelRenderer;
         this.transformType = transformType;
     }
@@ -38,7 +40,9 @@ public class ItemLayer<T extends LivingEntity, M extends EntityModel<? super Mow
         matrixStackIn.popPose();
     }
 
+    // Renderers are built on the first resource reload, before item components are bound.
     public ItemStack getItemstack() {
+        if (itemstack == null) itemstack = item.getDefaultInstance();
         return itemstack;
     }
 

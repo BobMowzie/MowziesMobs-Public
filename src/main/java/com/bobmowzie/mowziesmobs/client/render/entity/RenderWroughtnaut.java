@@ -16,7 +16,7 @@ public class RenderWroughtnaut extends MowzieMobRenderer<EntityWroughtnaut, Mode
     public RenderWroughtnaut(EntityRendererProvider.Context mgr) {
         super(mgr, new ModelWroughtnaut<>(), 1.0F);
         addLayer(new WroughtnautEyesLayer<>(this));
-        addLayer(new ItemLayer<>(this, getModel().sword, Items.DIAMOND_SWORD.getDefaultInstance(), ItemDisplayContext.GROUND));
+        addLayer(new ItemLayer<>(this, getModel().sword, Items.DIAMOND_SWORD, ItemDisplayContext.GROUND));
     }
     
 
