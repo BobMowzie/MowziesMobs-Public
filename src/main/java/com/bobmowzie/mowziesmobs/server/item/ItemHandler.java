@@ -59,13 +59,14 @@ public class ItemHandler {
     public static final DeferredHolder<Item, ItemNagaFang> NAGA_FANG = REG.register("naga_fang", () -> new ItemNagaFang(new Item.Properties()));
     public static final DeferredHolder<Item, ItemNagaFangDagger> NAGA_FANG_DAGGER = REG.register("naga_fang_dagger", () -> new ItemNagaFangDagger(new Item.Properties()));
     public static final DeferredHolder<Item, ItemEarthrendGauntlet> EARTHREND_GAUNTLET = REG.register("earthrend_gauntlet", () -> new ItemEarthrendGauntlet(new Item.Properties().rarity(Rarity.RARE)));
+    // Registered before the staff, which reads it as its repair item.
+    public static final DeferredHolder<Item, ItemBluffRod> BLUFF_ROD = REG.register("bluff_rod", () -> new ItemBluffRod(new Item.Properties()));
     public static final DeferredHolder<Item, ItemSculptorStaff> SCULPTOR_STAFF = REG.register("sculptor_staff", () -> new ItemSculptorStaff(new Item.Properties().rarity(Rarity.RARE)));
     public static final DeferredHolder<Item, ItemSandRake> SAND_RAKE = REG.register("sand_rake", () -> new ItemSandRake(new Item.Properties().durability(64)));
     public static final DeferredHolder<Item, ItemGeomancerArmor> GEOMANCER_BEADS = REG.register("geomancer_beads", () -> new ItemGeomancerArmor(ArmorType.HELMET, new Item.Properties().rarity(Rarity.UNCOMMON).durability(/* Diamond */ ArmorType.HELMET.getDurability(33))));
     public static final DeferredHolder<Item, ItemGeomancerArmor> GEOMANCER_ROBE = REG.register("geomancer_robe", () -> new ItemGeomancerArmor(ArmorType.CHESTPLATE, new Item.Properties().rarity(Rarity.UNCOMMON).durability(/* Diamond */ ArmorType.CHESTPLATE.getDurability(33))));
     public static final DeferredHolder<Item, ItemGeomancerArmor> GEOMANCER_BELT = REG.register("geomancer_belt", () -> new ItemGeomancerArmor(ArmorType.LEGGINGS, new Item.Properties().rarity(Rarity.UNCOMMON).durability(/* Diamond */ ArmorType.LEGGINGS.getDurability(33))));
     public static final DeferredHolder<Item, ItemGeomancerArmor> GEOMANCER_SANDALS = REG.register("geomancer_sandals", () -> new ItemGeomancerArmor(ArmorType.BOOTS, new Item.Properties().rarity(Rarity.UNCOMMON).durability(/* Diamond */ ArmorType.BOOTS.getDurability(33))));
-    public static final DeferredHolder<Item, ItemBluffRod> BLUFF_ROD = REG.register("bluff_rod", () -> new ItemBluffRod(new Item.Properties()));
     public static final DeferredHolder<Item, ItemElokosaPaw> ELOKOSA_PAW_FULL = REG.register("elokosa_paw_full", () -> new ItemElokosaPaw(PawType.FULL, new Item.Properties()));
     public static final DeferredHolder<Item, ItemElokosaPaw> ELOKOSA_PAW_GIBBOUS = REG.register("elokosa_paw_gibbous", () -> new ItemElokosaPaw(PawType.GIBBOUS, new Item.Properties()));
     public static final DeferredHolder<Item, ItemElokosaPaw> ELOKOSA_PAW_HALF = REG.register("elokosa_paw_half", () -> new ItemElokosaPaw(PawType.HALF, new Item.Properties()));

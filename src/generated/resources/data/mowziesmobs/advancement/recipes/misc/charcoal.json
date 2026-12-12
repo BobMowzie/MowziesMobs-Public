@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "mowziesmobs:charcoal"
+        "recipes": "mowziesmobs:charcoal"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

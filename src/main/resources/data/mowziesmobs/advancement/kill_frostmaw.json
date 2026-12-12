@@ -18,7 +18,11 @@
       "trigger": "minecraft:player_killed_entity",
       "conditions": {
         "entity": {
-          "type": "mowziesmobs:frostmaw"
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "mowziesmobs:frostmaw"
+          }
         }
       }
     }
