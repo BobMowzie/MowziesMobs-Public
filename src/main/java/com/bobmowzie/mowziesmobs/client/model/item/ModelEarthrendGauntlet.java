@@ -11,7 +11,7 @@ public class ModelEarthrendGauntlet extends GeoModel<ItemEarthrendGauntlet> {
 
     @Override
     public Identifier getModelResource(GeoRenderState renderState) {
-        return Identifier.fromNamespaceAndPath(MMCommon.MODID, "geo/earthrend_gauntlet.geo.json");
+        return Identifier.fromNamespaceAndPath(MMCommon.MODID, "earthrend_gauntlet");
     }
 
     @Override
@@ -21,6 +21,6 @@ public class ModelEarthrendGauntlet extends GeoModel<ItemEarthrendGauntlet> {
 
     @Override
     public Identifier getAnimationResource(ItemEarthrendGauntlet animatable) {
-        return Identifier.fromNamespaceAndPath(MMCommon.MODID, "animations/earthrend_gauntlet.animation.json");
+        return Identifier.fromNamespaceAndPath(MMCommon.MODID, "earthrend_gauntlet");
     }
 }

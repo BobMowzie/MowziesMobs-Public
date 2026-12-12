@@ -33,12 +33,12 @@ public class ModelGeckoBiped extends MowzieGeoModel<GeckoPlayer> {
 	
 	@Override
 	public Identifier getAnimationResource(GeckoPlayer animatable) {
-		return Identifier.fromNamespaceAndPath(MMCommon.MODID, "animations/animated_player.animation.json");
+		return Identifier.fromNamespaceAndPath(MMCommon.MODID, "animated_player");
 	}
 
 	@Override
 	public Identifier getModelResource(GeckoPlayer animatable) {
-		return Identifier.fromNamespaceAndPath(MMCommon.MODID, "geo/animated_player.geo.json");
+		return Identifier.fromNamespaceAndPath(MMCommon.MODID, "animated_player");
 	}
 
 	@Override

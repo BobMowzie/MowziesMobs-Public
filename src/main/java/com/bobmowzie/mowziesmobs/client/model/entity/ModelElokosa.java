@@ -22,7 +22,7 @@ public class ModelElokosa extends MowzieGeoModel<EntityElokosa> {
 
     @Override
     public Identifier getModelResource(EntityElokosa elokosa) {
-        return MMCommon.resource("geo/elokosa.geo.json");
+        return MMCommon.resource("elokosa");
     }
 
     @Override
@@ -33,7 +33,7 @@ public class ModelElokosa extends MowzieGeoModel<EntityElokosa> {
 
     @Override
     public Identifier getAnimationResource(EntityElokosa elokosa) {
-        return MMCommon.resource("animations/elokosa.animation.json");
+        return MMCommon.resource("elokosa");
     }
 
     @Override

@@ -10,7 +10,7 @@ import net.minecraft.resources.Identifier;
 public class ModelGeomancerArmor extends GeoModel<ItemGeomancerArmor> {
     @Override
     public Identifier getModelResource(GeoRenderState renderState) {
-        return Identifier.fromNamespaceAndPath(MMCommon.MODID, "geo/geomancer_armor.geo.json");
+        return Identifier.fromNamespaceAndPath(MMCommon.MODID, "geomancer_armor");
     }
 
     @Override
@@ -20,6 +20,6 @@ public class ModelGeomancerArmor extends GeoModel<ItemGeomancerArmor> {
 
     @Override
     public Identifier getAnimationResource(ItemGeomancerArmor animatable) {
-        return Identifier.fromNamespaceAndPath(MMCommon.MODID, "animations/empty.animation.json");
+        return Identifier.fromNamespaceAndPath(MMCommon.MODID, "empty");
     }
 }

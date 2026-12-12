@@ -10,7 +10,7 @@ public class ModelSculptorStaff extends GeoModel<ItemSculptorStaff> {
 
     @Override
     public Identifier getModelResource(GeoRenderState renderState) {
-        return Identifier.fromNamespaceAndPath(MMCommon.MODID, "geo/sculptor_staff.geo.json");
+        return Identifier.fromNamespaceAndPath(MMCommon.MODID, "sculptor_staff");
     }
 
     @Override
@@ -20,6 +20,6 @@ public class ModelSculptorStaff extends GeoModel<ItemSculptorStaff> {
 
     @Override
     public Identifier getAnimationResource(ItemSculptorStaff animatable) {
-        return Identifier.fromNamespaceAndPath(MMCommon.MODID, "animations/sculptor.animation.json");
+        return Identifier.fromNamespaceAndPath(MMCommon.MODID, "sculptor");
     }
 }

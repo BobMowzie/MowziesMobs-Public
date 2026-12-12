@@ -16,7 +16,7 @@ import net.minecraft.resources.Identifier;
 import java.util.Optional;
 
 public class RenderSculptor extends MowzieGeoEntityRenderer<EntitySculptor> {
-    public final Identifier staff_geo_location = Identifier.fromNamespaceAndPath(MMCommon.MODID, "geo/sculptor_staff.geo.json");
+    public final Identifier staff_geo_location = Identifier.fromNamespaceAndPath(MMCommon.MODID, "sculptor_staff");
     public final Identifier staff_tex_location = Identifier.fromNamespaceAndPath(MMCommon.MODID, "textures/item/sculptor_staff.png");
 
     public RenderSculptor(EntityRendererProvider.Context renderManager) {

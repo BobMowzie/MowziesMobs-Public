@@ -12,7 +12,7 @@ public class ModelPillar extends MowzieGeoModel<EntityPillar> {
 
     @Override
     public Identifier getModelResource(EntityPillar object) {
-        return Identifier.fromNamespaceAndPath(MMCommon.MODID, "geo/geomancy_pillar.geo.json");
+        return Identifier.fromNamespaceAndPath(MMCommon.MODID, "geomancy_pillar");
     }
 
     @Override

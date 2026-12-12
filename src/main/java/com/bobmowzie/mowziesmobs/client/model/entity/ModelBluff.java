@@ -17,7 +17,7 @@ public class ModelBluff extends MowzieGeoModel<EntityBluff> {
 
     @Override
     public Identifier getModelResource(EntityBluff object) {
-        return MMCommon.resource("geo/bluff.geo.json");
+        return MMCommon.resource("bluff");
     }
 
     @Override
@@ -27,7 +27,7 @@ public class ModelBluff extends MowzieGeoModel<EntityBluff> {
 
     @Override
     public Identifier getAnimationResource(EntityBluff object) {
-        return MMCommon.resource("animations/bluff.animation.json");
+        return MMCommon.resource("bluff");
     }
 
 

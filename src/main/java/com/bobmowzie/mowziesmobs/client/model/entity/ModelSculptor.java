@@ -30,7 +30,7 @@ public class ModelSculptor extends MowzieGeoModel<EntitySculptor> {
 
     @Override
     public Identifier getModelResource(EntitySculptor object) {
-        return Identifier.fromNamespaceAndPath(MMCommon.MODID, "geo/sculptor.geo.json");
+        return Identifier.fromNamespaceAndPath(MMCommon.MODID, "sculptor");
     }
 
     @Override
@@ -40,7 +40,7 @@ public class ModelSculptor extends MowzieGeoModel<EntitySculptor> {
 
     @Override
     public Identifier getAnimationResource(EntitySculptor object) {
-        return Identifier.fromNamespaceAndPath(MMCommon.MODID, "animations/sculptor.animation.json");
+        return Identifier.fromNamespaceAndPath(MMCommon.MODID, "sculptor");
     }
 
     @Override

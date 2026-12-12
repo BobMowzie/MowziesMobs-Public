@@ -27,12 +27,12 @@ public class ModelRockSling extends MowzieGeoModel<EntityRockSling> {
 
     @Override
     public Identifier getAnimationResource(EntityRockSling entity) {
-        return Identifier.fromNamespaceAndPath(MMCommon.MODID, "animations/rock_sling.animation.json");
+        return Identifier.fromNamespaceAndPath(MMCommon.MODID, "rock_sling");
     }
 
     @Override
     public Identifier getModelResource(EntityRockSling entity) {
-        return Identifier.fromNamespaceAndPath(MMCommon.MODID, "geo/rock_sling.geo.json");
+        return Identifier.fromNamespaceAndPath(MMCommon.MODID, "rock_sling");
 
     }
 

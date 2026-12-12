@@ -11,7 +11,7 @@ public class SolVisageModel extends GeoModel<ItemSolVisage> {
 
 	@Override
 	public Identifier getModelResource(GeoRenderState renderState) {
-		return Identifier.fromNamespaceAndPath(MMCommon.MODID, "geo/sol_visage.geo.json");
+		return Identifier.fromNamespaceAndPath(MMCommon.MODID, "sol_visage");
 	}
 
 	@Override
@@ -21,6 +21,6 @@ public class SolVisageModel extends GeoModel<ItemSolVisage> {
 
 	@Override
 	public Identifier getAnimationResource(ItemSolVisage animatable) {
-		return Identifier.fromNamespaceAndPath(MMCommon.MODID, "animations/sol_visage.animation.json");
+		return Identifier.fromNamespaceAndPath(MMCommon.MODID, "sol_visage");
 	}
 }

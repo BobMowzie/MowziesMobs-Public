@@ -19,12 +19,12 @@ public class ModelGeckoPlayerFirstPerson extends MowzieGeoModel<GeckoPlayer> {
 	
 	@Override
 	public Identifier getAnimationResource(GeckoPlayer animatable) {
-		return Identifier.fromNamespaceAndPath(MMCommon.MODID, "animations/animated_player_first_person.animation.json");
+		return Identifier.fromNamespaceAndPath(MMCommon.MODID, "animated_player_first_person");
 	}
 
 	@Override
 	public Identifier getModelResource(GeckoPlayer animatable) {
-		return Identifier.fromNamespaceAndPath(MMCommon.MODID, "geo/animated_player_first_person.geo.json");
+		return Identifier.fromNamespaceAndPath(MMCommon.MODID, "animated_player_first_person");
 	}
 
 	@Override

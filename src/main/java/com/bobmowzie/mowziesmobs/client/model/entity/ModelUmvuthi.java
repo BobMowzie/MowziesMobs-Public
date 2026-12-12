@@ -23,7 +23,7 @@ public class ModelUmvuthi extends MowzieGeoModel<EntityUmvuthi> {
 
     @Override
     public Identifier getModelResource(EntityUmvuthi object) {
-        return Identifier.fromNamespaceAndPath(MMCommon.MODID, "geo/umvuthi.geo.json");
+        return Identifier.fromNamespaceAndPath(MMCommon.MODID, "umvuthi");
     }
 
     @Override
@@ -33,7 +33,7 @@ public class ModelUmvuthi extends MowzieGeoModel<EntityUmvuthi> {
 
     @Override
     public Identifier getAnimationResource(EntityUmvuthi object) {
-        return Identifier.fromNamespaceAndPath(MMCommon.MODID, "animations/umvuthi.animation.json");
+        return Identifier.fromNamespaceAndPath(MMCommon.MODID, "umvuthi");
     }
 
     @Override

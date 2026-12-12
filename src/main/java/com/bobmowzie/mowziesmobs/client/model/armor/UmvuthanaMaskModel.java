@@ -13,7 +13,7 @@ public class UmvuthanaMaskModel extends GeoModel<ItemUmvuthanaMask> {
     private final Identifier texture;
 
     public UmvuthanaMaskModel(MaskType type) {
-        this.model = Identifier.fromNamespaceAndPath(MMCommon.MODID, "geo/mask_" + type.name + ".geo.json");
+        this.model = Identifier.fromNamespaceAndPath(MMCommon.MODID, "mask_" + type.name);
         this.texture = Identifier.fromNamespaceAndPath(MMCommon.MODID, "textures/item/umvuthana_mask_" + type.name + ".png");
     }
 
@@ -29,6 +29,6 @@ public class UmvuthanaMaskModel extends GeoModel<ItemUmvuthanaMask> {
 
     @Override
     public Identifier getAnimationResource(ItemUmvuthanaMask animatable) {
-        return Identifier.fromNamespaceAndPath(MMCommon.MODID, "animations/umvuthana_mask.animation.json");
+        return Identifier.fromNamespaceAndPath(MMCommon.MODID, "umvuthana_mask");
     }
 }

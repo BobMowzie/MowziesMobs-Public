@@ -6,9 +6,9 @@ import com.bobmowzie.mowziesmobs.server.entity.effects.geomancy.EntityEarthSpike
 import net.minecraft.resources.Identifier;
 
 public class ModelEarthSpike extends MowzieGeoModel<EntityEarthSpike> {
-    private static final Identifier MODEL = MMCommon.resource("geo/earth_spike.geo.json");
+    private static final Identifier MODEL = MMCommon.resource("earth_spike");
     private static final Identifier TEXTURE = MMCommon.resource("textures/entity/umvuthi.png");
-    private static final Identifier ANIMATION = MMCommon.resource("animations/earth_spike.animation.json");
+    private static final Identifier ANIMATION = MMCommon.resource("earth_spike");
 
     public ModelEarthSpike() {
         super();
