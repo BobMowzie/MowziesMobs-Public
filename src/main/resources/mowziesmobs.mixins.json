@@ -20,7 +20,6 @@
     "client.CameraMixin",
     "client.FirstPersonHandsAndItemsRendererInvoker",
     "client.FirstPersonHandsAndItemsRendererMixin",
-    "client.GeoModelMixin",
     "client.LivingEntityRendererMixin",
     "client.MinecraftMixin",
     "client.ModelMixin",

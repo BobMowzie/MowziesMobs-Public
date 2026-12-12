@@ -27,7 +27,7 @@ public abstract class BossHealthOverlayMixin {
     @Shadow @Final private Minecraft minecraft;
 
     @Shadow
-    protected abstract void extractBar(GuiGraphicsExtractor graphics, int x, int y, BossEvent event);
+    private void extractBar(GuiGraphicsExtractor graphics, int x, int y, BossEvent event) {}
 
     @Inject(method = "extractRenderState", at = @At("HEAD"), cancellable = true)
     private void mowziesMobs$extractWithEvents(GuiGraphicsExtractor graphics, CallbackInfo ci) {
