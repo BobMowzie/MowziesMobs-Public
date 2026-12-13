@@ -1,5 +1,9 @@
 package com.bobmowzie.mowziesmobs.server.entity.frostmaw;
 
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.entity.Entity;
@@ -12,6 +16,11 @@ import net.minecraft.world.phys.Vec3;
  * Created by BobMowzie on 7/20/2017.
  */
 public class EntityFrozenController extends Entity {
+
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        return false;
+    }
     public EntityFrozenController(EntityType<? extends EntityFrozenController> type, Level world) {
         super(type, world);
     }
@@ -24,7 +33,7 @@ public class EntityFrozenController extends Entity {
     @Override
     public void tick() {
         super.tick();
-        if (!level().isClientSide && tickCount >= 70 && !isVehicle()) discard() ;
+        if (!level().isClientSide() && tickCount >= 70 && !isVehicle()) discard() ;
 //        List<Entity> passengers = getPassengers();
 //        for (Entity passenger : passengers) {
 //            if (passenger instanceof LivingEntity) {
@@ -35,21 +44,19 @@ public class EntityFrozenController extends Entity {
     }
 
     @Override
-    protected void readAdditionalSaveData(CompoundTag compound) {
+    protected void readAdditionalSaveData(ValueInput compound) {
 
     }
 
     @Override
-    protected void addAdditionalSaveData(CompoundTag compound) {
+    protected void addAdditionalSaveData(ValueOutput compound) {
 
     }
 
-    @Override
     public boolean shouldRiderSit() {
         return false;
     }
 
-    @Override
     public boolean canRiderInteract() {
         return false;
     }
@@ -60,8 +67,8 @@ public class EntityFrozenController extends Entity {
     }
 
     @Override
-    public boolean canBeRiddenUnderFluidType(net.neoforged.neoforge.fluids.FluidType type, Entity rider) {
-        return true;
+    public boolean dismountsUnderwater() {
+        return false;
     }
 
     @Override
@@ -69,7 +76,7 @@ public class EntityFrozenController extends Entity {
         if (this.hasPassenger(passenger))
         {
             if (passenger instanceof Player) passenger.setPos(this.getX(), this.getY(), this.getZ());
-            else passenger.absMoveTo(this.getX(), this.getY(), this.getZ(), this.getYRot(), this.getXRot());
+            else passenger.absSnapTo(this.getX(), this.getY(), this.getZ(), this.getYRot(), this.getXRot());
         }
     }
 }

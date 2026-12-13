@@ -1,6 +1,7 @@
 {
 	"parent": "mowziesmobs:item/umvuthana_mask_frame",
 	"textures": {
-		"layer0": "mowziesmobs:item/umvuthana_mask_misery"
+		"layer0": "mowziesmobs:item/umvuthana_mask_misery",
+		"particle": "mowziesmobs:item/umvuthana_mask_misery"
 	}
 }

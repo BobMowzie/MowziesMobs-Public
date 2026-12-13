@@ -66,10 +66,10 @@ public class AnimationFWNStompAttackAI extends SimpleAnimationAI<EntityWroughtna
                             }
                             float applyKnockbackResistance = 0;
                             if (entity instanceof LivingEntity) {
-                                entity.hurt(entity.damageSources().mobAttack(this.entity), (factor * 5 + 1) * ConfigHandler.COMMON.MOBS.FERROUS_WROUGHTNAUT.combatConfig.attackMultiplier.get().floatValue());
+                                entity.hurtOrSimulate(entity.damageSources().mobAttack(this.entity), (factor * 5 + 1) * ConfigHandler.COMMON.MOBS.FERROUS_WROUGHTNAUT.combatConfig.attackMultiplier.get().floatValue());
                                 applyKnockbackResistance = (float) ((LivingEntity) entity).getAttribute(Attributes.KNOCKBACK_RESISTANCE).getValue();
                             }
-                            double magnitude = world.random.nextDouble() * 0.15 + 0.1;
+                            double magnitude = world.getRandom().nextDouble() * 0.15 + 0.1;
                             float x = 0, y = 0, z = 0;
                             x += vx * factor * magnitude * (1 - applyKnockbackResistance);
                             y += 0.1 * (1 - applyKnockbackResistance) + factor * 0.15 * (1 - applyKnockbackResistance);
@@ -80,14 +80,14 @@ public class AnimationFWNStompAttackAI extends SimpleAnimationAI<EntityWroughtna
                             }
                         }
                     }
-                    if (world.random.nextBoolean()) {
+                    if (world.getRandom().nextBoolean()) {
                         int hitX = Mth.floor(px);
                         int hitZ = Mth.floor(pz);
                         BlockPos pos = new BlockPos(hitX, hitY, hitZ);
-                        BlockPos abovePos = new BlockPos(pos).above();
+                        BlockPos abovePos = pos.above();
                         BlockState block = world.getBlockState(pos);
                         BlockState blockAbove = world.getBlockState(abovePos);
-                        if (!block.isAir() && block.isRedstoneConductor(world, pos) && !block.hasBlockEntity() && !blockAbove.blocksMotion()) {
+                        if (!block.isAir() && block.isRedstoneConductor(world, pos) && !block.hasBlockEntity() && !blockAbove.isSolid()) {
                             EntityFallingBlock fallingBlock = new EntityFallingBlock(EntityHandler.FALLING_BLOCK.get(), world, block, (float) (0.4 + factor * 0.2));
                             fallingBlock.setPos(hitX + 0.5, hitY + 1, hitZ + 0.5);
                             world.addFreshEntity(fallingBlock);

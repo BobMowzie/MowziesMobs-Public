@@ -6,12 +6,12 @@ import com.bobmowzie.mowziesmobs.client.model.tools.geckolib.MowzieGeoModel;
 import com.bobmowzie.mowziesmobs.client.render.entity.RenderUmvuthi;
 import com.bobmowzie.mowziesmobs.server.entity.umvuthana.EntityUmvuthi;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import org.apache.commons.lang3.tuple.Triple;
-import software.bernie.geckolib.animation.AnimationState;
-import software.bernie.geckolib.constant.DataTickets;
-import software.bernie.geckolib.model.data.EntityModelData;
+import com.bobmowzie.mowziesmobs.client.model.tools.geckolib.MowzieAnimationState;
+import com.bobmowzie.mowziesmobs.client.model.tools.geckolib.MowzieDataTickets;
+import com.bobmowzie.mowziesmobs.client.model.tools.geckolib.EntityModelData;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -22,28 +22,28 @@ public class ModelUmvuthi extends MowzieGeoModel<EntityUmvuthi> {
     }
 
     @Override
-    public ResourceLocation getModelResource(EntityUmvuthi object) {
-        return ResourceLocation.fromNamespaceAndPath(MMCommon.MODID, "geo/umvuthi.geo.json");
+    public Identifier getModelResource(EntityUmvuthi object) {
+        return Identifier.fromNamespaceAndPath(MMCommon.MODID, "umvuthi");
     }
 
     @Override
-    public ResourceLocation getTextureResource(EntityUmvuthi object) {
+    public Identifier getTextureResource(EntityUmvuthi object) {
         return RenderUmvuthi.TEXTURE;
     }
 
     @Override
-    public ResourceLocation getAnimationResource(EntityUmvuthi object) {
-        return ResourceLocation.fromNamespaceAndPath(MMCommon.MODID, "animations/umvuthi.animation.json");
+    public Identifier getAnimationResource(EntityUmvuthi object) {
+        return Identifier.fromNamespaceAndPath(MMCommon.MODID, "umvuthi");
     }
 
     @Override
-    public void setCustomAnimations(EntityUmvuthi entity, long instanceId, AnimationState<EntityUmvuthi> animationState) {
-        float frame = entity.frame + animationState.getPartialTick();
+    public void setCustomAnimations(EntityUmvuthi entity, long instanceId, MowzieAnimationState<EntityUmvuthi> animationState) {
+        float frame = entity.frame + animationState.renderState().getPartialTick();
 
         MowzieGeoBone rightThigh = getMowzieBone("rightThigh");
         MowzieGeoBone leftThigh = getMowzieBone("leftThigh");
 
-        float liftLegs = entity.legsUp.getAnimationProgressSinSqrt(animationState.getPartialTick());
+        float liftLegs = entity.legsUp.getAnimationProgressSinSqrt(animationState.renderState().getPartialTick());
         leftThigh.addRotX(1f * liftLegs);
         rightThigh.addRotX(1f * liftLegs);
         leftThigh.addRotZ(1.5f * liftLegs);
@@ -57,7 +57,7 @@ public class ModelUmvuthi extends MowzieGeoModel<EntityUmvuthi> {
             MowzieGeoBone head = getMowzieBone("head");
             MowzieGeoBone[] lookPieces = new MowzieGeoBone[] { neck1, neck2, head };
 
-            EntityModelData entityData = animationState.getData(DataTickets.ENTITY_MODEL_DATA);
+            EntityModelData entityData = animationState.getData(MowzieDataTickets.ENTITY_MODEL_DATA);
             float headYaw = Mth.wrapDegrees(entityData.netHeadYaw());
             float headPitch = Mth.wrapDegrees(entityData.headPitch());
             float maxYaw = 140f;

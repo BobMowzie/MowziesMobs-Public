@@ -1,5 +1,10 @@
 package com.bobmowzie.mowziesmobs.server.entity.effects;
 
+import net.minecraft.world.damagesource.DamageSource;
+import com.bobmowzie.mowziesmobs.platform.MMDataSerializers;
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import com.bobmowzie.mowziesmobs.server.entity.ILinkedEntity;
 import com.bobmowzie.mowziesmobs.server.message.MessageLinkEntities;
 import net.minecraft.nbt.CompoundTag;
@@ -20,8 +25,7 @@ import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.fluids.FluidType;
-import net.neoforged.neoforge.network.PacketDistributor;
+import com.bobmowzie.mowziesmobs.platform.network.PacketDistributor;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
@@ -32,9 +36,14 @@ import java.util.UUID;
  * Created by BobMowzie on 9/2/2018.
  */
 public abstract class EntityMagicEffect extends Entity implements ILinkedEntity {
+
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        return false;
+    }
     private LivingEntity cachedCaster;
     protected boolean hasSyncedCaster = false;
-    private static final EntityDataAccessor<Optional<UUID>> CASTER = SynchedEntityData.defineId(EntityMagicEffect.class, EntityDataSerializers.OPTIONAL_UUID);
+    private static final EntityDataAccessor<Optional<UUID>> CASTER = SynchedEntityData.defineId(EntityMagicEffect.class, MMDataSerializers.OPTIONAL_UUID);
 
     public EntityMagicEffect(EntityType<? extends EntityMagicEffect> type, Level worldIn) {
         super(type, worldIn);
@@ -42,14 +51,14 @@ public abstract class EntityMagicEffect extends Entity implements ILinkedEntity 
 
     public EntityMagicEffect(EntityType<? extends EntityMagicEffect> type, Level world, LivingEntity caster) {
         super(type, world);
-        if (!world.isClientSide && caster != null) {
+        if (!world.isClientSide() && caster != null) {
             this.setCasterID(caster.getUUID());
         }
     }
 
     @Override
     public PushReaction getPistonPushReaction() {
-        return PushReaction.IGNORE;
+        return PushReaction.IGNORE_ENTITY;
     }
 
     @Override
@@ -90,26 +99,13 @@ public abstract class EntityMagicEffect extends Entity implements ILinkedEntity 
     }
 
     @Override
-    public boolean isPushedByFluid(FluidType type) {
+    public boolean isPushedByFluid() {
         return false;
     }
 
     @Override
     public void tick() {
         super.tick();
-    }
-
-    @Override
-    public void onAddedToLevel() {
-        super.onAddedToLevel();
-//        if (!level().isClientSide() && getCasterID().isPresent() && cachedCaster == null) {
-//            Entity casterEntity = ((ServerLevel)this.level()).getEntity(getCasterID().get());
-//            if (casterEntity instanceof LivingEntity) {
-//                cachedCaster = (LivingEntity) casterEntity;
-//                MowziesMobs.NETWORK.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> this), new MessageLinkEntities(this, cachedCaster));
-//            }
-//            hasSyncedCaster = true;
-//        }
     }
 
     @Override
@@ -120,14 +116,14 @@ public abstract class EntityMagicEffect extends Entity implements ILinkedEntity 
     }
 
     @Override
-    protected void readAdditionalSaveData(CompoundTag compound) {
-        setCasterID(compound.getUUID("caster"));
+    protected void readAdditionalSaveData(ValueInput compound) {
+        setCasterID(compound.read("caster", UUIDUtil.CODEC).orElse(null));
     }
 
     @Override
-    protected void addAdditionalSaveData(CompoundTag compound) {
+    protected void addAdditionalSaveData(ValueOutput compound) {
         if (getCasterID().isPresent()) {
-            compound.putUUID("caster", getCasterID().get());
+            compound.store("caster", UUIDUtil.CODEC, getCasterID().get());
         }
     }
 

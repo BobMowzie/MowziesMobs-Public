@@ -38,17 +38,17 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemCooldowns;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.common.util.INBTSerializable;
-import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
-import net.neoforged.neoforge.event.tick.PlayerTickEvent;
-import net.neoforged.neoforge.network.PacketDistributor;
-import net.neoforged.neoforge.registries.DeferredHolder;
+import com.bobmowzie.mowziesmobs.platform.NbtSerializable;
+import com.bobmowzie.mowziesmobs.platform.event.EntityJoinLevelEvent;
+import com.bobmowzie.mowziesmobs.platform.event.PlayerTickEvent;
+import com.bobmowzie.mowziesmobs.platform.network.PacketDistributor;
+import com.bobmowzie.mowziesmobs.platform.DeferredHolder;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public class PlayerData implements INBTSerializable<CompoundTag> {
+public class PlayerData implements NbtSerializable {
     public boolean verticalSwing = false;
     public int untilSunstrike = 0;
     public int untilAxeSwing = 0;
@@ -270,10 +270,10 @@ public class PlayerData implements INBTSerializable<CompoundTag> {
 
         Ability<?> iceBreathAbility = AbilityHandler.INSTANCE.getAbility(player, AbilityHandler.ICE_BREATH_ABILITY);
         if (iceBreathAbility != null && !iceBreathAbility.isUsing()) {
-            for (ItemStack stack : player.getInventory().items) {
+            for (ItemStack stack : player.getInventory().getNonEquipmentItems()) {
                 restoreIceCrystalStack(player, stack);
             }
-            for (ItemStack stack : player.getInventory().offhand) {
+            for (ItemStack stack : List.of(player.getOffhandItem())) {
                 restoreIceCrystalStack(player, stack);
             }
         }
@@ -409,10 +409,10 @@ public class PlayerData implements INBTSerializable<CompoundTag> {
             if (iceBreathAbility != null && iceBreathAbility.isUsing()) {
                 InteractionHand handIn = player.getUsedItemHand();
                 if (stack.getDamageValue() + 5 < stack.getMaxDamage()) {
-                    stack.hurtAndBreak(5, player, LivingEntity.getSlotForHand(handIn));
+                    stack.hurtAndBreak(5, player, handIn.asEquipmentSlot());
                 } else {
                     if (ConfigHandler.COMMON.TOOLS_AND_ABILITIES.ICE_CRYSTAL.breakable.get()) {
-                        stack.hurtAndBreak(5, player, LivingEntity.getSlotForHand(handIn));
+                        stack.hurtAndBreak(5, player, handIn.asEquipmentSlot());
                     }
                     iceBreathAbility.end();
                 }
@@ -428,7 +428,7 @@ public class PlayerData implements INBTSerializable<CompoundTag> {
         for (int l = 0; l <= 4; ++l) {
             for (int i1 = 0; i1 <= 4; ++i1) {
                 if ((l < 1 || i1 < 1 || l > 3 || i1 > 3) && umvuthana.isTeleportFriendlyBlock(x, z, y, l, i1)) {
-                    umvuthana.moveTo((float) (x + l) + 0.5F, y, (float) (z + i1) + 0.5F, umvuthana.getYRot(), umvuthana.getXRot());
+                    umvuthana.snapTo((float) (x + l) + 0.5F, y, (float) (z + i1) + 0.5F, umvuthana.getYRot(), umvuthana.getXRot());
                     umvuthana.getNavigation().stop();
                     return;
                 }
@@ -470,7 +470,7 @@ public class PlayerData implements INBTSerializable<CompoundTag> {
     }
 
     public void setPawCooldownsForNBT(Player player) {
-        ItemCooldowns.CooldownInstance cooldownInstance = player.getCooldowns().cooldowns.get(ItemHandler.ELOKOSA_PAW_FULL.get());
+        ItemCooldowns.CooldownInstance cooldownInstance = player.getCooldowns().cooldowns.get(player.getCooldowns().getCooldownGroup(ItemHandler.ELOKOSA_PAW_FULL.get().getDefaultInstance()));
         if (cooldownInstance != null) {
             pawCooldownRemainingToSave = cooldownInstance.endTime - player.tickCount;
         }
@@ -482,16 +482,16 @@ public class PlayerData implements INBTSerializable<CompoundTag> {
             for (DeferredHolder<Item, ItemElokosaPaw> item : ItemHandler.ELOKOSA_PAWS) {
                 int startTime = -(cooldown - pawCooldownRemainingToLoad);
                 int endTime = pawCooldownRemainingToLoad;
-                player.getCooldowns().cooldowns.put(item.get(), new ItemCooldowns.CooldownInstance(startTime, endTime));
+                player.getCooldowns().cooldowns.put(player.getCooldowns().getCooldownGroup(item.get().getDefaultInstance()), new ItemCooldowns.CooldownInstance(startTime, endTime));
                 if (player instanceof ServerPlayer serverPlayer) {
-                    serverPlayer.connection.send(new MessageAddInProgressCooldown(item.get(), startTime, endTime));
+                    PacketDistributor.sendToPlayer(serverPlayer, new MessageAddInProgressCooldown(item.get(), startTime, endTime));
                 }
             }
         }
     }
 
     @Override
-    public CompoundTag serializeNBT(@NotNull HolderLookup.Provider lookup) {
+    public CompoundTag serializeNBT() {
         CompoundTag compound = new CompoundTag();
         compound.putInt("untilSunstrike", untilSunstrike);
         compound.putInt("untilAxeSwing", untilAxeSwing);
@@ -502,11 +502,11 @@ public class PlayerData implements INBTSerializable<CompoundTag> {
     }
 
     @Override
-    public void deserializeNBT(@NotNull HolderLookup.Provider lookup, CompoundTag compound) {
-        untilSunstrike = compound.getInt("untilSunstrike");
-        untilAxeSwing = compound.getInt("untilAxeSwing");
-        prevTime = compound.getInt("prevTime");
-        time = compound.getInt("time");
-        pawCooldownRemainingToLoad = compound.getInt("pawCooldownRemaining");
+    public void deserializeNBT(CompoundTag compound) {
+        untilSunstrike = compound.getIntOr("untilSunstrike", 0);
+        untilAxeSwing = compound.getIntOr("untilAxeSwing", 0);
+        prevTime = compound.getIntOr("prevTime", 0);
+        time = compound.getIntOr("time", 0);
+        pawCooldownRemainingToLoad = compound.getIntOr("pawCooldownRemaining", 0);
     }
 }

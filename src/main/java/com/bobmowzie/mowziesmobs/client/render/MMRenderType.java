@@ -1,73 +1,91 @@
 package com.bobmowzie.mowziesmobs.client.render;
 
-import com.mojang.blaze3d.platform.GlStateManager;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.Tesselator;
-import com.mojang.blaze3d.vertex.VertexFormat;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.particle.ParticleRenderType;
-import net.minecraft.client.renderer.RenderStateShard;
-import net.minecraft.client.renderer.RenderType;
+import com.bobmowzie.mowziesmobs.MMCommon;
+import com.mojang.renderpearl.api.pipeline.BlendFunction;
+import com.mojang.renderpearl.api.pipeline.ColorTargetState;
+import com.mojang.renderpearl.api.pipeline.CompareOp;
+import com.mojang.renderpearl.api.pipeline.DepthStencilState;
+import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import net.minecraft.client.particle.SingleQuadParticle;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.rendertype.LayeringTransform;
+import net.minecraft.client.renderer.rendertype.RenderSetup;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.TextureTransform;
 import net.minecraft.client.renderer.texture.TextureAtlas;
-import net.minecraft.client.renderer.texture.TextureManager;
-import net.minecraft.resources.ResourceLocation;
-import org.jetbrains.annotations.NotNull;
+import net.minecraft.resources.Identifier;
 
-public abstract class MMRenderType extends RenderType {
-    public MMRenderType(String nameIn, VertexFormat formatIn, VertexFormat.Mode drawModeIn, int bufferSizeIn, boolean useDelegateIn, boolean needsSortingIn, Runnable setupTaskIn, Runnable clearTaskIn) {
-        super(nameIn, formatIn, drawModeIn, bufferSizeIn, useDelegateIn, needsSortingIn, setupTaskIn, clearTaskIn);
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+
+public final class MMRenderType {
+    // 26.x depth is reversed: "closer" passes GREATER_THAN_OR_EQUAL.
+    private static final DepthStencilState DEPTH_TEST_NO_WRITE = new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false);
+    private static final DepthStencilState NO_DEPTH_TEST = new DepthStencilState(CompareOp.ALWAYS_PASS, false);
+
+    private static final RenderPipeline GLOW_EFFECT = RenderPipeline.builder(RenderPipelines.BEACON_BEAM_SNIPPET)
+            .withLocation(MMCommon.resource("pipeline/glow_effect"))
+            .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
+            .withDepthStencilState(DEPTH_TEST_NO_WRITE)
+            .withCull(false)
+            .build();
+
+    private static final RenderPipeline SOLAR_FLARE = RenderPipeline.builder(RenderPipelines.BEACON_BEAM_SNIPPET)
+            .withLocation(MMCommon.resource("pipeline/solar_flare"))
+            .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
+            .withDepthStencilState(NO_DEPTH_TEST)
+            .withCull(false)
+            .build();
+
+    private static final RenderPipeline HIGHLIGHT = RenderPipeline.builder(RenderPipelines.ENERGY_SWIRL_SNIPPET)
+            .withLocation(MMCommon.resource("pipeline/highlight"))
+            .withColorTargetState(new ColorTargetState(BlendFunction.ADDITIVE))
+            .withDepthStencilState(DEPTH_TEST_NO_WRITE)
+            .build();
+
+    private MMRenderType() {
     }
 
-    public static RenderType getGlowingEffect(ResourceLocation locationIn) {
-        RenderStateShard.TextureStateShard shard = new RenderStateShard.TextureStateShard(locationIn, false, false);
-        RenderType.CompositeState rendertype$state = RenderType.CompositeState.builder().setTextureState(shard).setShaderState(RENDERTYPE_BEACON_BEAM_SHADER).setTransparencyState(TRANSLUCENT_TRANSPARENCY).setCullState(NO_CULL).setOverlayState(OVERLAY).setWriteMaskState(COLOR_WRITE).createCompositeState(false);
-        return create("glow_effect", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 256, true, true, rendertype$state);
+    public static RenderType getGlowingEffect(Identifier locationIn) {
+        return RenderType.create("glow_effect", RenderSetup.builder(GLOW_EFFECT).withTexture("Sampler0", locationIn).useOverlay().sortOnUpload().createRenderSetup());
     }
 
-    public static RenderType getSolarFlare(ResourceLocation locationIn) {
-        RenderStateShard.TextureStateShard shard = new RenderStateShard.TextureStateShard(locationIn, false, false);
-        RenderType.CompositeState rendertype$state = RenderType.CompositeState.builder().setTextureState(shard).setShaderState(RENDERTYPE_BEACON_BEAM_SHADER).setTransparencyState(TRANSLUCENT_TRANSPARENCY).setDepthTestState(NO_DEPTH_TEST).setCullState(NO_CULL).setOverlayState(NO_OVERLAY).setWriteMaskState(COLOR_WRITE).createCompositeState(false);
-        return create("solar_flare", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 256, true, false, rendertype$state);
+    public static RenderType getSolarFlare(Identifier locationIn) {
+        return RenderType.create("solar_flare", RenderSetup.builder(SOLAR_FLARE).withTexture("Sampler0", locationIn).createRenderSetup());
     }
 
-    public static ParticleRenderType PARTICLE_SHEET_TRANSLUCENT_NO_DEPTH = new ParticleRenderType() {
-        public BufferBuilder begin(@NotNull Tesselator tesselator, @NotNull TextureManager manager) {
-            Minecraft.getInstance().gameRenderer.lightTexture().turnOnLightLayer();
-            RenderSystem.enableDepthTest();
-            RenderSystem.depthMask(false);
-            RenderSystem.disableCull();
-            RenderSystem.setShaderTexture(0, TextureAtlas.LOCATION_PARTICLES);
-            RenderSystem.enableBlend();
-            RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
-//            RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
-            return tesselator.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.PARTICLE);
-        }
+    public static RenderType highlight(Identifier resourceLocation, float x, float y) {
+        return RenderType.create("highlight", RenderSetup.builder(HIGHLIGHT).withTexture("Sampler0", resourceLocation)
+                .setTextureTransform(new TextureTransform.OffsetTextureTransform(x, y)).useLightmap().sortOnUpload()
+                .setLayeringTransform(LayeringTransform.VIEW_OFFSET_Z_LAYERING).createRenderSetup());
+    }
 
-        public String toString() {
-            return "PARTICLE_SHEET_TRANSLUCENT_NO_DEPTH";
-        }
-    };
+    private static final RenderPipeline PARTICLE_NO_DEPTH_WRITE = RenderPipeline.builder(RenderPipelines.PARTICLE_SNIPPET)
+            .withLocation(MMCommon.resource("pipeline/particle_no_depth_write"))
+            .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
+            .withDepthStencilState(DEPTH_TEST_NO_WRITE)
+            .withCull(false)
+            .build();
 
-    public static ParticleRenderType TERRAIN_SHEET_NO_CULL = new ParticleRenderType() {
-        @Override
-        public BufferBuilder begin(Tesselator tesselator, TextureManager manager) {
-            RenderSystem.enableBlend();
-            RenderSystem.defaultBlendFunc();
-            RenderSystem.depthMask(true);
-            RenderSystem.disableCull();
-            RenderSystem.setShaderTexture(0, TextureAtlas.LOCATION_BLOCKS);
-            return tesselator.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.PARTICLE);
-        }
+    private static final RenderPipeline TERRAIN_PARTICLE_NO_CULL = RenderPipeline.builder(RenderPipelines.PARTICLE_SNIPPET)
+            .withLocation(MMCommon.resource("pipeline/terrain_particle_no_cull"))
+            .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
+            .withCull(false)
+            .build();
 
-        @Override
-        public String toString() {
-            return "TERRAIN_SHEET_NO_CULL";
-        }
-    };
+    // Vanilla throws for a translucent layer without OIT pipelines when OIT is on; there the vanilla particle ones apply.
+    public static final SingleQuadParticle.Layer PARTICLE_SHEET_TRANSLUCENT_NO_DEPTH = new SingleQuadParticle.Layer(true, TextureAtlas.LOCATION_PARTICLES, PARTICLE_NO_DEPTH_WRITE, RenderPipelines.OIT_PARTICLE);
+    public static final SingleQuadParticle.Layer TERRAIN_SHEET_NO_CULL = new SingleQuadParticle.Layer(true, TextureAtlas.LOCATION_BLOCKS, TERRAIN_PARTICLE_NO_CULL, RenderPipelines.OIT_PARTICLE);
 
-    public static RenderType highlight(ResourceLocation resourceLocation, float x, float y) {
-        return create("highlight", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 256, false, true, RenderType.CompositeState.builder().setShaderState(RENDERTYPE_ENERGY_SWIRL_SHADER).setTextureState(new RenderStateShard.TextureStateShard(resourceLocation, false, false)).setTexturingState(new RenderStateShard.OffsetTexturingStateShard(x, y)).setTransparencyState(ADDITIVE_TRANSPARENCY).setWriteMaskState(COLOR_WRITE).setLightmapState(LIGHTMAP).setLayeringState(POLYGON_OFFSET_LAYERING).createCompositeState(false));
+    private static final Map<SingleQuadParticle.Layer, RenderType> PARTICLE_LAYER_TYPES = new ConcurrentHashMap<>();
+
+    /** Render type drawing {@code layer}'s pipeline and atlas, for particles that build their own vertices. */
+    public static RenderType particleLayer(SingleQuadParticle.Layer layer) {
+        return PARTICLE_LAYER_TYPES.computeIfAbsent(layer, l -> {
+            RenderSetup.RenderSetupBuilder setup = RenderSetup.builder(l.pipeline()).withTexture("Sampler0", l.textureAtlasLocation()).useLightmap();
+            if (l.oitPipelineSet() != null) setup.setOitPipelines(l.oitPipelineSet());
+            if (l.translucent()) setup.sortOnUpload();
+            return RenderType.create("mm_particle", setup.createRenderSetup());
+        });
     }
 }

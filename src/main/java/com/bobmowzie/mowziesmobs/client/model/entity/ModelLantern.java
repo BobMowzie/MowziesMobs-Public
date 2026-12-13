@@ -160,7 +160,7 @@ public class ModelLantern<T extends EntityLantern> extends MowzieEntityModel<T> 
     }
 
     @Override
-    public void renderToBuffer(PoseStack matrixStackIn, VertexConsumer bufferIn, int packedLightIn, int packedOverlayIn, int color) {
+    public void renderModel(PoseStack matrixStackIn, VertexConsumer bufferIn, int packedLightIn, int packedOverlayIn, int color) {
         this.bubbles.render(matrixStackIn, bufferIn, packedLightIn, packedOverlayIn, color);
         this.center.render(matrixStackIn, bufferIn, packedLightIn, packedOverlayIn, color);
         this.body.render(matrixStackIn, bufferIn, packedLightIn, packedOverlayIn, color);

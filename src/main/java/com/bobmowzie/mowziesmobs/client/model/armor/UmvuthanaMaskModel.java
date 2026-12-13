@@ -1,30 +1,34 @@
 package com.bobmowzie.mowziesmobs.client.model.armor;
 
 import com.bobmowzie.mowziesmobs.MMCommon;
+import com.bobmowzie.mowziesmobs.server.entity.umvuthana.MaskType;
 import com.bobmowzie.mowziesmobs.server.item.ItemUmvuthanaMask;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.resources.ResourceLocation;
-import software.bernie.geckolib.model.GeoModel;
+import com.geckolib.model.GeoModel;
+import com.geckolib.renderer.base.GeoRenderState;
+import net.minecraft.resources.Identifier;
 
+/** One per mask type: GeckoLib 5 models only see the render state, not the item. */
 public class UmvuthanaMaskModel extends GeoModel<ItemUmvuthanaMask> {
+    private final Identifier model;
+    private final Identifier texture;
 
-    @Override
-    public ResourceLocation getModelResource(ItemUmvuthanaMask object) {
-        return ResourceLocation.fromNamespaceAndPath(MMCommon.MODID, "geo/mask_" + object.getMaskType().name + ".geo.json");
+    public UmvuthanaMaskModel(MaskType type) {
+        this.model = Identifier.fromNamespaceAndPath(MMCommon.MODID, "mask_" + type.name);
+        this.texture = Identifier.fromNamespaceAndPath(MMCommon.MODID, "textures/item/umvuthana_mask_" + type.name + ".png");
     }
 
     @Override
-    public ResourceLocation getTextureResource(ItemUmvuthanaMask object) {
-        return ResourceLocation.fromNamespaceAndPath(MMCommon.MODID, "textures/item/umvuthana_mask_" + object.getMaskType().name + ".png");
+    public Identifier getModelResource(GeoRenderState renderState) {
+        return model;
     }
 
     @Override
-    public ResourceLocation getAnimationResource(ItemUmvuthanaMask animatable) {
-        return ResourceLocation.fromNamespaceAndPath(MMCommon.MODID, "animations/umvuthana_mask.animation.json");
+    public Identifier getTextureResource(GeoRenderState renderState) {
+        return texture;
     }
 
     @Override
-    public RenderType getRenderType(ItemUmvuthanaMask animatable, ResourceLocation texture) {
-        return RenderType.entityCutoutNoCull(texture);
+    public Identifier getAnimationResource(ItemUmvuthanaMask animatable) {
+        return Identifier.fromNamespaceAndPath(MMCommon.MODID, "umvuthana_mask");
     }
 }

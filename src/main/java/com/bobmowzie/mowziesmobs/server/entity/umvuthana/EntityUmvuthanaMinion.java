@@ -1,5 +1,10 @@
 package com.bobmowzie.mowziesmobs.server.entity.umvuthana;
 
+import net.minecraft.world.entity.EquipmentSlot;
+import com.bobmowzie.mowziesmobs.platform.MMDataSerializers;
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import com.bobmowzie.mowziesmobs.MMCommon;
 import com.bobmowzie.mowziesmobs.server.ai.EntityAIUmvuthanaTrade;
 import com.bobmowzie.mowziesmobs.server.ai.EntityAIUmvuthanaTradeLook;
@@ -23,9 +28,9 @@ import net.minecraft.world.*;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.goal.MoveTowardsRestrictionGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
-import net.minecraft.world.entity.monster.AbstractSkeleton;
+import net.minecraft.world.entity.monster.skeleton.AbstractSkeleton;
 import net.minecraft.world.entity.monster.Enemy;
-import net.minecraft.world.entity.monster.Zombie;
+import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -35,7 +40,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nullable;
+import org.jetbrains.annotations.Nullable;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -65,9 +70,9 @@ public class EntityUmvuthanaMinion extends EntityUmvuthana implements LeaderSuns
         .addTrade(Items.BONE, 2, Items.GOLD_NUGGET, 2, 1)
         .build();
 
-    private static final EntityDataAccessor<Optional<Trade>> TRADE = SynchedEntityData.defineId(EntityUmvuthanaMinion.class, EntityHandler.OPTIONAL_TRADE.value());
+    private static final EntityDataAccessor<Optional<Trade>> TRADE = SynchedEntityData.defineId(EntityUmvuthanaMinion.class, EntityHandler.OPTIONAL_TRADE);
     //    private static final DataParameter<Integer> NUM_SALES = EntityDataManager.createKey(EntityBarakoaya.class, DataSerializers.VARINT);
-    private static final EntityDataAccessor<Optional<UUID>> MISBEHAVED_PLAYER = SynchedEntityData.defineId(EntityUmvuthanaMinion.class, EntityDataSerializers.OPTIONAL_UUID);
+    private static final EntityDataAccessor<Optional<UUID>> MISBEHAVED_PLAYER = SynchedEntityData.defineId(EntityUmvuthanaMinion.class, MMDataSerializers.OPTIONAL_UUID);
     private static final EntityDataAccessor<Boolean> IS_TRADING = SynchedEntityData.defineId(EntityUmvuthanaMinion.class, EntityDataSerializers.BOOLEAN);
 
     //TODO: Sale limits. After X sales, go out of stock and change trade.
@@ -102,10 +107,10 @@ public class EntityUmvuthanaMinion extends EntityUmvuthana implements LeaderSuns
     @Override
     protected void registerTargetGoals() {
         targetSelector.addGoal(3, new UmvuthanaHurtByTargetAI(this, true));
-        this.targetSelector.addGoal(4, new NearestAttackableTargetGoal<Player>(this, Player.class, 0, true, true, target -> {
+        this.targetSelector.addGoal(4, new NearestAttackableTargetGoal<Player>(this, Player.class, 0, true, true, (target, level) -> {
             if (target instanceof Player) {
                 if (this.level().getDifficulty() == Difficulty.PEACEFUL) return false;
-                ItemStack headArmorStack = ((Player) target).getInventory().armor.get(3);
+                ItemStack headArmorStack = ((Player) target).getItemBySlot(EquipmentSlot.HEAD);
                 return !(headArmorStack.getItem() instanceof UmvuthanaMask) || target == getMisbehavedPlayer();
             }
             return true;
@@ -189,7 +194,7 @@ public class EntityUmvuthanaMinion extends EntityUmvuthana implements LeaderSuns
     public void openGUI(Player playerEntity) {
         setCustomer(playerEntity);
         MMCommon.PROXY.setReferencedMob(this);
-        if (!this.level().isClientSide && getTarget() == null && isAlive()) {
+        if (!this.level().isClientSide() && getTarget() == null && isAlive()) {
             playerEntity.openMenu(new MenuProvider() {
                 @Override
                 public AbstractContainerMenu createMenu(int id, Inventory playerInventory, Player player) {
@@ -208,7 +213,7 @@ public class EntityUmvuthanaMinion extends EntityUmvuthana implements LeaderSuns
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
         if (canTradeWith(player) && getTarget() == null && isAlive()) {
             openGUI(player);
-            return InteractionResult.sidedSuccess(this.level().isClientSide);
+            return InteractionResult.SUCCESS;
         }
         return InteractionResult.PASS;
     }
@@ -223,9 +228,9 @@ public class EntityUmvuthanaMinion extends EntityUmvuthana implements LeaderSuns
 
     @Nullable
     @Override
-    public SpawnGroupData finalizeSpawn(ServerLevelAccessor world, DifficultyInstance difficulty, MobSpawnType reason, @Nullable SpawnGroupData livingData) {
+    public SpawnGroupData finalizeSpawn(ServerLevelAccessor world, DifficultyInstance difficulty, EntitySpawnReason reason, @Nullable SpawnGroupData livingData) {
         tradeStore = DEFAULT;
-        if (reason == MobSpawnType.COMMAND) restrictTo(blockPosition(), 25);
+        if (reason == EntitySpawnReason.COMMAND) setHomeTo(blockPosition(), 25);
         return super.finalizeSpawn(world, difficulty, reason, livingData);
     }
 
@@ -235,40 +240,40 @@ public class EntityUmvuthanaMinion extends EntityUmvuthana implements LeaderSuns
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag compound) {
+    public void addAdditionalSaveData(ValueOutput compound) {
         super.addAdditionalSaveData(compound);
-        compound.put("tradeStore", tradeStore.serialize(registryAccess()));
+        compound.store("tradeStore", CompoundTag.CODEC, tradeStore.serialize(registryAccess()));
         if (isOfferingTrade()) {
-            compound.put("offeringTrade", getOfferingTrade().serialize(registryAccess()));
+            compound.store("offeringTrade", CompoundTag.CODEC, getOfferingTrade().serialize(registryAccess()));
         }
         compound.putInt("timeOffering", timeOffering);
-        compound.putInt("HomePosX", this.getRestrictCenter().getX());
-        compound.putInt("HomePosY", this.getRestrictCenter().getY());
-        compound.putInt("HomePosZ", this.getRestrictCenter().getZ());
-        compound.putInt("HomeDist", (int) this.getRestrictRadius());
+        compound.putInt("HomePosX", this.getHomePosition().getX());
+        compound.putInt("HomePosY", this.getHomePosition().getY());
+        compound.putInt("HomePosZ", this.getHomePosition().getZ());
+        compound.putInt("HomeDist", (int) this.getHomeRadius());
         if (this.getMisbehavedPlayerId() != null) {
-            compound.putUUID("MisbehavedPlayer", this.getMisbehavedPlayerId());
+            compound.store("MisbehavedPlayer", UUIDUtil.CODEC, this.getMisbehavedPlayerId());
         }
 //        compound.setInteger("numSales", getNumSales());
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag compound) {
+    public void readAdditionalSaveData(ValueInput compound) {
         super.readAdditionalSaveData(compound);
-        tradeStore = TradeStore.deserialize(registryAccess(), compound.getCompound("tradeStore"));
-        setOfferingTrade(Trade.deserialize(registryAccess(), compound.getCompound("offeringTrade")));
-        timeOffering = compound.getInt("timeOffering");
-        int i = compound.getInt("HomePosX");
-        int j = compound.getInt("HomePosY");
-        int k = compound.getInt("HomePosZ");
-        int dist = compound.getInt("HomeDist");
-        this.restrictTo(new BlockPos(i, j, k), dist);
+        tradeStore = TradeStore.deserialize(registryAccess(), compound.read("tradeStore", CompoundTag.CODEC).orElseGet(CompoundTag::new));
+        setOfferingTrade(Trade.deserialize(registryAccess(), compound.read("offeringTrade", CompoundTag.CODEC).orElseGet(CompoundTag::new)));
+        timeOffering = compound.getIntOr("timeOffering", 0);
+        int i = compound.getIntOr("HomePosX", 0);
+        int j = compound.getIntOr("HomePosY", 0);
+        int k = compound.getIntOr("HomePosZ", 0);
+        int dist = compound.getIntOr("HomeDist", 0);
+        this.setHomeTo(new BlockPos(i, j, k), dist);
         UUID uuid;
-        if (compound.hasUUID("MisbehavedPlayer")) {
-            uuid = compound.getUUID("MisbehavedPlayer");
+        if (compound.read("MisbehavedPlayer", UUIDUtil.CODEC).isPresent()) {
+            uuid = compound.read("MisbehavedPlayer", UUIDUtil.CODEC).orElse(null);
         } else {
-            String s = compound.getString("MisbehavedPlayer");
-            uuid = OldUsersConverter.convertMobOwnerIfNecessary(this.getServer(), s);
+            String s = compound.getStringOr("MisbehavedPlayer", "");
+            uuid = OldUsersConverter.convertMobOwnerIfNecessary(this.level().getServer(), s);
         }
 
         if (uuid != null) {

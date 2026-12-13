@@ -3,36 +3,28 @@ package com.bobmowzie.mowziesmobs.client.render.entity.layer;
 import com.bobmowzie.mowziesmobs.MMCommon;
 import com.bobmowzie.mowziesmobs.client.model.tools.geckolib.MowzieGeoModel;
 import com.bobmowzie.mowziesmobs.server.entity.elokosa.EntityElokosa;
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.FastColor;
-import org.jetbrains.annotations.Nullable;
-import software.bernie.geckolib.cache.object.BakedGeoModel;
-import software.bernie.geckolib.renderer.GeoRenderer;
-import software.bernie.geckolib.renderer.layer.GeoRenderLayer;
+import com.geckolib.renderer.base.GeoRenderer;
+import com.geckolib.renderer.base.RenderPassInfo;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.ARGB;
 
-public class ElokosaTransformGeoLayer extends GeoRenderLayer<EntityElokosa> {
-    public ElokosaTransformGeoLayer(GeoRenderer<EntityElokosa> entityRendererIn) {
+public class ElokosaTransformGeoLayer extends MowzieGeoLayer<EntityElokosa> {
+    private static final Identifier TEXTURE = MMCommon.resource("textures/entity/elokosa_transforming.png");
+
+    public ElokosaTransformGeoLayer(GeoRenderer<EntityElokosa, Void, LivingEntityRenderState> entityRendererIn) {
         super(entityRendererIn);
     }
 
     @Override
-    protected ResourceLocation getTextureResource(EntityElokosa animatable) {
-        return MMCommon.resource("textures/entity/elokosa_transforming.png");
+    protected void submit(RenderPassInfo<LivingEntityRenderState> renderPassInfo, SubmitNodeCollector renderTasks, EntityElokosa animatable, float partialTick) {
+        reRender(renderPassInfo, renderTasks, RenderTypes.entityTranslucent(TEXTURE), renderPassInfo.packedLight(), renderPassInfo.packedOverlay(),
+                ARGB.colorFromFloat(getOpacity((MowzieGeoModel<EntityElokosa>) renderer.getGeoModel()), 1, 1, 1f));
     }
 
-    @Override
-    public void render(PoseStack poseStack, EntityElokosa animatable, BakedGeoModel bakedModel, @Nullable RenderType renderType, MultiBufferSource bufferSource, @Nullable VertexConsumer buffer, float partialTick, int packedLight, int packedOverlay) {
-        RenderType renderTypeTranslucent = RenderType.entityTranslucent(getTextureResource(animatable));
-        getRenderer().reRender(getDefaultBakedModel(animatable), poseStack, bufferSource, animatable, renderTypeTranslucent,
-                bufferSource.getBuffer(renderTypeTranslucent), partialTick, packedLight, packedOverlay,
-                FastColor.ARGB32.colorFromFloat(getOpacity(animatable, (MowzieGeoModel<EntityElokosa>) renderer.getGeoModel()), 1, 1, 1f));
-    }
-
-    private float getOpacity(EntityElokosa entity, MowzieGeoModel<EntityElokosa> model) {
+    private float getOpacity(MowzieGeoModel<EntityElokosa> model) {
         float textureBlend = 0;
         if (model.isInitialized()) {
             textureBlend = -model.getControllerValue("transformTextureController");

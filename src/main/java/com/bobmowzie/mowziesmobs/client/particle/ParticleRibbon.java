@@ -8,6 +8,7 @@ import com.bobmowzie.mowziesmobs.client.particle.util.ParticleRotation;
 import com.bobmowzie.mowziesmobs.client.particle.util.RibbonComponent.PropertyOverLength;
 import com.bobmowzie.mowziesmobs.client.particle.util.RibbonComponent.PropertyOverLength.EnumRibbonProperty;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.util.RandomSource;
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
@@ -18,6 +19,7 @@ import net.minecraft.core.particles.ParticleType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Vector3f;
 import org.joml.Matrix4f;
 import org.joml.Vector4f;
 
@@ -121,14 +123,14 @@ public class ParticleRibbon extends AdvancedParticleBase {
                 }
             }
 
-            Vec3 Vector3d = renderInfo.getPosition();
+            Vec3 Vector3d = renderInfo.position();
             Vec3 p1 = prevPositions[index].add(positions[index].subtract(prevPositions[index]).scale(partialTicks)).subtract(Vector3d);
             Vec3 p2 = prevPositions[index + 1].add(positions[index + 1].subtract(prevPositions[index + 1]).scale(partialTicks)).subtract(Vector3d);
 
             if (index == 0) {
                 Vec3 moveDir = p2.subtract(p1).normalize();
                 if (rotation instanceof ParticleRotation.FaceCamera) {
-                    Vec3 viewVec = new Vec3(renderInfo.getLookVector());
+                    Vec3 viewVec = new Vec3(new Vector3f(renderInfo.forwardVector()));
                     offsetDir = moveDir.cross(viewVec).normalize();
                 } else {
                     offsetDir = moveDir.cross(new Vec3(0, 1, 0)).normalize();
@@ -139,7 +141,7 @@ public class ParticleRibbon extends AdvancedParticleBase {
             Vec3[] aVector3d2 = new Vec3[] {offsetDir.scale(-1), offsetDir, null, null};
             Vec3 moveDir = p2.subtract(p1).normalize();
             if (rotation instanceof ParticleRotation.FaceCamera) {
-                Vec3 viewVec = new Vec3(renderInfo.getLookVector());
+                Vec3 viewVec = new Vec3(new Vector3f(renderInfo.forwardVector()));
                 offsetDir = moveDir.cross(viewVec).normalize();
             }
             else {
@@ -229,7 +231,7 @@ public class ParticleRibbon extends AdvancedParticleBase {
         }
 
         @Override
-        public Particle createParticle(RibbonParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
+        public Particle createParticle(RibbonParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random) {
             ParticleRibbon particle = new ParticleRibbon(worldIn, x, y, z, xSpeed, ySpeed, zSpeed, typeIn.rotation(), typeIn.scale(), typeIn.red(), typeIn.green(), typeIn.blue(), typeIn.alpha(), typeIn.airDrag(), typeIn.duration(), typeIn.emissive(), typeIn.length(), typeIn.components());
             particle.setSpriteFromAge(spriteSet);
             return particle;

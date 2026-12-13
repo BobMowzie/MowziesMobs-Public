@@ -1,5 +1,7 @@
 package com.bobmowzie.mowziesmobs.server.entity.umvuthana;
 
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import com.bobmowzie.mowziesmobs.client.particle.ParticleHandler;
 import com.bobmowzie.mowziesmobs.client.particle.util.AdvancedParticleBase;
 import com.bobmowzie.mowziesmobs.client.particle.util.ParticleComponent;
@@ -32,7 +34,7 @@ import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 public class EntityUmvuthanaFollowerToPlayer extends EntityUmvuthanaFollower<Player> {
     private static final EntityDataAccessor<ItemStack> MASK_STORED = SynchedEntityData.defineId(EntityUmvuthanaFollowerToPlayer.class, EntityDataSerializers.ITEM_STACK);
@@ -45,7 +47,7 @@ public class EntityUmvuthanaFollowerToPlayer extends EntityUmvuthanaFollower<Pla
     public EntityUmvuthanaFollowerToPlayer(EntityType<? extends EntityUmvuthanaFollowerToPlayer> type, Level world, Player leader) {
         super(type, world, Player.class, leader);
         xpReward = 0;
-        if (world.isClientSide) {
+        if (world.isClientSide()) {
             feetPos = new Vec3[]{new Vec3(0, 0, 0)};
         }
     }
@@ -80,7 +82,7 @@ public class EntityUmvuthanaFollowerToPlayer extends EntityUmvuthanaFollower<Pla
             deactivate();
         }
         super.tick();
-        if (level().isClientSide && feetPos != null && feetPos.length > 0 && active) {
+        if (level().isClientSide() && feetPos != null && feetPos.length > 0 && active) {
             feetPos[0] = position().add(0, 0.05f, 0);
             if (tickCount % 10 == 0) AdvancedParticleBase.spawnParticle(level(), ParticleHandler.RING2, feetPos[0].x(), feetPos[0].y(), feetPos[0].z(), 0, 0, 0, false, 0, Math.PI/2f, 0, 0, 1.5F, 1, 223 / 255f, 66 / 255f, 1, 1, 15, true, false, new ParticleComponent[]{
                     new ParticleComponent.PinLocation(feetPos),
@@ -154,7 +156,7 @@ public class EntityUmvuthanaFollowerToPlayer extends EntityUmvuthanaFollower<Pla
 
     @Override
     protected @NotNull ResourceKey<LootTable> getDefaultLootTable() {
-        return BuiltInLootTables.EMPTY;
+        return null;
     }
 
     public boolean isTeleportFriendlyBlock(int x, int z, int y, int xOffset, int zOffset)
@@ -179,17 +181,16 @@ public class EntityUmvuthanaFollowerToPlayer extends EntityUmvuthanaFollower<Pla
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag compound) {
+    public void readAdditionalSaveData(ValueInput compound) {
         super.readAdditionalSaveData(compound);
-        CompoundTag compoundnbt = compound.getCompound("storedMask");
-        this.setStoredMask(ItemStack.parse(registryAccess(), compoundnbt).orElse(ItemStack.EMPTY));
+                this.setStoredMask(compound.read("storedMask", ItemStack.CODEC).orElse(ItemStack.EMPTY));
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag compound) {
+    public void addAdditionalSaveData(ValueOutput compound) {
         super.addAdditionalSaveData(compound);
         if (!this.getStoredMask().isEmpty()) {
-            compound.put("storedMask", this.getStoredMask().save(registryAccess(), new CompoundTag()));
+            if (!this.getStoredMask().isEmpty()) compound.store("storedMask", ItemStack.CODEC, this.getStoredMask());
         }
     }
 }

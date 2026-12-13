@@ -1,5 +1,8 @@
 package com.bobmowzie.mowziesmobs.server.entity;
 
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import com.bobmowzie.mowziesmobs.MMCommon;
 import com.bobmowzie.mowziesmobs.client.model.tools.IntermittentAnimation;
 import com.bobmowzie.mowziesmobs.client.sound.BossMusic;
@@ -19,7 +22,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -46,9 +49,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGeneratorStructureState;
 import net.minecraft.world.level.levelgen.structure.StructureSet;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.entity.IEntityWithComplexSpawn;
-import net.neoforged.neoforge.event.EventHooks;
-import net.neoforged.neoforge.registries.DeferredHolder;
+import com.bobmowzie.mowziesmobs.platform.entity.IEntityWithComplexSpawn;
+import com.bobmowzie.mowziesmobs.platform.DeferredHolder;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
@@ -84,8 +86,8 @@ public abstract class MowzieEntity extends PathfinderMob implements IEntityWithC
 
     protected final MMBossInfoServer bossInfo = initBossInfo();
 
-    private static final ResourceLocation HEALTH_CONFIG_MODIFIER = ResourceLocation.fromNamespaceAndPath(MMCommon.MODID, "health_config_modifier");
-    private static final ResourceLocation ATTACK_CONFIG_MODIFIER = ResourceLocation.fromNamespaceAndPath(MMCommon.MODID, "attack_config_modifier");
+    private static final Identifier HEALTH_CONFIG_MODIFIER = Identifier.fromNamespaceAndPath(MMCommon.MODID, "health_config_modifier");
+    private static final Identifier ATTACK_CONFIG_MODIFIER = Identifier.fromNamespaceAndPath(MMCommon.MODID, "attack_config_modifier");
 
     private static final EntityDataAccessor<Boolean> STRAFING = SynchedEntityData.defineId(MowzieEntity.class, EntityDataSerializers.BOOLEAN);
 
@@ -95,7 +97,7 @@ public abstract class MowzieEntity extends PathfinderMob implements IEntityWithC
 
     public MowzieEntity(EntityType<? extends MowzieEntity> type, Level world) {
         super(type, world);
-        if (world.isClientSide) {
+        if (world.isClientSide()) {
             socketPosArray = new Vec3[]{};
         }
 
@@ -144,18 +146,18 @@ public abstract class MowzieEntity extends PathfinderMob implements IEntityWithC
         return null;
     }
 
-    public static boolean spawnPredicate(EntityType type, LevelAccessor world, MobSpawnType reason, BlockPos spawnPos, RandomSource rand) {
+    public static boolean spawnPredicate(EntityType type, LevelAccessor world, EntitySpawnReason reason, BlockPos spawnPos, RandomSource rand) {
         if (!(world instanceof ServerLevelAccessor)) return false;
         ConfigHandler.SpawnConfig spawnConfig = SpawnHandler.SPAWN_CONFIGS.get(type);
         if (spawnConfig != null) {
             if (rand.nextDouble() > spawnConfig.extraRarity.get()) return false;
 
             // Dimension check
-            if (reason != MobSpawnType.SPAWNER) {
+            if (reason != EntitySpawnReason.SPAWNER) {
                 if (world instanceof ServerLevel serverLevel) {
                     List<? extends String> dimensionNames = spawnConfig.dimensions.get();
                     if (serverLevel.dimension() != null) {
-                        ResourceLocation currDimensionName = serverLevel.dimension().location();
+                        Identifier currDimensionName = serverLevel.dimension().identifier();
                         if (!dimensionNames.contains(currDimensionName.toString())) {
                             return false;
                         }
@@ -180,7 +182,7 @@ public abstract class MowzieEntity extends PathfinderMob implements IEntityWithC
 
             // Block check
             BlockState block = world.getBlockState(spawnPos.below());
-            ResourceLocation blockName = block.getBlock().builtInRegistryHolder().key().location();
+            Identifier blockName = block.getBlock().builtInRegistryHolder().key().identifier();
             List<? extends String> allowedBlocks = spawnConfig.allowedBlocks.get();
             List<? extends String> allowedBlockTags = spawnConfig.allowedBlockTags.get();
             if (blockName == null) return false;
@@ -212,18 +214,18 @@ public abstract class MowzieEntity extends PathfinderMob implements IEntityWithC
             }
 
             List<? extends String> avoidStructures = spawnConfig.avoidStructures.get();
-            Registry<StructureSet> structureSetRegistry = world.registryAccess().registryOrThrow(Registries.STRUCTURE_SET);
+            Registry<StructureSet> structureSetRegistry = world.registryAccess().lookupOrThrow(Registries.STRUCTURE_SET);
             ServerLevel serverLevel = (ServerLevel) world;
             ChunkGeneratorStructureState generatorState = serverLevel.getChunkSource().getGeneratorState();
-            ChunkPos chunkPos = new ChunkPos(spawnPos);
+            ChunkPos chunkPos = ChunkPos.containing(spawnPos);
             for (String structureName : avoidStructures) {
-                Optional<StructureSet> structureSetOptional = structureSetRegistry.getOptional(ResourceLocation.tryParse(structureName));
+                Optional<StructureSet> structureSetOptional = structureSetRegistry.getOptional(Identifier.tryParse(structureName));
                 if (structureSetOptional.isEmpty()) continue;
                 Optional<ResourceKey<StructureSet>> resourceKeyOptional = structureSetRegistry.getResourceKey(structureSetOptional.get());
                 if (resourceKeyOptional.isEmpty()) continue;
-                Optional<Holder.Reference<StructureSet>> holderOptional = structureSetRegistry.getHolder(resourceKeyOptional.get());
+                Optional<Holder.Reference<StructureSet>> holderOptional = structureSetRegistry.get(resourceKeyOptional.get());
                 if (holderOptional.isEmpty()) continue;
-                if (generatorState.hasStructureChunkInRange(holderOptional.get(), chunkPos.x, chunkPos.z, 3)) {
+                if (generatorState.hasStructureChunkInRange(holderOptional.get(), chunkPos.x(), chunkPos.z(), 3)) {
                     return false;
                 }
             }
@@ -233,7 +235,7 @@ public abstract class MowzieEntity extends PathfinderMob implements IEntityWithC
 
     private static boolean isBlockTagAllowed(List<? extends String> allowedBlockTags, BlockState block) {
         for (String allowedBlockTag : allowedBlockTags) {
-            ResourceLocation location = ResourceLocation.tryParse(allowedBlockTag);
+            Identifier location = Identifier.tryParse(allowedBlockTag);
 
             if (location == null) {
                 continue;
@@ -251,8 +253,7 @@ public abstract class MowzieEntity extends PathfinderMob implements IEntityWithC
 
     @Override // Copied from Mob class file
     public void checkDespawn() {
-        if (EventHooks.checkMobDespawn(this)) return;
-        if (this.level().getDifficulty() == Difficulty.PEACEFUL && this.shouldDespawnInPeaceful()) {
+        if (this.level().getDifficulty() == Difficulty.PEACEFUL && !this.getType().isAllowedInPeaceful()) {
             this.discard();
         } else if (!this.isPersistenceRequired() && !this.requiresCustomPersistence()) {
             Entity entity = this.level().getNearestPlayer(this, -1);
@@ -306,7 +307,7 @@ public abstract class MowzieEntity extends PathfinderMob implements IEntityWithC
         }
         willLandSoon = !onGround() && level().noCollision(getBoundingBox().move(getDeltaMovement()));
 
-        if (!level().isClientSide && hasBossMusic()) {
+        if (!level().isClientSide() && hasBossMusic()) {
             if (canPlayMusic()) {
                 this.level().broadcastEntityEvent(this, MUSIC_PLAY_ID);
             }
@@ -333,8 +334,8 @@ public abstract class MowzieEntity extends PathfinderMob implements IEntityWithC
     }
 
     @Override
-    protected void customServerAiStep() {
-        super.customServerAiStep();
+    protected void customServerAiStep(ServerLevel level) {
+        super.customServerAiStep(level);
     }
 
     @Override
@@ -349,7 +350,7 @@ public abstract class MowzieEntity extends PathfinderMob implements IEntityWithC
     }
 
     @Override
-    public boolean doHurtTarget(Entity entityIn) {
+    public boolean doHurtTarget(ServerLevel level, Entity entityIn) {
         return this.doHurtTarget(entityIn, 1.0F, 1.0f);
     }
 
@@ -366,7 +367,7 @@ public abstract class MowzieEntity extends PathfinderMob implements IEntityWithC
             damage = EnchantmentHelper.modifyDamage(serverLevel, this.getWeaponItem(), target, damagesource, damage);
         }
 
-        boolean wasHurt = target.hurt(damagesource, damage);
+        boolean wasHurt = target.hurtOrSimulate(damagesource, damage);
 
         if (wasHurt) {
             if (target instanceof LivingEntity livingTarget) {
@@ -377,7 +378,9 @@ public abstract class MowzieEntity extends PathfinderMob implements IEntityWithC
                     livingTarget.knockback(
                             knockback * 0.5F,
                             Mth.sin(getYRot() * (float) (Math.PI / 180.0)),
-                            -Mth.cos(getYRot() * (float) (Math.PI / 180.0))
+                            -Mth.cos(getYRot() * (float) (Math.PI / 180.0)),
+                            damagesource,
+                            damage
                     );
 
                     setDeltaMovement(getDeltaMovement().multiply(0.6, 1, 0.6));
@@ -439,8 +442,7 @@ public abstract class MowzieEntity extends PathfinderMob implements IEntityWithC
         ++this.deathTime;
         int deathDuration = getDeathDuration();
         if (this.deathTime >= deathDuration && level() instanceof ServerLevel serverLevel) {
-            lastHurtByPlayer = killDataAttackingPlayer;
-            lastHurtByPlayerTime = killDataRecentlyHit;
+            if (killDataAttackingPlayer != null) setLastHurtByPlayer(killDataAttackingPlayer, killDataRecentlyHit);
             if (dropAfterDeathAnim && killDataCause != null) {
                 dropAllDeathLoot(serverLevel, killDataCause);
             }
@@ -450,6 +452,18 @@ public abstract class MowzieEntity extends PathfinderMob implements IEntityWithC
     }
 
     protected abstract int getDeathDuration();
+
+    /** 26.x takes the loot table from the EntityType; Mowzie mobs pick theirs per instance. */
+    protected ResourceKey<LootTable> getDefaultLootTable() {
+        return getType().getDefaultLootTable().orElse(null);
+    }
+
+    @Override
+    protected void dropFromLootTable(ServerLevel level, DamageSource source, boolean playerKilled) {
+        ResourceKey<LootTable> lootTable = getDefaultLootTable();
+        if (lootTable != null) dropFromLootTable(level, source, playerKilled, lootTable);
+    }
+
 
     @Override
     protected void dropAllDeathLoot(@NotNull ServerLevel level, @NotNull DamageSource source) {
@@ -462,8 +476,8 @@ public abstract class MowzieEntity extends PathfinderMob implements IEntityWithC
     public void die(DamageSource cause) {
         if (!this.dead) {
             killDataCause = cause;
-            killDataRecentlyHit = this.lastHurtByPlayerTime;
-            killDataAttackingPlayer = lastHurtByPlayer;
+            killDataRecentlyHit = this.lastHurtByPlayerMemoryTime;
+            killDataAttackingPlayer = getLastHurtByPlayer();
         }
         super.die(cause);
         if (!this.isRemoved()) {
@@ -525,7 +539,7 @@ public abstract class MowzieEntity extends PathfinderMob implements IEntityWithC
     }
 
     @Override
-    public void load(CompoundTag compound) {
+    public void load(ValueInput compound) {
         super.load(compound);
         if (this.hasCustomName()) {
             this.bossInfo.setName(this.getDisplayName());
@@ -533,21 +547,21 @@ public abstract class MowzieEntity extends PathfinderMob implements IEntityWithC
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag compound) {
+    public void addAdditionalSaveData(ValueOutput compound) {
         super.addAdditionalSaveData(compound);
         if (cooldowns != null) {
             for (Cooldown cooldown : cooldowns) {
-                compound.putInt(cooldown.getName(), cooldown.getTimer());
+                compound.putInt(cooldown.getName(), cooldown.getDeltaTracker());
             }
         }
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag compound) {
+    public void readAdditionalSaveData(ValueInput compound) {
         super.readAdditionalSaveData(compound);
         if (cooldowns != null) {
             for (Cooldown cooldown : cooldowns) {
-                cooldown.setTimer(compound.getInt(cooldown.getName()));
+                cooldown.setTimer(compound.getIntOr(cooldown.getName(), 0));
             }
         }
     }

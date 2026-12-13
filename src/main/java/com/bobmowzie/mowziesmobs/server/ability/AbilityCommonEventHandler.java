@@ -2,17 +2,30 @@ package com.bobmowzie.mowziesmobs.server.ability;
 
 import com.bobmowzie.mowziesmobs.server.capability.AbilityData;
 import com.bobmowzie.mowziesmobs.server.capability.DataHandler;
+import com.bobmowzie.mowziesmobs.platform.event.MMEvents;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
-import net.neoforged.neoforge.event.entity.living.LivingEvent;
-import net.neoforged.neoforge.event.entity.living.LivingFallEvent;
-import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
-import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import com.bobmowzie.mowziesmobs.platform.event.LivingDamageEvent;
+import com.bobmowzie.mowziesmobs.platform.event.LivingEvent;
+import com.bobmowzie.mowziesmobs.platform.event.LivingFallEvent;
+import com.bobmowzie.mowziesmobs.platform.event.AttackEntityEvent;
+import com.bobmowzie.mowziesmobs.platform.event.PlayerInteractEvent;
 
 public class AbilityCommonEventHandler {
-    @SubscribeEvent
+    public static void register() {
+        AbilityCommonEventHandler handler = new AbilityCommonEventHandler();
+        MMEvents.RIGHT_CLICK_EMPTY.register(handler::onPlayerInteract);
+        MMEvents.RIGHT_CLICK_BLOCK.register(handler::onPlayerRightClickBlock);
+        MMEvents.RIGHT_CLICK_ITEM.register(handler::onPlayerRightClickItem);
+        MMEvents.ENTITY_INTERACT.register(handler::onPlayerRightClickEntity);
+        MMEvents.LEFT_CLICK_EMPTY.register(handler::onPlayerLeftClickEmpty);
+        MMEvents.LEFT_CLICK_BLOCK.register(handler::onPlayerLeftClickBlock);
+        MMEvents.ATTACK_ENTITY.register(handler::onLeftClickEntity);
+        MMEvents.DAMAGE_POST.register(handler::onTakeDamage);
+        MMEvents.JUMP.register(handler::onJump);
+        MMEvents.FALL.register(handler::onFall);
+    }
+
     public void onPlayerInteract(PlayerInteractEvent.RightClickEmpty event) {
         Player player = event.getEntity();
         AbilityData data = DataHandler.getData(player, DataHandler.ABILITY_DATA);
@@ -23,7 +36,6 @@ public class AbilityCommonEventHandler {
         }
     }
 
-    @SubscribeEvent
     public void onPlayerRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
         Player player = event.getEntity();
         AbilityData data = DataHandler.getData(player, DataHandler.ABILITY_DATA);
@@ -34,7 +46,6 @@ public class AbilityCommonEventHandler {
         }
     }
 
-    @SubscribeEvent
     public void onPlayerRightClickItem(PlayerInteractEvent.RightClickItem event) {
         Player player = event.getEntity();
         AbilityData data = DataHandler.getData(player, DataHandler.ABILITY_DATA);
@@ -45,7 +56,6 @@ public class AbilityCommonEventHandler {
         }
     }
 
-    @SubscribeEvent
     public void onPlayerRightClickEntity(PlayerInteractEvent.EntityInteract event) {
         Player player = event.getEntity();
         AbilityData data = DataHandler.getData(player, DataHandler.ABILITY_DATA);
@@ -56,7 +66,6 @@ public class AbilityCommonEventHandler {
         }
     }
 
-    @SubscribeEvent
     public void onPlayerLeftClickEmpty(PlayerInteractEvent.LeftClickEmpty event) {
         Player player = event.getEntity();
         AbilityData data = DataHandler.getData(player, DataHandler.ABILITY_DATA);
@@ -67,7 +76,6 @@ public class AbilityCommonEventHandler {
         }
     }
 
-    @SubscribeEvent
     public void onPlayerLeftClickBlock(PlayerInteractEvent.LeftClickBlock event) {
         Player player = event.getEntity();
         AbilityData data = DataHandler.getData(player, DataHandler.ABILITY_DATA);
@@ -78,7 +86,6 @@ public class AbilityCommonEventHandler {
         }
     }
 
-    @SubscribeEvent
     public void onLeftClickEntity(AttackEntityEvent event) {
         Player player = event.getEntity();
         AbilityData data = DataHandler.getData(player, DataHandler.ABILITY_DATA);
@@ -89,7 +96,6 @@ public class AbilityCommonEventHandler {
         }
     }
 
-    @SubscribeEvent
     public void onTakeDamage(LivingDamageEvent.Post event) {
         LivingEntity player = event.getEntity();
         AbilityData data = DataHandler.getData(player, DataHandler.ABILITY_DATA);
@@ -98,7 +104,6 @@ public class AbilityCommonEventHandler {
         }
     }
 
-    @SubscribeEvent
     public void onJump(LivingEvent.LivingJumpEvent event) {
         LivingEntity player = event.getEntity();
         AbilityData data = DataHandler.getData(player, DataHandler.ABILITY_DATA);
@@ -109,7 +114,6 @@ public class AbilityCommonEventHandler {
         }
     }
 
-    @SubscribeEvent
     public void onFall(LivingFallEvent event) {
         LivingEntity player = event.getEntity();
         AbilityData data = DataHandler.getData(player, DataHandler.ABILITY_DATA);

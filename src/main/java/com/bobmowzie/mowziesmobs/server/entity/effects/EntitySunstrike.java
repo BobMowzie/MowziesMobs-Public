@@ -1,5 +1,10 @@
 package com.bobmowzie.mowziesmobs.server.entity.effects;
 
+import java.util.Set;
+import net.minecraft.world.entity.PositionMoveRotation;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import com.bobmowzie.mowziesmobs.MMCommon;
 import com.bobmowzie.mowziesmobs.client.model.tools.MathUtils;
 import com.bobmowzie.mowziesmobs.client.particle.ParticleOrb;
@@ -31,12 +36,17 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.entity.IEntityWithComplexSpawn;
+import com.bobmowzie.mowziesmobs.platform.entity.IEntityWithComplexSpawn;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 
 public class EntitySunstrike extends Entity implements IEntityWithComplexSpawn {
+
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        return false;
+    }
     public static final int STRIKE_EXPLOSION = 35;
 
     private static final int STRIKE_LENGTH = 43;
@@ -55,7 +65,6 @@ public class EntitySunstrike extends Entity implements IEntityWithComplexSpawn {
 
     public EntitySunstrike(EntityType<? extends EntitySunstrike> type, Level world) {
         super(type, world);
-        noCulling = true;
     }
 
     public EntitySunstrike(EntityType<? extends EntitySunstrike> type, Level world, LivingEntity caster, int x, int y, int z) {
@@ -135,7 +144,7 @@ public class EntitySunstrike extends Entity implements IEntityWithComplexSpawn {
         super.tick();
         prevStrikeTime = strikeTime;
 
-        if (level().isClientSide) {
+        if (level().isClientSide()) {
             if (strikeTime == 0) {
                 MMCommon.PROXY.playSunstrikeSound(this);
             } else if (strikeTime < STRIKE_EXPLOSION - 10) {
@@ -183,14 +192,14 @@ public class EntitySunstrike extends Entity implements IEntityWithComplexSpawn {
                     this.setPos(getX(), hitResult.getBlockPos().getY() + 1.0625F, getZ());
                 }
                 if (this.level() instanceof ServerLevel) {
-                    ((ServerLevel) this.level()).getChunkSource().broadcast(this, new ClientboundTeleportEntityPacket(this));
+                    ((ServerLevel) this.level()).getChunkSource().sendToTrackingPlayers(this, ClientboundTeleportEntityPacket.teleport(getId(), PositionMoveRotation.of(this), Set.of(), onGround()));
                 }
             }
         }
     }
 
     public void damageEntityLivingBaseNearby(double radius) {
-        AABB region = new AABB(getX() - radius, getY() - 0.5, getZ() - radius, getX() + radius, this.level().getMaxBuildHeight() + 20, getZ() + radius);
+        AABB region = new AABB(getX() - radius, getY() - 0.5, getZ() - radius, getX() + radius, this.level().getMaxY() + 20, getZ() + radius);
         List<Entity> entities = level().getEntities(this, region);
         double radiusSq = radius * radius;
         for (Entity entity : entities) {
@@ -212,8 +221,8 @@ public class EntitySunstrike extends Entity implements IEntityWithComplexSpawn {
                     damageFire *= ConfigHandler.COMMON.TOOLS_AND_ABILITIES.SUNS_BLESSING.sunsBlessingAttackMultiplier.get();
                     damageMob *= ConfigHandler.COMMON.TOOLS_AND_ABILITIES.SUNS_BLESSING.sunsBlessingAttackMultiplier.get();
                 }
-                if (entity.hurt(damageSources().mobProjectile(this, caster), damageMob)) entity.invulnerableTime = 0;
-                if (entity.hurt(damageSources().onFire(), damageFire)) {
+                if (entity.hurtOrSimulate(damageSources().mobProjectile(this, caster), damageMob)) entity.invulnerableTime = 0;
+                if (entity.hurtOrSimulate(damageSources().onFire(), damageFire)) {
                     entity.igniteForSeconds(3);
                 }
             }
@@ -260,20 +269,20 @@ public class EntitySunstrike extends Entity implements IEntityWithComplexSpawn {
 
     private HitResult rayTrace(EntitySunstrike entity) {
         Vec3 startPos = new Vec3(entity.getX(), entity.getY(), entity.getZ());
-        Vec3 endPos = new Vec3(entity.getX(), level().getMinBuildHeight(), entity.getZ());
+        Vec3 endPos = new Vec3(entity.getX(), level().getMinY(), entity.getZ());
         return entity.level().clip(new ClipContext(startPos, endPos, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag compound) {
+    public void addAdditionalSaveData(ValueOutput compound) {
         compound.putInt("strikeTime", strikeTime);
         compound.putLong("variant", getVariant());
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag compound) {
-        setStrikeTime(compound.getInt("strikeTime"));
-        setVariant(compound.getLong("variant"));
+    public void readAdditionalSaveData(ValueInput compound) {
+        setStrikeTime(compound.getIntOr("strikeTime", 0));
+        setVariant(compound.getLongOr("variant", 0L));
     }
 
     @Override

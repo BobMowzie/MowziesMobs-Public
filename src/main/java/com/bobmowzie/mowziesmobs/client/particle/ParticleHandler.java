@@ -1,5 +1,6 @@
 package com.bobmowzie.mowziesmobs.client.particle;
 
+import net.minecraft.core.registries.BuiltInRegistries;
 import com.bobmowzie.mowziesmobs.MMCommon;
 import com.bobmowzie.mowziesmobs.client.particle.types.AdvancedParticleType;
 import com.bobmowzie.mowziesmobs.client.particle.types.DecalParticleType;
@@ -12,20 +13,16 @@ import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.EventPriority;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
-import net.neoforged.neoforge.registries.DeferredHolder;
-import net.neoforged.neoforge.registries.DeferredRegister;
+import net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry;
+import net.fabricmc.fabric.api.particle.v1.FabricParticleTypes;
+import com.bobmowzie.mowziesmobs.platform.DeferredHolder;
+import com.bobmowzie.mowziesmobs.platform.DeferredRegister;
 import org.jetbrains.annotations.NotNull;
 
-@EventBusSubscriber(bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public class ParticleHandler {
-    public static final DeferredRegister<ParticleType<?>> REG = DeferredRegister.create(Registries.PARTICLE_TYPE, MMCommon.MODID);
+    public static final DeferredRegister<ParticleType<?>> REG = DeferredRegister.create(BuiltInRegistries.PARTICLE_TYPE, MMCommon.MODID);
 
-    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> SPARKLE = REG.register("sparkle", () -> new SimpleParticleType(false));
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> SPARKLE = REG.register("sparkle", () -> FabricParticleTypes.simple());
 
     public static final DeferredHolder<ParticleType<?>, ParticleType<ParticleVanillaCloudExtended.Data>> VANILLA_CLOUD_EXTENDED = REG.register("vanilla_cloud_extended", () -> new ParticleType<>(false) {
         @Override
@@ -121,47 +118,47 @@ public class ParticleHandler {
     public static final DeferredHolder<ParticleType<?>, ParticleType<RibbonParticleType>> RIBBON_GLOW = registerRibbon("ribbon_glow");
     public static final DeferredHolder<ParticleType<?>, ParticleType<RibbonParticleType>> RIBBON_SQUIGGLE = registerRibbon("ribbon_squiggle");
 
-    @SubscribeEvent(priority = EventPriority.LOWEST)
-    public static void registerParticles(RegisterParticleProvidersEvent event) {
-        event.registerSpriteSet(ParticleHandler.SPARKLE.get(), ParticleSparkle.Provider::new);
-        event.registerSpriteSet(ParticleHandler.VANILLA_CLOUD_EXTENDED.get(), ParticleVanillaCloudExtended.Provider::new);
-        event.registerSpriteSet(ParticleHandler.SNOWFLAKE.get(), ParticleSnowFlake.Provider::new);
-        event.registerSpriteSet(ParticleHandler.CLOUD.get(), ParticleCloud.Provider::new);
-        event.registerSpriteSet(ParticleHandler.ORB.get(), ParticleOrb.Provider::new);
-        event.registerSpriteSet(ParticleHandler.RING.get(), ParticleRing.Provider::new);
+    public static void registerParticles() {
+        ParticleProviderRegistry event = ParticleProviderRegistry.getInstance();
+        event.register(ParticleHandler.SPARKLE.get(), ParticleSparkle.Provider::new);
+        event.register(ParticleHandler.VANILLA_CLOUD_EXTENDED.get(), ParticleVanillaCloudExtended.Provider::new);
+        event.register(ParticleHandler.SNOWFLAKE.get(), ParticleSnowFlake.Provider::new);
+        event.register(ParticleHandler.CLOUD.get(), ParticleCloud.Provider::new);
+        event.register(ParticleHandler.ORB.get(), ParticleOrb.Provider::new);
+        event.register(ParticleHandler.RING.get(), ParticleRing.Provider::new);
 
-        event.registerSpriteSet(ParticleHandler.RING2.get(), AdvancedParticleBase.Factory::new);
-        event.registerSpriteSet(ParticleHandler.RING_BIG.get(), AdvancedParticleBase.Factory::new);
-        event.registerSpriteSet(ParticleHandler.PIXEL.get(), AdvancedParticleBase.Factory::new);
-        event.registerSpriteSet(ParticleHandler.ORB2.get(), AdvancedParticleBase.Factory::new);
-        event.registerSpriteSet(ParticleHandler.EYE.get(), AdvancedParticleBase.Factory::new);
-        event.registerSpriteSet(ParticleHandler.BUBBLE.get(), AdvancedParticleBase.Factory::new);
-        event.registerSpriteSet(ParticleHandler.SUN.get(), AdvancedParticleBase.Factory::new);
-        event.registerSpriteSet(ParticleHandler.SUN_NOVA.get(), AdvancedParticleBase.Factory::new);
-        event.registerSpriteSet(ParticleHandler.FLARE.get(), AdvancedParticleBase.Factory::new);
-        event.registerSpriteSet(ParticleHandler.FLARE_RADIAL.get(), AdvancedParticleBase.Factory::new);
-        event.registerSpriteSet(ParticleHandler.BURST_IN.get(), AdvancedParticleBase.Factory::new);
-        event.registerSpriteSet(ParticleHandler.BURST_MESSY.get(), AdvancedParticleBase.Factory::new);
-        event.registerSpriteSet(ParticleHandler.RING_SPARKS.get(), AdvancedParticleBase.Factory::new);
-        event.registerSpriteSet(ParticleHandler.BURST_OUT.get(), AdvancedParticleBase.Factory::new);
-        event.registerSpriteSet(ParticleHandler.GLOW.get(), AdvancedParticleBase.Factory::new);
-        event.registerSpriteSet(ParticleHandler.ARROW_HEAD.get(), AdvancedParticleBase.Factory::new);
-        event.registerSpriteSet(ParticleHandler.LEAF.get(), AdvancedParticleBase.Factory::new);
-        event.registerSpriteSet(ParticleHandler.TERRAIN.get(), AdvancedTerrainParticle.Factory::new);
-        event.registerSpriteSet(ParticleHandler.MOON_FULL.get(), AdvancedParticleBase.Factory::new);
-        event.registerSpriteSet(ParticleHandler.MOON_GIBBOUS.get(), AdvancedParticleBase.Factory::new);
-        event.registerSpriteSet(ParticleHandler.MOON_HALF.get(), AdvancedParticleBase.Factory::new);
-        event.registerSpriteSet(ParticleHandler.MOON_CRESCENT.get(), AdvancedParticleBase.Factory::new);
-        event.registerSpriteSet(ParticleHandler.MOON_NEW.get(), AdvancedParticleBase.Factory::new);
+        event.register(ParticleHandler.RING2.get(), AdvancedParticleBase.Factory::new);
+        event.register(ParticleHandler.RING_BIG.get(), AdvancedParticleBase.Factory::new);
+        event.register(ParticleHandler.PIXEL.get(), AdvancedParticleBase.Factory::new);
+        event.register(ParticleHandler.ORB2.get(), AdvancedParticleBase.Factory::new);
+        event.register(ParticleHandler.EYE.get(), AdvancedParticleBase.Factory::new);
+        event.register(ParticleHandler.BUBBLE.get(), AdvancedParticleBase.Factory::new);
+        event.register(ParticleHandler.SUN.get(), AdvancedParticleBase.Factory::new);
+        event.register(ParticleHandler.SUN_NOVA.get(), AdvancedParticleBase.Factory::new);
+        event.register(ParticleHandler.FLARE.get(), AdvancedParticleBase.Factory::new);
+        event.register(ParticleHandler.FLARE_RADIAL.get(), AdvancedParticleBase.Factory::new);
+        event.register(ParticleHandler.BURST_IN.get(), AdvancedParticleBase.Factory::new);
+        event.register(ParticleHandler.BURST_MESSY.get(), AdvancedParticleBase.Factory::new);
+        event.register(ParticleHandler.RING_SPARKS.get(), AdvancedParticleBase.Factory::new);
+        event.register(ParticleHandler.BURST_OUT.get(), AdvancedParticleBase.Factory::new);
+        event.register(ParticleHandler.GLOW.get(), AdvancedParticleBase.Factory::new);
+        event.register(ParticleHandler.ARROW_HEAD.get(), AdvancedParticleBase.Factory::new);
+        event.register(ParticleHandler.LEAF.get(), AdvancedParticleBase.Factory::new);
+        event.register(ParticleHandler.TERRAIN.get(), AdvancedTerrainParticle.Factory::new);
+        event.register(ParticleHandler.MOON_FULL.get(), AdvancedParticleBase.Factory::new);
+        event.register(ParticleHandler.MOON_GIBBOUS.get(), AdvancedParticleBase.Factory::new);
+        event.register(ParticleHandler.MOON_HALF.get(), AdvancedParticleBase.Factory::new);
+        event.register(ParticleHandler.MOON_CRESCENT.get(), AdvancedParticleBase.Factory::new);
+        event.register(ParticleHandler.MOON_NEW.get(), AdvancedParticleBase.Factory::new);
 
-        event.registerSpriteSet(ParticleHandler.STRIX_FOOTPRINT.get(), ParticleDecal.Provider::new);
-        event.registerSpriteSet(ParticleHandler.GROUND_CRACK.get(), ParticleDecal.Provider::new);
-        event.registerSpriteSet(ParticleHandler.PLAYER_FOOTPRINT.get(), ParticleDecal.Provider::new);
+        event.register(ParticleHandler.STRIX_FOOTPRINT.get(), ParticleDecal.Provider::new);
+        event.register(ParticleHandler.GROUND_CRACK.get(), ParticleDecal.Provider::new);
+        event.register(ParticleHandler.PLAYER_FOOTPRINT.get(), ParticleDecal.Provider::new);
 
-        event.registerSpriteSet(ParticleHandler.RIBBON_FLAT.get(), ParticleRibbon.Provider::new);
-        event.registerSpriteSet(ParticleHandler.RIBBON_STREAKS.get(), ParticleRibbon.Provider::new);
-        event.registerSpriteSet(ParticleHandler.RIBBON_GLOW.get(), ParticleRibbon.Provider::new);
-        event.registerSpriteSet(ParticleHandler.RIBBON_SQUIGGLE.get(), ParticleRibbon.Provider::new);
+        event.register(ParticleHandler.RIBBON_FLAT.get(), ParticleRibbon.Provider::new);
+        event.register(ParticleHandler.RIBBON_STREAKS.get(), ParticleRibbon.Provider::new);
+        event.register(ParticleHandler.RIBBON_GLOW.get(), ParticleRibbon.Provider::new);
+        event.register(ParticleHandler.RIBBON_SQUIGGLE.get(), ParticleRibbon.Provider::new);
     }
 
     private static DeferredHolder<ParticleType<?>, ParticleType<AdvancedParticleType>> registerAdvanced(String key) {

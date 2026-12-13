@@ -1,5 +1,9 @@
 package com.bobmowzie.mowziesmobs.server.entity.effects;
 
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import com.bobmowzie.mowziesmobs.server.entity.EntityHandler;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -14,6 +18,11 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 
 public class EntityCameraShake extends Entity {
+
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        return false;
+    }
     private static final EntityDataAccessor<Float> RADIUS = SynchedEntityData.defineId(EntityCameraShake.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Float> MAGNITUDE = SynchedEntityData.defineId(EntityCameraShake.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Integer> DURATION = SynchedEntityData.defineId(EntityCameraShake.class, EntityDataSerializers.INT);
@@ -88,16 +97,16 @@ public class EntityCameraShake extends Entity {
     }
 
     @Override
-    protected void readAdditionalSaveData(CompoundTag compound) {
-        setRadius(compound.getFloat("radius"));
-        setMagnitude(compound.getFloat("magnitude"));
-        setDuration(compound.getInt("duration"));
-        setFadeDuration(compound.getInt("fade_duration"));
-        tickCount = compound.getInt("ticks_existed");
+    protected void readAdditionalSaveData(ValueInput compound) {
+        setRadius(compound.getFloatOr("radius", 0.0F));
+        setMagnitude(compound.getFloatOr("magnitude", 0.0F));
+        setDuration(compound.getIntOr("duration", 0));
+        setFadeDuration(compound.getIntOr("fade_duration", 0));
+        tickCount = compound.getIntOr("ticks_existed", 0);
     }
 
     @Override
-    protected void addAdditionalSaveData(CompoundTag compound) {
+    protected void addAdditionalSaveData(ValueOutput compound) {
         compound.putFloat("radius", getRadius());
         compound.putFloat("magnitude", getMagnitude());
         compound.putInt("duration", getDuration());
@@ -106,7 +115,7 @@ public class EntityCameraShake extends Entity {
     }
 
     public static void cameraShake(Level world, Vec3 position, float radius, float magnitude, int duration, int fadeDuration) {
-        if (!world.isClientSide) {
+        if (!world.isClientSide()) {
             EntityCameraShake cameraShake = new EntityCameraShake(world, position, radius, magnitude, duration, fadeDuration);
             world.addFreshEntity(cameraShake);
         }

@@ -1,5 +1,9 @@
 package com.bobmowzie.mowziesmobs.server.entity.foliaath;
 
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.ItemStackTemplate;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import com.bobmowzie.mowziesmobs.client.model.tools.ControlledAnimation;
 import com.bobmowzie.mowziesmobs.server.ai.animation.AnimationBabyFoliaathEatAI;
 import com.bobmowzie.mowziesmobs.server.entity.EntityHandler;
@@ -23,7 +27,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -33,7 +37,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.common.Tags;
+import com.bobmowzie.mowziesmobs.platform.Tags;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
@@ -98,12 +102,12 @@ public class EntityBabyFoliaath extends MowzieLLibraryEntity {
             activate.decreaseTimer();
         }
 
-        if (activate.getTimer() == 1 && prevActivate - activate.getTimer() < 0) {
+        if (activate.getDeltaTracker() == 1 && prevActivate - activate.getDeltaTracker() < 0) {
             playSound(MMSounds.ENTITY_FOLIAATH_GRUNT.get(), 0.5F, 1.5F);
         }
-        prevActivate = activate.getTimer();
+        prevActivate = activate.getDeltaTracker();
 
-        if (!level().isClientSide && getHungry() && getAnimation() == NO_ANIMATION) {
+        if (!level().isClientSide() && getHungry() && getAnimation() == NO_ANIMATION) {
             for (ItemEntity meat : getMeatsNearby(0.4, 0.2, 0.4, 0.4)) {
                 ItemStack stack = meat.getItem().split(1);
                 if (!stack.isEmpty()) {
@@ -116,14 +120,14 @@ public class EntityBabyFoliaath extends MowzieLLibraryEntity {
                 }
             }
         }
-        if (level().isClientSide && getAnimation() == EAT_ANIMATION && (getAnimationTick() == 3 || getAnimationTick() == 7 || getAnimationTick() == 11 || getAnimationTick() == 15 || getAnimationTick() == 19)) {
+        if (level().isClientSide() && getAnimation() == EAT_ANIMATION && (getAnimationTick() == 3 || getAnimationTick() == 7 || getAnimationTick() == 11 || getAnimationTick() == 15 || getAnimationTick() == 19)) {
             for (int i = 0; i <= 5; i++) {
-                level().addParticle(new ItemParticleOption(ParticleTypes.ITEM, getEating()), getX(), getY() + 0.2, getZ(), random.nextFloat() * 0.2 - 0.1, random.nextFloat() * 0.2, random.nextFloat() * 0.2 - 0.1);
+                level().addParticle(new ItemParticleOption(ParticleTypes.ITEM, ItemStackTemplate.fromNonEmptyStack(getEating())), getX(), getY() + 0.2, getZ(), random.nextFloat() * 0.2 - 0.1, random.nextFloat() * 0.2, random.nextFloat() * 0.2 - 0.1);
             }
         }
 
         //Growing
-        if (!level().isClientSide) {
+        if (!level().isClientSide()) {
             if (tickCount % 20 == 0 && !getHungry()) {
                 incrementGrowth();
             }
@@ -166,7 +170,7 @@ public class EntityBabyFoliaath extends MowzieLLibraryEntity {
             for (Player player : players) {
                 ItemStack stack = player.getMainHandItem();
                 // TODO :: add own tag?
-                if ((stack.is(Tags.Items.FOODS_RAW_MEAT) || stack.is(Tags.Items.FOODS_COOKED_MEAT)) && stack.getFoodProperties(null) != null) {
+                if ((stack.is(Tags.Items.FOODS_RAW_MEAT) || stack.is(Tags.Items.FOODS_COOKED_MEAT)) && stack.has(DataComponents.FOOD)) {
                     return true;
                 }
             }
@@ -200,7 +204,7 @@ public class EntityBabyFoliaath extends MowzieLLibraryEntity {
     }
 
     @Override
-    public boolean checkSpawnRules(LevelAccessor world, MobSpawnType reason) {
+    public boolean checkSpawnRules(LevelAccessor world, EntitySpawnReason reason) {
         if (world.isUnobstructed(this) && world.noCollision(this) && !world.containsAnyLiquid(getBoundingBox())) {
             BlockPos ground = new BlockPos(
                     Mth.floor(getX()),
@@ -225,7 +229,7 @@ public class EntityBabyFoliaath extends MowzieLLibraryEntity {
             if (entityNeighbor instanceof ItemEntity itemEntity && distanceTo(entityNeighbor) <= radius) {
                 ItemStack stack = itemEntity.getItem();
                 // TODO :: add own tag?
-                if ((stack.is(Tags.Items.FOODS_RAW_MEAT) || stack.is(Tags.Items.FOODS_COOKED_MEAT)) && stack.getFoodProperties(null) != null) {
+                if ((stack.is(Tags.Items.FOODS_RAW_MEAT) || stack.is(Tags.Items.FOODS_COOKED_MEAT)) && stack.has(DataComponents.FOOD)) {
                     listEntityItem.add(itemEntity);
                 }
             }
@@ -234,15 +238,15 @@ public class EntityBabyFoliaath extends MowzieLLibraryEntity {
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag compound) {
+    public void addAdditionalSaveData(ValueOutput compound) {
         super.addAdditionalSaveData(compound);
         compound.putInt("tickGrowth", getGrowth());
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag compound) {
+    public void readAdditionalSaveData(ValueInput compound) {
         super.readAdditionalSaveData(compound);
-        setGrowth(compound.getInt("tickGrowth"));
+        setGrowth(compound.getIntOr("tickGrowth", 0));
     }
 
     @Override

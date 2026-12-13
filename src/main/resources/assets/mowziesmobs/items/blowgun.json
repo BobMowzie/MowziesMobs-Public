@@ -1,0 +1,14 @@
+{
+  "model": {
+    "type": "minecraft:condition",
+    "property": "minecraft:using_item",
+    "on_true": {
+      "type": "minecraft:model",
+      "model": "mowziesmobs:item/blowgun_using"
+    },
+    "on_false": {
+      "type": "minecraft:model",
+      "model": "mowziesmobs:item/blowgun"
+    }
+  }
+}

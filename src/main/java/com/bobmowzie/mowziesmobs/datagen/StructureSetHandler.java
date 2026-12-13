@@ -6,13 +6,13 @@ import net.minecraft.core.Vec3i;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.levelgen.structure.BuiltinStructureSets;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureSet;
 import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement;
 import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadType;
-import net.minecraft.world.level.levelgen.structure.placement.StructurePlacement;
+import net.minecraft.world.level.levelgen.structure.placement.AbstractSpreadingStructurePlacement;
 
 import java.util.Optional;
 
@@ -24,12 +24,12 @@ public class StructureSetHandler {
     public static ResourceKey<StructureSet> MONASTERIES = createSetKey("monasteries");
 
     private static ResourceKey<StructureSet> createSetKey(String name) {
-        return ResourceKey.create(Registries.STRUCTURE_SET, ResourceLocation.fromNamespaceAndPath(MMCommon.MODID, name));
+        return ResourceKey.create(Registries.STRUCTURE_SET, Identifier.fromNamespaceAndPath(MMCommon.MODID, name));
     }
 
     public static void bootstrap(BootstrapContext<StructureSet> context) {
         HolderGetter<Structure> structures = context.lookup(Registries.STRUCTURE);
-        Optional<StructurePlacement.ExclusionZone> villageExclusionZone = Optional.of(new StructurePlacement.ExclusionZone(context.lookup(Registries.STRUCTURE_SET).getOrThrow(BuiltinStructureSets.VILLAGES), 7));
+        Optional<AbstractSpreadingStructurePlacement.ExclusionZone> villageExclusionZone = Optional.of(new AbstractSpreadingStructurePlacement.ExclusionZone(context.lookup(Registries.STRUCTURE_SET).getOrThrow(BuiltinStructureSets.VILLAGES), 7));
 
         context.register(WROUGHT_CHAMBERS, new StructureSet(
                 structures.getOrThrow(StructureHandler.WROUGHT_CHAMBER),
@@ -40,7 +40,7 @@ public class StructureSetHandler {
                 structures.getOrThrow(StructureHandler.UMVUTHANA_GROVE),
                 new RandomSpreadStructurePlacement(
                         Vec3i.ZERO,
-                        StructurePlacement.FrequencyReductionMethod.DEFAULT,
+                        AbstractSpreadingStructurePlacement.FrequencyReductionMethod.DEFAULT,
                         1,
                         23311138,
                         villageExclusionZone,
@@ -54,7 +54,7 @@ public class StructureSetHandler {
                 structures.getOrThrow(StructureHandler.FROSTMAW),
                 new RandomSpreadStructurePlacement(
                         Vec3i.ZERO,
-                        StructurePlacement.FrequencyReductionMethod.DEFAULT,
+                        AbstractSpreadingStructurePlacement.FrequencyReductionMethod.DEFAULT,
                         1,
                         23317578,
                         villageExclusionZone,

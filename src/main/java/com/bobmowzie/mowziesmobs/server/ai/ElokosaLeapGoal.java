@@ -9,7 +9,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
-import net.minecraft.util.random.WeightedEntry;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.Pose;
@@ -76,9 +75,9 @@ public abstract class ElokosaLeapGoal extends Goal {
         this.jumpCandidates = generateStream()
                 .filter(p -> !p.equals(blockpos)
 //                                && elokosa.getRandom().nextFloat() < 0.2
-                                && (elokosa.level().getBlockState(p).isSolid() || elokosa.level().getBlockState(p).isLadder(elokosa.level(), p, elokosa)))
+                                && (elokosa.level().getBlockState(p).isSolid() || elokosa.level().getBlockState(p).is(BlockTags.CLIMBABLE)))
                 .<PossibleJump>mapMulti((p, downstream) -> {
-                    if (elokosa.level().getBlockState(p).isLadder(elokosa.level(), p, elokosa)) {
+                    if (elokosa.level().getBlockState(p).is(BlockTags.CLIMBABLE)) {
                         downstream.accept(new PossibleJump(p.immutable(), Direction.UP, scoreJump(p, Direction.UP)));
                     }
                     else {
@@ -90,8 +89,8 @@ public abstract class ElokosaLeapGoal extends Goal {
                         downstream.accept(new PossibleJump(p.immutable(), Direction.WEST, scoreJump(p, Direction.WEST)));
                     }
                 })
-                .filter(j -> !elokosa.level().getBlockState(j.getJumpTarget().offset(j.getSurfaceDirection().getNormal())).isSolid())
-                .sorted(Comparator.comparingInt(p -> -p.getWeight().asInt()))
+                .filter(j -> !elokosa.level().getBlockState(j.getJumpTarget().offset(j.getSurfaceDirection().getUnitVec3i())).isSolid())
+                .sorted(Comparator.comparingInt(p -> -p.getWeight()))
                 .collect(Collectors.toCollection(Lists::newArrayList));
     }
 
@@ -150,7 +149,7 @@ public abstract class ElokosaLeapGoal extends Goal {
             if (optional.isPresent()) {
                 PossibleJump possiblejump = optional.get();
                 BlockPos blockpos = possiblejump.getJumpTarget();
-//                EntityBlockSwapper.swapBlock(elokosa.level(), possiblejump.getJumpTarget().offset(possiblejump.getSurfaceDirection().getNormal()), Blocks.TALL_GRASS.defaultBlockState(), 10, false, false);
+//                EntityBlockSwapper.swapBlock(elokosa.level(), possiblejump.getJumpTarget().offset(possiblejump.getSurfaceDirection().getUnitVec3i()), Blocks.TALL_GRASS.defaultBlockState(), 10, false, false);
                 if (this.isAcceptableLandingPosition(possiblejump)) {
                     Vec3 vec3 = getLandingPositionFromJump(possiblejump);
                     if (elokosa.getNightForm() && possiblejump.getSurfaceDirection() == Direction.DOWN) {
@@ -178,21 +177,21 @@ public abstract class ElokosaLeapGoal extends Goal {
         EntityDimensions entityDimensions = elokosa.getDimensions(Pose.STANDING);
         Vec3 leapLocation;
         if (jump.getSurfaceDirection().getAxis().isHorizontal()) {
-            leapLocation = jump.getJumpTarget().offset(jump.getSurfaceDirection().getNormal()).getBottomCenter();
+            leapLocation = Vec3.atBottomCenterOf(jump.getJumpTarget().offset(jump.getSurfaceDirection().getUnitVec3i()));
         }
         else if (jump.getSurfaceDirection() == Direction.DOWN) {
-            leapLocation = jump.getJumpTarget().getBottomCenter().subtract(0, entityDimensions.height(), 0);
+            leapLocation = Vec3.atBottomCenterOf(jump.getJumpTarget()).subtract(0, entityDimensions.height(), 0);
         }
         else {
-            leapLocation = jump.getJumpTarget().above().getBottomCenter();
+            leapLocation = Vec3.atBottomCenterOf(jump.getJumpTarget().above());
         }
         return leapLocation;//.add(0, 0.5, 0);
     }
 
     protected boolean isAcceptableLandingPosition(PossibleJump jump) {
         Level level = elokosa.level();
-        if (!level.getBlockState(jump.getJumpTarget()).isSolid() && !level.getBlockState(jump.getJumpTarget()).isLadder(level, jump.getJumpTarget(), elokosa)) return false;
-        if (elokosa.distanceToSqr(jump.getJumpTarget().getBottomCenter()) < 6) return false;
+        if (!level.getBlockState(jump.getJumpTarget()).isSolid() && !level.getBlockState(jump.getJumpTarget()).is(BlockTags.CLIMBABLE)) return false;
+        if (elokosa.distanceToSqr(Vec3.atBottomCenterOf(jump.getJumpTarget())) < 6) return false;
 
         EntityDimensions entityDimensions = elokosa.getDimensions(Pose.STANDING);
         Vec3 leapLocation = getLandingPositionFromJump(jump);
@@ -226,14 +225,19 @@ public abstract class ElokosaLeapGoal extends Goal {
         super.stop();
     }
 
-    public static class PossibleJump extends WeightedEntry.IntrusiveBase {
+    public static class PossibleJump {
         private final BlockPos jumpTarget;
         private final Direction surfaceDirection;
+        private final int weight;
 
         public PossibleJump(BlockPos jumpTarget, Direction surfaceDirection, int weight) {
-            super(weight);
+            this.weight = weight;
             this.jumpTarget = jumpTarget;
             this.surfaceDirection = surfaceDirection;
+        }
+
+        public int getWeight() {
+            return this.weight;
         }
 
         public BlockPos getJumpTarget() {

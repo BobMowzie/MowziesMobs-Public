@@ -1,27 +1,29 @@
 package com.bobmowzie.mowziesmobs.client.render.block;
 
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import com.bobmowzie.mowziesmobs.MMCommon;
 import com.bobmowzie.mowziesmobs.client.model.LayerHandler;
 import com.bobmowzie.mowziesmobs.client.model.tools.MathUtils;
 import com.bobmowzie.mowziesmobs.server.block.entity.GongBlockEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
+import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import com.bobmowzie.mowziesmobs.client.render.MowzieRenderUtils;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import org.jetbrains.annotations.NotNull;
 
-public class GongRenderer implements BlockEntityRenderer<GongBlockEntity> {
-    public static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(MMCommon.MODID, "textures/block/gong.png");
+public class GongRenderer implements BlockEntityRenderer<GongBlockEntity, GongRenderer.GongRenderState> {
+    public static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(MMCommon.MODID, "textures/block/gong.png");
     private final ModelPart gongBase;
     private final ModelPart chain;
 
@@ -56,13 +58,14 @@ public class GongRenderer implements BlockEntityRenderer<GongBlockEntity> {
     }
 
     @Override
-    public void render(GongBlockEntity entity, float delta, PoseStack poseStack, MultiBufferSource buffer, int packedLight, int overlay) {
-        poseStack.pushPose();
-        poseStack.translate(0.5, 1.485, 0.5);
-        poseStack.mulPose(MathUtils.quatFromRotationXYZ(0, 0, 180, true));
-        if (entity.facing.getAxis() == Direction.Axis.X) {
-            poseStack.mulPose(MathUtils.quatFromRotationXYZ(0, 90, 0, true));
-        }
+    public GongRenderState createRenderState() {
+        return new GongRenderState();
+    }
+
+    @Override
+    public void extractRenderState(GongBlockEntity entity, GongRenderState state, float delta, Vec3 cameraPos, ModelFeatureRenderer.CrumblingOverlay breakProgress) {
+        BlockEntityRenderer.super.extractRenderState(entity, state, delta, cameraPos, breakProgress);
+        state.facingX = entity.facing.getAxis() == Direction.Axis.X;
 
         float f = (float)entity.ticks + delta;
         float f1 = 0.0F;
@@ -78,21 +81,33 @@ public class GongRenderer implements BlockEntityRenderer<GongBlockEntity> {
                 f1 = -f3;
             }
         }
+        state.chainRot = f1;
+    }
 
-        this.chain.xRot = f1;
+    @Override
+    public void submit(GongRenderState state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
+        poseStack.pushPose();
+        poseStack.translate(0.5, 1.485, 0.5);
+        poseStack.rotate(MathUtils.quatFromRotationXYZ(0, 0, 180, true));
+        if (state.facingX) {
+            poseStack.rotate(MathUtils.quatFromRotationXYZ(0, 90, 0, true));
+        }
 
-        VertexConsumer vertexconsumer = buffer.getBuffer(RenderType.entityCutoutNoCull(TEXTURE));
-        this.gongBase.render(poseStack, vertexconsumer, packedLight, overlay);
+        MowzieRenderUtils.submitGeometry(collector, poseStack, RenderTypes.entityCutout(TEXTURE), (drawStack, vertexconsumer) -> {
+            this.chain.xRot = state.chainRot;
+            this.gongBase.render(drawStack, vertexconsumer, state.lightCoords, OverlayTexture.NO_OVERLAY);
+        });
         poseStack.popPose();
     }
 
+    // 26.x has no per-block-entity render bounds; the gong reaches a block to each side and two up, so skip culling.
+    @Override
+    public boolean shouldRenderOffScreen() {
+        return true;
+    }
 
-    @Override // Can be debugged with the '/neoforge debug_blockentity_renderbounds true' command
-    public @NotNull AABB getRenderBoundingBox(@NotNull GongBlockEntity gong) {
-        AABB bounds = new AABB(gong.getBlockPos());
-        bounds = bounds.expandTowards(new Vec3(gong.facing.getClockWise().step()));
-        bounds = bounds.expandTowards(new Vec3(gong.facing.getCounterClockWise().step()));
-        bounds = bounds.expandTowards(0, 2, 0);
-        return bounds;
+    public static class GongRenderState extends BlockEntityRenderState {
+        public boolean facingX;
+        public float chainRot;
     }
 }

@@ -2,9 +2,7 @@
   "type": "minecraft:crafting_shaped",
   "category": "building",
   "key": {
-    "S": {
-      "item": "mowziesmobs:painted_acacia_slab"
-    }
+    "S": "mowziesmobs:painted_acacia_slab"
   },
   "pattern": [
     "S",

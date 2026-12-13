@@ -1,5 +1,9 @@
 package com.bobmowzie.mowziesmobs.server.entity.effects;
 
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import com.bobmowzie.mowziesmobs.MMCommon;
 import com.bobmowzie.mowziesmobs.client.model.tools.ControlledAnimation;
 import com.bobmowzie.mowziesmobs.client.particle.ParticleHandler;
@@ -41,6 +45,11 @@ import java.util.List;
 import java.util.Optional;
 
 public class EntitySolarBeam extends Entity {
+
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        return false;
+    }
     public static final double RADIUS_UMVUTHI = 30;
     public static final double RADIUS_PLAYER = 20;
     public LivingEntity caster;
@@ -73,8 +82,7 @@ public class EntitySolarBeam extends Entity {
 
     public EntitySolarBeam(EntityType<? extends EntitySolarBeam> type, Level world) {
         super(type, world);
-        noCulling = true;
-        if (world.isClientSide) {
+        if (world.isClientSide()) {
             attractorPos = new Vec3[] {new Vec3(0, 0, 0)};
         }
     }
@@ -88,14 +96,14 @@ public class EntitySolarBeam extends Entity {
         this.setPos(x, y, z);
         this.calculateEndPos();
         MMCommon.PROXY.playSolarBeamSound(this);
-        if (!world.isClientSide) {
+        if (!world.isClientSide()) {
             this.setCasterID(caster.getId());
         }
     }
 
     @Override
     public PushReaction getPistonPushReaction() {
-        return PushReaction.IGNORE;
+        return PushReaction.IGNORE_ENTITY;
     }
 
     @Override
@@ -109,11 +117,11 @@ public class EntitySolarBeam extends Entity {
         xo = getX();
         yo = getY();
         zo = getZ();
-        if (tickCount == 1 && level().isClientSide) {
+        if (tickCount == 1 && level().isClientSide()) {
             caster = (LivingEntity) level().getEntity(getCasterID());
         }
 
-        if (!level().isClientSide) {
+        if (!level().isClientSide()) {
             if (getHasPlayer()) {
                 this.updateWithPlayer();
             }
@@ -126,7 +134,7 @@ public class EntitySolarBeam extends Entity {
             renderPitch = (float) (-caster.getXRot() * Math.PI / 180.0d);
         }
 
-        if (!on && appear.getTimer() == 0) {
+        if (!on && appear.getDeltaTracker() == 0) {
             this.discard() ;
         }
         if (on && tickCount > 20) {
@@ -137,7 +145,7 @@ public class EntitySolarBeam extends Entity {
 
         if (caster != null && !caster.isAlive()) discard() ;
 
-        if (level().isClientSide && tickCount <= 10 && caster != null) {
+        if (level().isClientSide() && tickCount <= 10 && caster != null) {
             int particleCount = 8;
             while (--particleCount != 0) {
                 double radius = 2f * caster.getBbWidth();
@@ -194,7 +202,7 @@ public class EntitySolarBeam extends Entity {
             if (blockSide != null) {
                 spawnExplosionParticles(2);
             }
-            if (!level().isClientSide) {
+            if (!level().isClientSide()) {
                 for (Entity target : hit) {
                     if (target instanceof ItemEntity) continue;
                     if (caster instanceof EntityUmvuthi && target instanceof LeaderSunstrikeImmune) {
@@ -214,7 +222,7 @@ public class EntitySolarBeam extends Entity {
                         DamageUtil.dealMixedDamage((LivingEntity) target, damageSources().mobProjectile(this, caster), damageMob, damageSources().onFire(), damageFire);
                     }
                     else {
-                        target.hurt(damageSources().mobProjectile(this, caster), damageMob);
+                        target.hurtOrSimulate(damageSources().mobProjectile(this, caster), damageMob);
                     }
                 }
             } else {
@@ -317,10 +325,10 @@ public class EntitySolarBeam extends Entity {
     }
 
     @Override
-    protected void readAdditionalSaveData(CompoundTag nbt) {}
+    protected void readAdditionalSaveData(ValueInput nbt) {}
 
     @Override
-    protected void addAdditionalSaveData(CompoundTag nbt) {}
+    protected void addAdditionalSaveData(ValueOutput nbt) {}
 
     private void calculateEndPos() {
         double radius = caster instanceof EntityUmvuthi ? RADIUS_UMVUTHI : RADIUS_PLAYER;

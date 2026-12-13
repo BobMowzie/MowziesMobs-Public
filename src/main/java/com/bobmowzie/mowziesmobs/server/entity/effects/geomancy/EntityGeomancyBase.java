@@ -1,5 +1,7 @@
 package com.bobmowzie.mowziesmobs.server.entity.effects.geomancy;
 
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import com.bobmowzie.mowziesmobs.server.block.ICopiedBlockProperties;
 import com.bobmowzie.mowziesmobs.server.entity.EntityHandler;
 import com.bobmowzie.mowziesmobs.server.entity.effects.EntityCameraShake;
@@ -22,9 +24,10 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Explosion;
@@ -35,11 +38,11 @@ import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.common.Tags;
+import com.bobmowzie.mowziesmobs.platform.Tags;
 import org.jetbrains.annotations.NotNull;
-import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.util.GeckoLibUtil;
+import com.geckolib.animatable.GeoEntity;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.util.GeckoLibUtil;
 
 import java.util.Optional;
 
@@ -73,7 +76,7 @@ public abstract class EntityGeomancyBase extends EntityMagicEffect implements Ge
 
     public EntityGeomancyBase(EntityType<? extends EntityMagicEffect> type, Level worldIn, LivingEntity caster, BlockState blockState, BlockPos pos) {
         super(type, worldIn, caster);
-        if (!worldIn.isClientSide && blockState != null && EffectGeomancy.isBlockUseable(blockState)) {
+        if (!worldIn.isClientSide() && blockState != null && EffectGeomancy.isBlockUseable(blockState)) {
             BlockState newBlock = changeBlock(blockState);
             setBlock(newBlock);
         }
@@ -89,16 +92,16 @@ public abstract class EntityGeomancyBase extends EntityMagicEffect implements Ge
             }
         }
 
-        ResourceKey<Block> blockKey = blockState.getBlock().builtInRegistryHolder().getKey();
+        ResourceKey<Block> blockKey = blockState.getBlock().builtInRegistryHolder().key();
         if (blockKey != null) {
-            String blockString = blockKey.location().toString();
+            String blockString = blockKey.identifier().toString();
             if (blockState.getBlock() instanceof SlabBlock && blockString.endsWith("_slab")) {
                 String baseBlockString = blockString.substring(0, blockString.lastIndexOf('_'));
                 if (baseBlockString.endsWith("brick")) {
                     baseBlockString += "s";
                 }
-                Registry<Block> blockRegistry = level().registryAccess().registryOrThrow(Registries.BLOCK);
-                Optional<Block> optional = blockRegistry.getOptional(ResourceLocation.tryParse(baseBlockString));
+                Registry<Block> blockRegistry = level().registryAccess().lookupOrThrow(Registries.BLOCK);
+                Optional<Block> optional = blockRegistry.getOptional(Identifier.tryParse(baseBlockString));
                 if (optional.isPresent()) {
                     blockState = optional.get().defaultBlockState();
                 }
@@ -143,7 +146,7 @@ public abstract class EntityGeomancyBase extends EntityMagicEffect implements Ge
     }
 
     @Override
-    public boolean canBeCollidedWith() {
+    public boolean canBeCollidedWith(Entity other) {
         return true;
     }
 
@@ -154,7 +157,7 @@ public abstract class EntityGeomancyBase extends EntityMagicEffect implements Ge
 
     @Override
     public PushReaction getPistonPushReaction() {
-        return PushReaction.IGNORE;
+        return PushReaction.IGNORE_ENTITY;
     }
 
     @Override
@@ -232,8 +235,8 @@ public abstract class EntityGeomancyBase extends EntityMagicEffect implements Ge
             particlePos = particlePos.yRot((float) (random.nextFloat() * 2 * Math.PI));
             particlePos = particlePos.xRot((float) (random.nextFloat() * 2 * Math.PI));
             particlePos = particlePos.add(0, getBbHeight() / 2.0, 0);
-            Camera camera = Minecraft.getInstance().gameRenderer.getMainCamera();
-            boolean overrideLimiter = camera.getPosition().distanceToSqr(getX(), getY(), getZ()) < 64 * 64;
+            Camera camera = Minecraft.getInstance().gameRenderer.mainCamera();
+            boolean overrideLimiter = camera.position().distanceToSqr(getX(), getY(), getZ()) < 64 * 64;
             level().addAlwaysVisibleParticle(new BlockParticleOption(ParticleTypes.BLOCK, getBlock()), overrideLimiter, getX() + particlePos.x, getY() + 0.5 + particlePos.y, getZ() + particlePos.z, particlePos.x, particlePos.y, particlePos.z);
         }
     }
@@ -271,30 +274,30 @@ public abstract class EntityGeomancyBase extends EntityMagicEffect implements Ge
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag compound) {
+    public void addAdditionalSaveData(ValueOutput compound) {
         super.addAdditionalSaveData(compound);
         BlockState blockState = getBlock();
-        if (blockState != null) compound.put("block", NbtUtils.writeBlockState(blockState));
+        if (blockState != null) compound.store("block", BlockState.CODEC, blockState);
         if (doRemoveTimer()) compound.putInt("deathTime", getDeathTime());
         compound.putInt("tier", getTier().ordinal());
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag compound) {
+    public void readAdditionalSaveData(ValueInput compound) {
         super.readAdditionalSaveData(compound);
-        Tag blockStateCompound = compound.get("block");
-        if (blockStateCompound != null) {
-            BlockState blockState = NbtUtils.readBlockState(this.level().holderLookup(Registries.BLOCK), (CompoundTag) blockStateCompound);
+        Optional<BlockState> blockStateCompound = compound.read("block", BlockState.CODEC);
+        if (blockStateCompound.isPresent()) {
+            BlockState blockState = blockStateCompound.get();
             setBlock(blockState);
         }
         if (compound.contains("deathTime")) {
             doRemoveTimer = true;
-            setDeathTime(compound.getInt("deathTime"));
+            setDeathTime(compound.getIntOr("deathTime", 0));
         }
         else {
             doRemoveTimer = false;
         }
-        setTier(GeomancyTier.values()[compound.getInt("tier")]);
+        setTier(GeomancyTier.values()[compound.getIntOr("tier", 0)]);
     }
 
     @Override

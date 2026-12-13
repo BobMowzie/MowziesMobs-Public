@@ -1,7 +1,9 @@
 package com.bobmowzie.mowziesmobs.client.particle;
 
 import com.bobmowzie.mowziesmobs.client.render.MMRenderType;
-import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.renderer.state.level.QuadParticleRenderState;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.util.RandomSource;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -14,13 +16,13 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.StringRepresentable;
-import net.neoforged.neoforge.network.codec.NeoForgeStreamCodecs;
+import com.bobmowzie.mowziesmobs.platform.network.NeoForgeStreamCodecs;
 import org.jetbrains.annotations.NotNull;
 
 /**
  * Created by BobMowzie on 6/2/2017.
  */
-public class ParticleCloud extends TextureSheetParticle {
+public class ParticleCloud extends SingleQuadParticle {
     private final float red;
     private final float green;
     private final float blue;
@@ -45,8 +47,8 @@ public class ParticleCloud extends TextureSheetParticle {
         }
     }
 
-    public ParticleCloud(ClientLevel world, double x, double y, double z, double vx, double vy, double vz, double r, double g, double b, double scale, int duration, EnumCloudBehavior behavior, double airDrag) {
-        super(world, x, y, z);
+    public ParticleCloud(ClientLevel world, double x, double y, double z, double vx, double vy, double vz, double r, double g, double b, double scale, int duration, EnumCloudBehavior behavior, double airDrag, TextureAtlasSprite sprite) {
+        super(world, x, y, z, sprite);
         this.scale = (float) scale * 0.5f * 0.1f;
         lifetime = duration;
         xd = vx * 0.5;
@@ -61,7 +63,7 @@ public class ParticleCloud extends TextureSheetParticle {
     }
 
     @Override
-    public ParticleRenderType getRenderType() {
+    protected Layer getLayer() {
         return MMRenderType.PARTICLE_SHEET_TRANSLUCENT_NO_DEPTH;
     }
 
@@ -74,7 +76,7 @@ public class ParticleCloud extends TextureSheetParticle {
     }
 
     @Override
-    public void render(VertexConsumer buffer, Camera renderInfo, float partialTicks) {
+    public void extract(QuadParticleRenderState buffer, Camera renderInfo, float partialTicks) {
         float var = (age + partialTicks)/(float)lifetime;
         alpha = 0.2f * ((float) (1 - Math.exp(5 * (var - 1)) - Math.pow(2000, -var)));
         if (alpha < 0.01) alpha = 0.01f;
@@ -82,7 +84,7 @@ public class ParticleCloud extends TextureSheetParticle {
         else if (behavior == EnumCloudBehavior.GROW) this.quadSize = scale * ((0.7f * var) + 0.3f);
         else this.quadSize = scale;
 
-        super.render(buffer, renderInfo, partialTicks);
+        super.extract(buffer, renderInfo, partialTicks);
     }
 
     public static final class Provider implements ParticleProvider<Data> {
@@ -93,8 +95,8 @@ public class ParticleCloud extends TextureSheetParticle {
         }
 
         @Override
-        public Particle createParticle(Data typeIn, @NotNull ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
-            ParticleCloud particleCloud = new ParticleCloud(worldIn, x, y, z, xSpeed, ySpeed, zSpeed, typeIn.red(), typeIn.green(), typeIn.blue(), typeIn.scale(), typeIn.duration(), typeIn.behavior(), typeIn.airDrag());
+        public Particle createParticle(Data typeIn, @NotNull ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random) {
+            ParticleCloud particleCloud = new ParticleCloud(worldIn, x, y, z, xSpeed, ySpeed, zSpeed, typeIn.red(), typeIn.green(), typeIn.blue(), typeIn.scale(), typeIn.duration(), typeIn.behavior(), typeIn.airDrag(), spriteSet.first());
             particleCloud.setSpriteFromAge(spriteSet);
             particleCloud.setColor(typeIn.red(), typeIn.green(), typeIn.blue());
             return particleCloud;
@@ -115,7 +117,7 @@ public class ParticleCloud extends TextureSheetParticle {
                 ).apply(instance, Data::new)
         );
 
-        public static final StreamCodec<RegistryFriendlyByteBuf, Data> STREAM_CODEC = NeoForgeStreamCodecs.composite(
+        public static final StreamCodec<RegistryFriendlyByteBuf, Data> STREAM_CODEC = StreamCodec.composite(
                 ByteBufCodecs.FLOAT, Data::red,
                 ByteBufCodecs.FLOAT, Data::green,
                 ByteBufCodecs.FLOAT, Data::blue,

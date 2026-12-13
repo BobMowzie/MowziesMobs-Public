@@ -2,7 +2,8 @@
 	"credit": "Made with Blockbench",
 	"texture_size": [32, 32],
 	"textures": {
-		"0": "mowziesmobs:item/wrought_axe"
+		"0": "mowziesmobs:item/wrought_axe",
+		"particle": "mowziesmobs:item/wrought_axe"
 	},
 	"elements": [
 		{

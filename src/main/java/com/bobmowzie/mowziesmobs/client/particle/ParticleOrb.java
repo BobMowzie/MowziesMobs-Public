@@ -3,7 +3,9 @@ package com.bobmowzie.mowziesmobs.client.particle;
 import com.bobmowzie.mowziesmobs.client.model.tools.MathUtils;
 import com.bobmowzie.mowziesmobs.client.render.MMRenderType;
 import com.bobmowzie.mowziesmobs.server.message.NetworkHandler;
-import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.renderer.state.level.QuadParticleRenderState;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.util.RandomSource;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -17,7 +19,7 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import org.jetbrains.annotations.NotNull;
 
-public class ParticleOrb extends TextureSheetParticle {
+public class ParticleOrb extends SingleQuadParticle {
     private double targetX;
     private double targetY;
     private double targetZ;
@@ -30,8 +32,8 @@ public class ParticleOrb extends TextureSheetParticle {
     private int mode;
     private double duration;
 
-    public ParticleOrb(ClientLevel world, double x, double y, double z, double targetX, double targetZ) {
-        super(world, x, y, z);
+    public ParticleOrb(ClientLevel world, double x, double y, double z, double targetX, double targetZ, TextureAtlasSprite sprite) {
+        super(world, x, y, z, sprite);
         this.targetX = targetX;
         this.targetZ = targetZ;
         quadSize = (4.5F + random.nextFloat() * 1.5F) * 0.1f;
@@ -43,8 +45,8 @@ public class ParticleOrb extends TextureSheetParticle {
         red = green = blue = 1;
     }
 
-    public ParticleOrb(ClientLevel world, double x, double y, double z, double targetX, double targetY, double targetZ, double speed) {
-        this(world, x, y, z, targetX, targetZ);
+    public ParticleOrb(ClientLevel world, double x, double y, double z, double targetX, double targetY, double targetZ, double speed, TextureAtlasSprite sprite) {
+        this(world, x, y, z, targetX, targetZ, sprite);
         this.targetY = targetY;
         this.startX = x;
         this.startY = y;
@@ -54,8 +56,8 @@ public class ParticleOrb extends TextureSheetParticle {
         alpha = 0.1f;
     }
 
-    public ParticleOrb(ClientLevel world, double x, double y, double z, double vx, double vy, double vz, double r, double g, double b, double scale, int duration) {
-        super(world, x, y, z);
+    public ParticleOrb(ClientLevel world, double x, double y, double z, double vx, double vy, double vz, double r, double g, double b, double scale, int duration, TextureAtlasSprite sprite) {
+        super(world, x, y, z, sprite);
         quadSize = (float) scale * 0.1f;
         lifetime = duration;
         this.duration = duration;
@@ -67,13 +69,13 @@ public class ParticleOrb extends TextureSheetParticle {
     }
 
     @Override
-    public ParticleRenderType getRenderType() {
+    protected Layer getLayer() {
         return MMRenderType.PARTICLE_SHEET_TRANSLUCENT_NO_DEPTH;
     }
 
     @Override
-    public int getLightColor(float delta) {
-        return 240 | super.getLightColor(delta) & 0xFF0000;
+    protected int getLightCoords(float delta) {
+        return 240 | super.getLightCoords(delta) & 0xFF0000;
     }
 
     @Override
@@ -121,14 +123,14 @@ public class ParticleOrb extends TextureSheetParticle {
     }
 
     @Override
-    public void render(VertexConsumer buffer, Camera renderInfo, float partialTicks) {
+    public void extract(QuadParticleRenderState buffer, Camera renderInfo, float partialTicks) {
         if (mode == 2) alpha = Math.max(1 - ((float)age + partialTicks)/(float)duration, 0.001f);
         else alpha = ((float)age + partialTicks)/(float)duration;
         rCol = red;
         gCol = green;
         bCol = blue;
 
-        super.render(buffer, renderInfo, partialTicks);
+        super.extract(buffer, renderInfo, partialTicks);
     }
 
     public static final class Provider implements ParticleProvider<Data> {
@@ -139,14 +141,14 @@ public class ParticleOrb extends TextureSheetParticle {
         }
 
         @Override
-        public Particle createParticle(Data data, @NotNull ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
+        public Particle createParticle(Data data, @NotNull ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random) {
             ParticleOrb particle = switch (data.mode()) {
                 case 0:
-                    yield new ParticleOrb(level, x, y, z, data.targetX(), data.targetZ());
+                    yield new ParticleOrb(level, x, y, z, data.targetX(), data.targetZ(), spriteSet.first());
                 case 1:
-                    yield new ParticleOrb(level, x, y, z, data.targetX(), data.targetY(), data.targetZ(), data.speed());
+                    yield new ParticleOrb(level, x, y, z, data.targetX(), data.targetY(), data.targetZ(), data.speed(), spriteSet.first());
                 default:
-                    yield new ParticleOrb(level, x, y, z, xSpeed, ySpeed, zSpeed, data.red(), data.green(), data.blue(), data.scale(), data.duration());
+                    yield new ParticleOrb(level, x, y, z, xSpeed, ySpeed, zSpeed, data.red(), data.green(), data.blue(), data.scale(), data.duration(), spriteSet.first());
             };
 
             particle.setSpriteFromAge(spriteSet);

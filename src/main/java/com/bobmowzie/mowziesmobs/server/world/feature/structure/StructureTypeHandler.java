@@ -1,5 +1,6 @@
 package com.bobmowzie.mowziesmobs.server.world.feature.structure;
 
+import net.minecraft.core.registries.BuiltInRegistries;
 import com.bobmowzie.mowziesmobs.MMCommon;
 import com.bobmowzie.mowziesmobs.server.config.ConfigHandler;
 import com.bobmowzie.mowziesmobs.server.world.BiomeChecker;
@@ -9,16 +10,16 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureType;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
-import net.neoforged.neoforge.registries.DeferredHolder;
-import net.neoforged.neoforge.registries.DeferredRegister;
+import com.bobmowzie.mowziesmobs.platform.DeferredHolder;
+import com.bobmowzie.mowziesmobs.platform.DeferredRegister;
 
 import java.util.HashSet;
 import java.util.Set;
 import java.util.function.Supplier;
 
 public class StructureTypeHandler {
-    public static final DeferredRegister<StructureType<?>> STRUCTURE_TYPE_REG = DeferredRegister.create(Registries.STRUCTURE_TYPE, MMCommon.MODID);
-    public static final DeferredRegister<StructurePieceType> STRUCTURE_PIECE_TYPE_REG = DeferredRegister.create(Registries.STRUCTURE_PIECE, MMCommon.MODID);
+    public static final DeferredRegister<StructureType<?>> STRUCTURE_TYPE_REG = DeferredRegister.create(BuiltInRegistries.STRUCTURE_TYPE, MMCommon.MODID);
+    public static final DeferredRegister<StructurePieceType> STRUCTURE_PIECE_TYPE_REG = DeferredRegister.create(BuiltInRegistries.STRUCTURE_PIECE, MMCommon.MODID);
 
     public static DeferredHolder<StructureType<?>, StructureType<WroughtnautChamberStructure>> WROUGHTNAUT_CHAMBER = registerStructureType("wrought_chamber", () -> () -> WroughtnautChamberStructure.CODEC);
     public static DeferredHolder<StructurePieceType, StructurePieceType> WROUGHTNAUT_CHAMBER_PIECE = registerStructurePieceType("wrought_chamber_template", WroughtnautChamberPieces.Piece::new);

@@ -1,5 +1,6 @@
 package com.bobmowzie.mowziesmobs.server.capability;
 
+import net.minecraft.nbt.NbtOps;
 import com.google.common.collect.Maps;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
@@ -8,12 +9,12 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
-import net.neoforged.neoforge.common.util.INBTSerializable;
+import com.bobmowzie.mowziesmobs.platform.NbtSerializable;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Map;
 
-public class LivingData implements INBTSerializable<CompoundTag> {
+public class LivingData implements NbtSerializable {
     float lastDamage = 0;
     boolean hasSunblock;
     private final Map<Holder<MobEffect>, MobEffectInstance> eclipsedEffects = Maps.newHashMap();
@@ -52,13 +53,13 @@ public class LivingData implements INBTSerializable<CompoundTag> {
     }
 
     @Override
-    public CompoundTag serializeNBT(@NotNull HolderLookup.Provider lookup) {
+    public CompoundTag serializeNBT() {
         CompoundTag compound = new CompoundTag();
         if (!this.eclipsedEffects.isEmpty()) {
             ListTag listtag = new ListTag();
 
             for (MobEffectInstance mobeffectinstance : this.eclipsedEffects.values()) {
-                listtag.add(mobeffectinstance.save());
+                MobEffectInstance.CODEC.encodeStart(NbtOps.INSTANCE, mobeffectinstance).ifSuccess(listtag::add);
             }
 
             compound.put("eclipsed_effects", listtag);
@@ -67,13 +68,12 @@ public class LivingData implements INBTSerializable<CompoundTag> {
     }
 
     @Override
-    public void deserializeNBT(@NotNull HolderLookup.Provider lookup, @NotNull CompoundTag compound) {
-        if (compound.contains("eclipsed_effects", 9)) {
-            ListTag listtag = compound.getList("eclipsed_effects", 10);
+    public void deserializeNBT(CompoundTag compound) {
+        if (compound.contains("eclipsed_effects")) {
+            ListTag listtag = compound.getListOrEmpty("eclipsed_effects");
 
             for (int i = 0; i < listtag.size(); i++) {
-                CompoundTag compoundtag = listtag.getCompound(i);
-                MobEffectInstance mobeffectinstance = MobEffectInstance.load(compoundtag);
+                MobEffectInstance mobeffectinstance = MobEffectInstance.CODEC.parse(NbtOps.INSTANCE, listtag.get(i)).result().orElse(null);
                 if (mobeffectinstance != null) {
                     this.eclipsedEffects.put(mobeffectinstance.getEffect(), mobeffectinstance);
                 }

@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "mowziesmobs:dart"
+        "recipes": "mowziesmobs:dart"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

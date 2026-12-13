@@ -1,5 +1,8 @@
 package com.bobmowzie.mowziesmobs.server;
 
+import net.minecraft.server.level.ServerLevel;
+import java.util.Comparator;
+import net.minecraft.world.entity.EquipmentSlot;
 import com.bobmowzie.mowziesmobs.MMCommon;
 import com.bobmowzie.mowziesmobs.client.particle.ParticleHandler;
 import com.bobmowzie.mowziesmobs.client.particle.ParticleVanillaCloudExtended;
@@ -40,7 +43,7 @@ import com.bobmowzie.mowziesmobs.server.sound.MMSounds;
 import com.bobmowzie.mowziesmobs.server.world.feature.structure.StructureTypeHandler;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.stats.Stats;
 import net.minecraft.tags.BlockTags;
@@ -59,13 +62,13 @@ import net.minecraft.world.entity.ai.goal.AvoidEntityGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.animal.Animal;
-import net.minecraft.world.entity.animal.Parrot;
+import net.minecraft.world.entity.animal.parrot.Parrot;
 import net.minecraft.world.entity.decoration.ItemFrame;
-import net.minecraft.world.entity.monster.AbstractSkeleton;
-import net.minecraft.world.entity.monster.Pillager;
-import net.minecraft.world.entity.monster.Zombie;
-import net.minecraft.world.entity.monster.ZombifiedPiglin;
-import net.minecraft.world.entity.npc.AbstractVillager;
+import net.minecraft.world.entity.monster.skeleton.AbstractSkeleton;
+import net.minecraft.world.entity.monster.illager.Pillager;
+import net.minecraft.world.entity.monster.zombie.Zombie;
+import net.minecraft.world.entity.monster.zombie.ZombifiedPiglin;
+import net.minecraft.world.entity.npc.villager.AbstractVillager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -76,27 +79,56 @@ import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
-import net.neoforged.neoforge.event.entity.EntityMountEvent;
-import net.neoforged.neoforge.event.entity.living.*;
-import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
-import net.neoforged.neoforge.event.entity.player.CriticalHitEvent;
-import net.neoforged.neoforge.event.entity.player.PlayerEvent;
-import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
-import net.neoforged.neoforge.event.furnace.FurnaceFuelBurnTimeEvent;
-import net.neoforged.neoforge.event.level.BlockEvent;
-import net.neoforged.neoforge.event.tick.EntityTickEvent;
-import net.neoforged.neoforge.event.tick.PlayerTickEvent;
-import net.neoforged.neoforge.network.PacketDistributor;
+import com.bobmowzie.mowziesmobs.platform.event.EntityJoinLevelEvent;
+import com.bobmowzie.mowziesmobs.platform.event.EntityMountEvent;
+import com.bobmowzie.mowziesmobs.platform.event.*;
+import com.bobmowzie.mowziesmobs.platform.event.AttackEntityEvent;
+import com.bobmowzie.mowziesmobs.platform.event.CriticalHitEvent;
+import com.bobmowzie.mowziesmobs.platform.event.PlayerEvent;
+import com.bobmowzie.mowziesmobs.platform.event.PlayerInteractEvent;
+import com.bobmowzie.mowziesmobs.platform.event.MMEvents;
+import com.bobmowzie.mowziesmobs.platform.event.BlockEvent;
+import com.bobmowzie.mowziesmobs.platform.event.EntityTickEvent;
+import com.bobmowzie.mowziesmobs.platform.event.PlayerTickEvent;
+import com.bobmowzie.mowziesmobs.platform.network.PacketDistributor;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
 public final class ServerEventHandler {
+    public static void register() {
+        ServerEventHandler handler = new ServerEventHandler();
+        MMEvents.ENTITY_JOIN_LEVEL.register(handler::onJoinWorld);
+        MMEvents.ENTITY_TICK.register(handler::onLivingTick);
+        MMEvents.EFFECT_APPLICABLE.register(handler::onPotionEffectApplicable);
+        MMEvents.EFFECT_ADDED.register(handler::onAddPotionEffect);
+        MMEvents.EFFECT_REMOVE.register(handler::onRemovePotionEffect);
+        MMEvents.DAMAGE_PRE.register(handler::onLivingHurtPre);
+        MMEvents.DAMAGE_POST.register(handler::onLivingHurtPost);
+        MMEvents.PLAYER_TICK.register(handler::onPlayerTick);
+        MMEvents.FALL.register(handler::onLivingFall);
+        MMEvents.USE_ITEM_START.register(handler::onUseItem);
+        MMEvents.BLOCK_PLACE.register(handler::onPlaceBlock);
+        MMEvents.DEATH.register(handler::onLivingDeath);
+        MMEvents.RIGHT_CLICK_ITEM.register(handler::onFillBucket);
+        MMEvents.BLOCK_BREAK.register(handler::onBreakBlock);
+        MMEvents.RIGHT_CLICK_EMPTY.register(handler::onPlayerInteract);
+        MMEvents.ENTITY_INTERACT.register(handler::onPlayerInteract);
+        MMEvents.RIGHT_CLICK_BLOCK.register(handler::onPlayerInteract);
+        MMEvents.LEFT_CLICK_EMPTY.register(handler::onPlayerLeftClick);
+        MMEvents.DAMAGE_POST.register(handler::onLivingDamage);
+        MMEvents.RIGHT_CLICK_ITEM.register(handler::onPlayerInteract);
+        MMEvents.LEFT_CLICK_BLOCK.register(handler::onPlayerLeftClick);
+        MMEvents.JUMP.register(handler::onLivingJump);
+        MMEvents.ATTACK_ENTITY.register(handler::onPlayerAttack);
+        MMEvents.CRITICAL_HIT.register(handler::checkCritEvent);
+        MMEvents.EQUIPMENT_CHANGE.register(handler::onEquipmentChanged);
+        MMEvents.MOUNT.register(handler::onRideEntity);
+        MMEvents.PLAYER_RESPAWN.register(handler::onPlayerRespawn);
+        MMEvents.SPAWN_PLACEMENT_CHECK.register(handler::onSpawnPlacementCheck);
+    }
 
-    @SubscribeEvent
     public void onJoinWorld(EntityJoinLevelEvent event) {
         if (event.getEntity() instanceof Player) {
             DataHandler.getData(event.getEntity(), DataHandler.PLAYER_DATA).addedToWorld(event);
@@ -139,15 +171,14 @@ public final class ServerEventHandler {
         }
     }
 
-    private static final ResourceLocation GEOMANCY_BELT_DEFENSE = ResourceLocation.fromNamespaceAndPath(MMCommon.MODID, "geomancy_belt_defense_boost");
+    private static final Identifier GEOMANCY_BELT_DEFENSE = Identifier.fromNamespaceAndPath(MMCommon.MODID, "geomancy_belt_defense_boost");
     private static final AttributeModifier DEFENSE_MODIFIER_BELT = new AttributeModifier(GEOMANCY_BELT_DEFENSE, 4D, AttributeModifier.Operation.ADD_VALUE);
-    private static final ResourceLocation GEOMANCY_BELT_KNOCKBACK_RESISTANCE = ResourceLocation.fromNamespaceAndPath(MMCommon.MODID, "geomancy_belt_knockback_resistance_boost");
+    private static final Identifier GEOMANCY_BELT_KNOCKBACK_RESISTANCE = Identifier.fromNamespaceAndPath(MMCommon.MODID, "geomancy_belt_knockback_resistance_boost");
     private static final AttributeModifier KNOCKBACK_MODIFIER_BELT = new AttributeModifier(GEOMANCY_BELT_KNOCKBACK_RESISTANCE, 1D, AttributeModifier.Operation.ADD_VALUE);
 
-    @SubscribeEvent
     public void onLivingTick(EntityTickEvent.Post event) {
         if (event.getEntity() instanceof LivingEntity livingEntity) {
-            if (!livingEntity.level().isClientSide) {
+            if (!livingEntity.level().isClientSide()) {
                 Item headItemStack = livingEntity.getItemBySlot(EquipmentSlot.HEAD).getItem();
                 if (headItemStack instanceof ItemUmvuthanaMask mask) {
                     EffectHandler.addOrCombineEffect(livingEntity, mask.getPotion(), 50, 0, true, false);
@@ -156,7 +187,10 @@ public final class ServerEventHandler {
 
             if (livingEntity instanceof Mob mob && !(livingEntity instanceof EntityUmvuthanaCrane)) {
                 if (mob.getTarget() instanceof EntityUmvuthi && mob.getTarget().hasEffect(EffectHandler.SUNBLOCK)) {
-                    EntityUmvuthanaCrane sunblocker = mob.level().getNearestEntity(EntityUmvuthanaCrane.class, TargetingConditions.DEFAULT, mob, mob.getX(), mob.getY() + mob.getEyeHeight(), mob.getZ(), mob.getBoundingBox().inflate(40.0D, 15.0D, 40.0D));
+                    // Level.getNearestEntity is gone in 26.x.
+                    Vec3 eyePos = new Vec3(mob.getX(), mob.getY() + mob.getEyeHeight(), mob.getZ());
+                    EntityUmvuthanaCrane sunblocker = mob.level() instanceof ServerLevel serverLevel ? serverLevel.getEntitiesOfClass(EntityUmvuthanaCrane.class, mob.getBoundingBox().inflate(40.0D, 15.0D, 40.0D), crane -> TargetingConditions.DEFAULT.test(serverLevel, mob, crane))
+                            .stream().min(Comparator.comparingDouble(crane -> crane.distanceToSqr(eyePos))).orElse(null) : null;
                     mob.setTarget(sunblocker);
                 }
             }
@@ -168,7 +202,7 @@ public final class ServerEventHandler {
             // Geomancer Belt mechanics
             AttributeInstance attributeInstanceArmor = livingEntity.getAttribute(Attributes.ARMOR);
             AttributeInstance attributeInstanceKnockbackRes = livingEntity.getAttribute(Attributes.KNOCKBACK_RESISTANCE);
-            if (livingEntity.getItemBySlot(EquipmentSlot.LEGS).is(ItemHandler.GEOMANCER_BELT.get()) && livingEntity.hasEffect(MobEffects.MOVEMENT_SLOWDOWN)) {
+            if (livingEntity.getItemBySlot(EquipmentSlot.LEGS).is(ItemHandler.GEOMANCER_BELT.get()) && livingEntity.hasEffect(MobEffects.SLOWNESS)) {
                 if (attributeInstanceArmor != null && !attributeInstanceArmor.hasModifier(GEOMANCY_BELT_DEFENSE)) {
                     attributeInstanceArmor.addTransientModifier(DEFENSE_MODIFIER_BELT);
                 }
@@ -187,7 +221,6 @@ public final class ServerEventHandler {
         }
     }
 
-    @SubscribeEvent
     public void onPotionEffectApplicable(MobEffectEvent.Applicable event) {
         if (event.getEntity().hasEffect(EffectHandler.ECLIPSED) && !event.getEntity().getEffect(EffectHandler.ECLIPSED).endsWithin(1)) {
             event.setResult(MobEffectEvent.Applicable.Result.DO_NOT_APPLY);
@@ -198,7 +231,6 @@ public final class ServerEventHandler {
         }
     }
 
-    @SubscribeEvent
     public void onAddPotionEffect(MobEffectEvent.Added event) {
         if (event.getEffectInstance() == null) {
             return;
@@ -234,7 +266,6 @@ public final class ServerEventHandler {
         }
     }
 
-    @SubscribeEvent
     public void onRemovePotionEffect(MobEffectEvent.Remove event) {
     	if (event.getEffectInstance() == null) {
             return;
@@ -255,29 +286,6 @@ public final class ServerEventHandler {
         }
     }
 
-    @SubscribeEvent
-    public void onPotionEffectExpire(MobEffectEvent.Expired event) {
-        MobEffectInstance effectInstance = event.getEffectInstance();
-        if (effectInstance == null) {
-            return;
-        }
-
-        if (event.getEffectInstance().is(EffectHandler.ECLIPSED)) {
-            LivingData livingData = DataHandler.getData(event.getEntity(), DataHandler.LIVING_DATA);
-            livingData.unEclipseEffects(event.getEntity());
-        }
-
-        if (!event.getEntity().level().isClientSide() && effectInstance != null && effectInstance.getEffect() == EffectHandler.SUNBLOCK) {
-            PacketDistributor.sendToPlayersTrackingEntityAndSelf(event.getEntity(), new MessageSunblockEffect(event.getEntity().getId(), false));
-        }
-
-        if (!event.getEntity().level().isClientSide() && effectInstance != null && effectInstance.getEffect() == EffectHandler.FROZEN) {
-            DataHandler.getData(event.getEntity(), DataHandler.FROZEN_DATA).onUnfreeze(event.getEntity());
-            PacketDistributor.sendToPlayersTrackingEntityAndSelf(event.getEntity(), new MessageFreezeEffect(event.getEntity().getId(), false));
-        }
-    }
-
-    @SubscribeEvent
     public void onLivingHurtPre(LivingDamageEvent.Pre event) {
         // Copied from LivingEntity's applyPotionDamageCalculations
         DamageSource source = event.getSource();
@@ -314,7 +322,6 @@ public final class ServerEventHandler {
         }
     }
 
-    @SubscribeEvent
     public void onLivingHurtPost(LivingDamageEvent.Post event) {
         if (event.getSource().is(DamageTypeTags.IS_FIRE)) {
             event.getEntity().removeEffectNoUpdate(EffectHandler.FROZEN);
@@ -335,7 +342,6 @@ public final class ServerEventHandler {
         DataHandler.getData(event.getEntity(), DataHandler.LIVING_DATA).setLastDamage(event.getNewDamage());
     }
 
-    @SubscribeEvent
     public void onPlayerTick(PlayerTickEvent.Post event) {
         Player player = event.getEntity();
         PlayerData data = DataHandler.getData(player, DataHandler.PLAYER_DATA);
@@ -346,16 +352,14 @@ public final class ServerEventHandler {
         }
     }
 
-    @SubscribeEvent
     public void onLivingFall(LivingFallEvent event) {
         if (event.getEntity().getItemBySlot(EquipmentSlot.FEET).is(ItemHandler.GEOMANCER_SANDALS.get())) {
             if (event.getDistance() > 4) {
-                EffectHandler.addOrCombineEffect(event.getEntity(), MobEffects.MOVEMENT_SPEED, 60, 0, false, false);
+                EffectHandler.addOrCombineEffect(event.getEntity(), MobEffects.SPEED, 60, 0, false, false);
             }
         }
     }
 
-    @SubscribeEvent
     public void onUseItem(LivingEntityUseItemEvent.Start event) {
         LivingEntity living = event.getEntity();
         if (living.hasEffect(EffectHandler.FROZEN)) {
@@ -369,7 +373,6 @@ public final class ServerEventHandler {
         }
     }
 
-    @SubscribeEvent
     public void onPlaceBlock(BlockEvent.EntityPlaceEvent event) {
         Entity entity = event.getEntity();
         if (entity instanceof LivingEntity living) {
@@ -400,7 +403,6 @@ public final class ServerEventHandler {
         }
     }
 
-    @SubscribeEvent
     public void onLivingDeath(LivingDeathEvent event) {
         if (event.getEntity() instanceof Player player) {
             PlayerData data = DataHandler.getData(player, DataHandler.PLAYER_DATA);
@@ -414,7 +416,6 @@ public final class ServerEventHandler {
         }
     }
 
-    @SubscribeEvent
     public void onFillBucket(PlayerInteractEvent.RightClickItem event) {
         Item item = event.getItemStack().getItem();
 
@@ -427,7 +428,6 @@ public final class ServerEventHandler {
         }
     }
 
-    @SubscribeEvent
     public void onBreakBlock(BlockEvent.BreakEvent event) {
         if (event.getPlayer().hasEffect(EffectHandler.FROZEN)) {
             event.setCanceled(true);
@@ -446,8 +446,8 @@ public final class ServerEventHandler {
             block.is(BlockTags.PLANKS) ||
             block.is(BlockTags.LOGS) ||
             block.is(BlockTags.LEAVES) ||
-            block.getBlock() == Blocks.LIGHT_GRAY_TERRACOTTA ||
-            block.getBlock() == Blocks.RED_TERRACOTTA ||
+            block.getBlock() == Blocks.DYED_TERRACOTTA.lightGray() ||
+            block.getBlock() == Blocks.DYED_TERRACOTTA.red() ||
             block.getBlock() == Blocks.SMOOTH_RED_SANDSTONE_SLAB ||
             block.getBlock() == Blocks.SMOOTH_RED_SANDSTONE ||
             block.getBlock() == Blocks.SMOOTH_RED_SANDSTONE_STAIRS ||
@@ -470,7 +470,6 @@ public final class ServerEventHandler {
         return list.stream().filter(entityNeighbor -> entityNeighbor instanceof LivingEntity && user.distanceTo(entityNeighbor) <= radius).map(entityNeighbor -> (LivingEntity) entityNeighbor).collect(Collectors.toCollection(ArrayList::new));
     }
 
-    @SubscribeEvent
     public void onPlayerInteract(PlayerInteractEvent.RightClickEmpty event) {
         if (event.getEntity().hasEffect(EffectHandler.FROZEN)) {
             return;
@@ -481,7 +480,7 @@ public final class ServerEventHandler {
         }
 
         Player player = event.getEntity();
-        if (event.getLevel().isClientSide && player.getInventory().getSelected().isEmpty() && player.hasEffect(EffectHandler.SUNS_BLESSING)) {
+        if (event.getLevel().isClientSide() && player.getInventory().getSelectedItem().isEmpty() && player.hasEffect(EffectHandler.SUNS_BLESSING)) {
             if (player.isShiftKeyDown()) {
                 AbilityHandler.INSTANCE.sendPlayerTryAbilityMessage(event.getEntity(), AbilityHandler.SOLAR_BEAM_ABILITY);
             } else {
@@ -495,7 +494,6 @@ public final class ServerEventHandler {
         }
     }
 
-    @SubscribeEvent
     public void onPlayerInteract(PlayerInteractEvent.EntityInteract event) {
         if (event.getEntity().hasEffect(EffectHandler.FROZEN)) {
             event.setCanceled(true);
@@ -513,7 +511,6 @@ public final class ServerEventHandler {
         }
     }
 
-    @SubscribeEvent
     public void onPlayerInteract(PlayerInteractEvent.RightClickBlock event) {
         if (event.getEntity().hasEffect(EffectHandler.FROZEN)) {
             event.setCanceled(true);
@@ -536,7 +533,7 @@ public final class ServerEventHandler {
             aggroUmvuthana(player);
         }
 
-        if (player.level().isClientSide() && player.getInventory().getSelected().isEmpty() && player.hasEffect(EffectHandler.SUNS_BLESSING) && player.level().getBlockState(event.getPos()).getMenuProvider(player.level(), event.getPos()) == null) {
+        if (player.level().isClientSide() && player.getInventory().getSelectedItem().isEmpty() && player.hasEffect(EffectHandler.SUNS_BLESSING) && player.level().getBlockState(event.getPos()).getMenuProvider(player.level(), event.getPos()) == null) {
             if (player.isShiftKeyDown()) {
                 AbilityHandler.INSTANCE.sendPlayerTryAbilityMessage(event.getEntity(), AbilityHandler.SOLAR_BEAM_ABILITY);
             } else {
@@ -554,7 +551,6 @@ public final class ServerEventHandler {
         }
     }
 
-    @SubscribeEvent
     public void onPlayerLeftClick(PlayerInteractEvent.LeftClickEmpty event) {
         Player player = event.getEntity();
         Power[] powers = DataHandler.getData(player, DataHandler.PLAYER_DATA).getPowers();
@@ -563,7 +559,6 @@ public final class ServerEventHandler {
         }
     }
 
-    @SubscribeEvent
     public void onLivingDamage(LivingDamageEvent.Post event) {
         LivingEntity entity = event.getEntity();
         if (entity.getHealth() <= event.getNewDamage() && entity.hasEffect(EffectHandler.FROZEN)) {
@@ -591,7 +586,6 @@ public final class ServerEventHandler {
         }
     }
 
-    @SubscribeEvent
     public void onPlayerInteract(PlayerInteractEvent.RightClickItem event) {
         if (event.getEntity().hasEffect(EffectHandler.FROZEN)) {
             event.setCanceled(true);
@@ -609,7 +603,6 @@ public final class ServerEventHandler {
         }
     }
 
-    @SubscribeEvent
     public void onPlayerLeftClick(PlayerInteractEvent.LeftClickBlock event) {
         Player player = event.getEntity();
         if (player.hasEffect(EffectHandler.FROZEN)) {
@@ -628,7 +621,6 @@ public final class ServerEventHandler {
         }
     }
 
-    @SubscribeEvent
     public void onLivingJump(LivingEvent.LivingJumpEvent event) {
         LivingEntity entity = event.getEntity();
 
@@ -645,7 +637,6 @@ public final class ServerEventHandler {
         }
     }
 
-    @SubscribeEvent
     public void onPlayerAttack(AttackEntityEvent event) {
         if (event.getEntity().hasEffect(EffectHandler.FROZEN)) {
             event.setCanceled(true);
@@ -687,7 +678,6 @@ public final class ServerEventHandler {
         }
     }
 
-    @SubscribeEvent
     public void checkCritEvent(CriticalHitEvent event) {
         ItemStack weapon = event.getEntity().getMainHandItem();
         Player attacker = event.getEntity();
@@ -762,9 +752,8 @@ public final class ServerEventHandler {
 //        }
 //    }
 
-    private static final AttributeModifier ATTACK_MODIFIER_BEADS = new AttributeModifier(ResourceLocation.fromNamespaceAndPath(MMCommon.MODID, "geomancy_beads_attack_boost"), 3D, AttributeModifier.Operation.ADD_VALUE);
+    private static final AttributeModifier ATTACK_MODIFIER_BEADS = new AttributeModifier(Identifier.fromNamespaceAndPath(MMCommon.MODID, "geomancy_beads_attack_boost"), 3D, AttributeModifier.Operation.ADD_VALUE);
 
-    @SubscribeEvent
     public void onEquipmentChanged(LivingEquipmentChangeEvent event) {
         LivingEntity equipper = event.getEntity();
         ItemStack weapon = equipper.getItemBySlot(EquipmentSlot.MAINHAND);
@@ -783,7 +772,6 @@ public final class ServerEventHandler {
         }
     }
 
-    @SubscribeEvent
     public void onRideEntity(EntityMountEvent event) {
         if (
                 event.getEntityMounting() instanceof EntityUmvuthi ||
@@ -795,7 +783,6 @@ public final class ServerEventHandler {
         }
     }
 
-    @SubscribeEvent
     public void onPlayerRespawn(PlayerEvent.PlayerRespawnEvent event) {
         List<MowzieEntity> mobs = getEntitiesNearby(event.getEntity(), MowzieEntity.class, 40);
         for (MowzieEntity mob : mobs) {
@@ -805,10 +792,9 @@ public final class ServerEventHandler {
         }
     }
 
-    @SubscribeEvent
     public void onSpawnPlacementCheck(MobSpawnEvent.SpawnPlacementCheck event) {
         StructureManager structureManager = event.getLevel().getLevel().structureManager();
-        Structure structure = structureManager.registryAccess().registryOrThrow(Registries.STRUCTURE).get(StructureTypeHandler.MONASTERY.getId());
+        Structure structure = structureManager.registryAccess().lookupOrThrow(Registries.STRUCTURE).getValue(StructureTypeHandler.MONASTERY.getId());
         if (event.getEntityType().getCategory() == MobCategory.MONSTER && structure != null && structureManager.getStructureAt(event.getPos(), structure).isValid()) {
             BlockState ground = event.getLevel().getBlockState(event.getPos().below());
             if (
@@ -822,24 +808,11 @@ public final class ServerEventHandler {
         }
     }
 
-    @SubscribeEvent
-    public void onFurnaceFuelBurnTimeEvent(FurnaceFuelBurnTimeEvent event) {
-        if (event.getItemStack().is(BlockHandler.CLAWED_LOG.get().asItem()) || event.getItemStack().is(BlockHandler.PAINTED_ACACIA.get().asItem())) {
-            event.setBurnTime(300);
-        }
-        else if (event.getItemStack().is(BlockHandler.PAINTED_ACACIA_SLAB.get().asItem())) {
-            event.setBurnTime(150);
-        }
-        else if (event.getItemStack().is(BlockHandler.THATCH.get().asItem())) {
-            event.setBurnTime(100);
-        }
-    }
-
     private void aggroUmvuthana(Player player) {
         List<EntityUmvuthi> barakos = getEntitiesNearby(player, EntityUmvuthi.class, 50);
         for (EntityUmvuthi barako : barakos) {
             if (barako.getTarget() == null || !(barako.getTarget() instanceof Player)) {
-                if (!player.isCreative() && !player.isSpectator() && player.blockPosition().distSqr(barako.getRestrictCenter()) < 900) {
+                if (!player.isCreative() && !player.isSpectator() && player.blockPosition().distSqr(barako.getHomePosition()) < 900) {
                     if (barako.canAttack(player)) barako.setMisbehavedPlayerId(player.getUUID());
                 }
             }
@@ -847,7 +820,7 @@ public final class ServerEventHandler {
         List<EntityUmvuthanaMinion> barakoas = getEntitiesNearby(player, EntityUmvuthanaMinion.class, 50);
         for (EntityUmvuthanaMinion barakoa : barakoas) {
             if (barakoa.getTarget() == null || !(barakoa.getTarget() instanceof Player)) {
-                if (player.blockPosition().distSqr(barakoa.getRestrictCenter()) < 900) {
+                if (player.blockPosition().distSqr(barakoa.getHomePosition()) < 900) {
                     if (barakoa.canAttack(player)) barakoa.setMisbehavedPlayerId(player.getUUID());
                 }
             }
@@ -895,7 +868,7 @@ public final class ServerEventHandler {
             if (EffectGeomancy.isBlockUseable(state)) {
                 EntityBoulderProjectile boulder = new EntityBoulderProjectile(EntityHandler.BOULDER_PROJECTILE.get(), player.level(), player, state, spawnBoulderPos, EntityGeomancyBase.GeomancyTier.SMALL);
                 boulder.setPos(spawnBoulderPos.getX() + 0.5F, spawnBoulderPos.getY() + 2, spawnBoulderPos.getZ() + 0.5F);
-                if (!player.level().isClientSide && boulder.checkCanSpawn()) {
+                if (!player.level().isClientSide() && boulder.checkCanSpawn()) {
                     player.level().addFreshEntity(boulder);
                     break;
                 }

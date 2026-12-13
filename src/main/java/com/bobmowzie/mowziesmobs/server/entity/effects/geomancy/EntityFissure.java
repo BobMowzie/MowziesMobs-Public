@@ -1,5 +1,9 @@
 package com.bobmowzie.mowziesmobs.server.entity.effects.geomancy;
 
+import java.util.Set;
+import net.minecraft.world.entity.PositionMoveRotation;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import com.bobmowzie.mowziesmobs.MMCommon;
 import com.bobmowzie.mowziesmobs.client.particle.AdvancedTerrainParticle;
 import com.bobmowzie.mowziesmobs.client.particle.ParticleHandler;
@@ -111,7 +115,7 @@ public class EntityFissure extends Projectile implements IGeomancyRumbler {
         }
         setPos(result.getLocation());
         if (this.level() instanceof ServerLevel) {
-            ((ServerLevel) this.level()).getChunkSource().broadcast(this, new ClientboundTeleportEntityPacket(this));
+            ((ServerLevel) this.level()).getChunkSource().sendToTrackingPlayers(this, ClientboundTeleportEntityPacket.teleport(getId(), PositionMoveRotation.of(this), Set.of(), onGround()));
         }
     }
 
@@ -133,16 +137,16 @@ public class EntityFissure extends Projectile implements IGeomancyRumbler {
         }
     }
 
-    public void addAdditionalSaveData(CompoundTag compound) {
+    public void addAdditionalSaveData(ValueOutput compound) {
         super.addAdditionalSaveData(compound);
         compound.putShort("despawnTimer", (short)this.despawnTimer);
         compound.putBoolean("travelling", isTravelling());
     }
 
-    public void readAdditionalSaveData(CompoundTag compound) {
+    public void readAdditionalSaveData(ValueInput compound) {
         super.readAdditionalSaveData(compound);
-        this.despawnTimer = compound.getShort("despawnTimer");
-        setTravelling(compound.getBoolean("travelling"));
+        this.despawnTimer = compound.getShortOr("despawnTimer", (short) 0);
+        setTravelling(compound.getBooleanOr("travelling", false));
     }
 
     @Override

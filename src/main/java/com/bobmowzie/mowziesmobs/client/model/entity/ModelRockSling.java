@@ -2,20 +2,19 @@ package com.bobmowzie.mowziesmobs.client.model.entity;
 
 import com.bobmowzie.mowziesmobs.MMCommon;
 import com.bobmowzie.mowziesmobs.server.entity.effects.geomancy.EntityRockSling;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Blocks;
-import software.bernie.geckolib.model.GeoModel;
+import com.bobmowzie.mowziesmobs.client.model.tools.geckolib.MowzieGeoModel;
 
 import java.util.Map;
 import java.util.TreeMap;
 
-public class ModelRockSling extends GeoModel<EntityRockSling> {
-    static Map<String, ResourceLocation> texMap;
-    private static final ResourceLocation TEXTURE_DIRT = ResourceLocation.withDefaultNamespace("textures/block/dirt.png");
-    private static final ResourceLocation TEXTURE_STONE = ResourceLocation.withDefaultNamespace("textures/block/stone.png");
-    private static final ResourceLocation TEXTURE_SANDSTONE = ResourceLocation.withDefaultNamespace("textures/block/sandstone.png");
-    private static final ResourceLocation TEXTURE_CLAY = ResourceLocation.withDefaultNamespace("textures/block/clay.png");
+public class ModelRockSling extends MowzieGeoModel<EntityRockSling> {
+    static Map<String, Identifier> texMap;
+    private static final Identifier TEXTURE_DIRT = Identifier.withDefaultNamespace("textures/block/dirt.png");
+    private static final Identifier TEXTURE_STONE = Identifier.withDefaultNamespace("textures/block/stone.png");
+    private static final Identifier TEXTURE_SANDSTONE = Identifier.withDefaultNamespace("textures/block/sandstone.png");
+    private static final Identifier TEXTURE_CLAY = Identifier.withDefaultNamespace("textures/block/clay.png");
 
     public ModelRockSling(){
         super();
@@ -27,27 +26,23 @@ public class ModelRockSling extends GeoModel<EntityRockSling> {
     }
 
     @Override
-    public ResourceLocation getAnimationResource(EntityRockSling entity) {
-        return ResourceLocation.fromNamespaceAndPath(MMCommon.MODID, "animations/rock_sling.animation.json");
+    public Identifier getAnimationResource(EntityRockSling entity) {
+        return Identifier.fromNamespaceAndPath(MMCommon.MODID, "rock_sling");
     }
 
     @Override
-    public ResourceLocation getModelResource(EntityRockSling entity) {
-        return ResourceLocation.fromNamespaceAndPath(MMCommon.MODID, "geo/rock_sling.geo.json");
+    public Identifier getModelResource(EntityRockSling entity) {
+        return Identifier.fromNamespaceAndPath(MMCommon.MODID, "rock_sling");
 
     }
 
     @Override
-    public ResourceLocation getTextureResource(EntityRockSling entity) {
+    public Identifier getTextureResource(EntityRockSling entity) {
         if (entity.storedBlock != null) {
-            ResourceLocation tex = texMap.get(entity.storedBlock.getBlock().getDescriptionId());
+            Identifier tex = texMap.get(entity.storedBlock.getBlock().getDescriptionId());
             if (tex != null) return tex;
         }
         return TEXTURE_DIRT;
     }
 
-    @Override
-    public RenderType getRenderType(EntityRockSling animatable, ResourceLocation texture) {
-        return RenderType.entityCutout(texture);
-    }
 }

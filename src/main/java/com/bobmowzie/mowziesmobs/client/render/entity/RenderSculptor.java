@@ -6,63 +6,50 @@ import com.bobmowzie.mowziesmobs.client.model.tools.geckolib.MowzieGeoBone;
 import com.bobmowzie.mowziesmobs.client.render.entity.layer.GeckoSunblockLayer;
 import com.bobmowzie.mowziesmobs.client.render.entity.layer.ItemLayerSculptorStaff;
 import com.bobmowzie.mowziesmobs.server.entity.sculptor.EntitySculptor;
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.util.ARGB;
+import com.bobmowzie.mowziesmobs.client.model.tools.geckolib.MowzieGeoModel;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.resources.ResourceLocation;
-import org.jetbrains.annotations.Nullable;
-import software.bernie.geckolib.cache.object.BakedGeoModel;
-import software.bernie.geckolib.cache.object.GeoBone;
-import software.bernie.geckolib.util.Color;
+import net.minecraft.resources.Identifier;
 
 import java.util.Optional;
 
 public class RenderSculptor extends MowzieGeoEntityRenderer<EntitySculptor> {
-    public final ResourceLocation staff_geo_location = ResourceLocation.fromNamespaceAndPath(MMCommon.MODID, "geo/sculptor_staff.geo.json");
-    public final ResourceLocation staff_tex_location = ResourceLocation.fromNamespaceAndPath(MMCommon.MODID, "textures/item/sculptor_staff.png");
+    public final Identifier staff_geo_location = Identifier.fromNamespaceAndPath(MMCommon.MODID, "sculptor_staff");
+    public final Identifier staff_tex_location = Identifier.fromNamespaceAndPath(MMCommon.MODID, "textures/item/sculptor_staff.png");
 
     public RenderSculptor(EntityRendererProvider.Context renderManager) {
         super(renderManager, new ModelSculptor());
-        this.addRenderLayer(new FrozenRenderHandler.GeckoLayerFrozen<>(this, renderManager));
-        this.addRenderLayer(new GeckoSunblockLayer<>(this, renderManager));
-        this.addRenderLayer(new ItemLayerSculptorStaff(this, "backItem"));
-        this.addRenderLayer(new ItemLayerSculptorStaff(this,"itemHandLeft"));
-        this.addRenderLayer(new ItemLayerSculptorStaff(this,"itemHandRight"));
+        this.withRenderLayer(new FrozenRenderHandler.GeckoLayerFrozen<>(this, renderManager));
+        this.withRenderLayer(new GeckoSunblockLayer<>(this, renderManager));
+        this.withRenderLayer(new ItemLayerSculptorStaff(this, "backItem"));
+        this.withRenderLayer(new ItemLayerSculptorStaff(this,"itemHandLeft"));
+        this.withRenderLayer(new ItemLayerSculptorStaff(this,"itemHandRight"));
         this.shadowRadius = 0.7f;
 
     }
 
     @Override
-    public void preRender(PoseStack poseStack, EntitySculptor animatable, BakedGeoModel model, MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay, int color) {
-        super.preRender(poseStack, animatable, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, color);
-    }
+    public void renderUpdates(EntitySculptor entity, float partialTick) {
+        super.renderUpdates(entity, partialTick);
+        MowzieGeoModel<EntitySculptor> model = getMowzieGeoModel();
+        Optional<MowzieGeoBone> frontCloth = model.getBone("clothFront");
+        frontCloth.ifPresent(geoBone -> entity.frontClothRot = geoBone.getModelRotationMat());
 
-    @Override
-    public void render(EntitySculptor entity, float entityYaw, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight) {
-        super.render(entity, entityYaw, partialTick, poseStack, bufferSource, packedLight);
-        Optional<GeoBone> frontCloth = model.getBone("clothFront");
-        frontCloth.ifPresent(geoBone -> entity.frontClothRot = geoBone instanceof MowzieGeoBone ? ((MowzieGeoBone)geoBone).getModelRotationMat() : null);
-    }
-
-    @Override
-    public void renderUpdates(EntitySculptor entity, float entityYaw, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight) {
-        super.renderUpdates(entity, entityYaw, partialTick, poseStack, bufferSource, packedLight);
-
-        Optional<GeoBone> disappearControllerBone = model.getBone("disappearController");
+        Optional<MowzieGeoBone> disappearControllerBone = model.getBone("disappearController");
         disappearControllerBone.ifPresent(geoBone -> entity.disappearController = geoBone.getPosX());
 
-        Optional<GeoBone> calfRight = model.getBone("calfRight");
-        Optional<GeoBone> calfLeft = model.getBone("calfLeft");
-        Optional<GeoBone> thighRight = model.getBone("thighRight");
-        Optional<GeoBone> thighLeft = model.getBone("thighLeft");
-        Optional<GeoBone> skirtEndRight = model.getBone("skirtEndRight");
-        Optional<GeoBone> skirtEndLeft = model.getBone("skirtEndLeft");
-        Optional<GeoBone> skirtFrontLocRight = model.getBone("skirtFrontLocRight");
-        Optional<GeoBone> skirtFrontLocLeft = model.getBone("skirtFrontLocLeft");
-        Optional<GeoBone> skirtBackLocRight = model.getBone("skirtBackLocRight");
-        Optional<GeoBone> skirtBackLocLeft = model.getBone("skirtBackLocLeft");
+        Optional<MowzieGeoBone> calfRight = model.getBone("calfRight");
+        Optional<MowzieGeoBone> calfLeft = model.getBone("calfLeft");
+        Optional<MowzieGeoBone> thighRight = model.getBone("thighRight");
+        Optional<MowzieGeoBone> thighLeft = model.getBone("thighLeft");
+        Optional<MowzieGeoBone> skirtEndRight = model.getBone("skirtEndRight");
+        Optional<MowzieGeoBone> skirtEndLeft = model.getBone("skirtEndLeft");
+        Optional<MowzieGeoBone> skirtFrontLocRight = model.getBone("skirtFrontLocRight");
+        Optional<MowzieGeoBone> skirtFrontLocLeft = model.getBone("skirtFrontLocLeft");
+        Optional<MowzieGeoBone> skirtBackLocRight = model.getBone("skirtBackLocRight");
+        Optional<MowzieGeoBone> skirtBackLocLeft = model.getBone("skirtBackLocLeft");
         calfRight.ifPresent(geoBone -> entity.calfRPos = geoBone.getModelPosition());
         calfLeft.ifPresent(geoBone -> entity.calfLPos = geoBone.getModelPosition());
         thighRight.ifPresent(geoBone -> entity.thighRPos = geoBone.getModelPosition());
@@ -78,17 +65,17 @@ public class RenderSculptor extends MowzieGeoEntityRenderer<EntitySculptor> {
     }
 
     @Override
-    public Color getRenderColor(EntitySculptor animatable, float partialTick, int packedLight) {
-        return Color.ofRGBA(1, 1, 1, 1.0f - animatable.disappearController);
+    public int getRenderColor(EntitySculptor animatable, Void relatedObject, float partialTick) {
+        return ARGB.colorFromFloat(1.0f - animatable.disappearController, 1, 1, 1);
     }
 
     @Override
-    public RenderType getRenderType(EntitySculptor animatable, ResourceLocation texture, @Nullable MultiBufferSource bufferSource, float partialTick) {
+    public RenderType getRenderType(EntitySculptor animatable, Identifier texture) {
         if (animatable.disappearController > 0) {
-            return RenderType.entityTranslucent(texture);
+            return RenderTypes.entityTranslucent(texture);
         }
         else {
-            return super.getRenderType(animatable, texture, bufferSource, partialTick);
+            return super.getRenderType(animatable, texture);
         }
     }
 }

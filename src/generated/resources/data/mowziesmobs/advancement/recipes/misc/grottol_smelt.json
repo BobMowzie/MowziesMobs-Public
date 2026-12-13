@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "mowziesmobs:grottol_smelt"
+        "recipes": "mowziesmobs:grottol_smelt"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

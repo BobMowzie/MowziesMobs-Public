@@ -15,6 +15,7 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -23,7 +24,7 @@ import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
 
-public class AdvancedParticleBase extends TextureSheetParticle {
+public class AdvancedParticleBase extends SingleQuadParticle {
     public boolean doRender;
 
     public float airDrag;
@@ -33,7 +34,7 @@ public class AdvancedParticleBase extends TextureSheetParticle {
     public ParticleRotation rotation;
     public boolean emissive;
     public double prevMotionX, prevMotionY, prevMotionZ;
-    public ParticleRenderType renderType = MMRenderType.PARTICLE_SHEET_TRANSLUCENT_NO_DEPTH;
+    public SingleQuadParticle.Layer renderType = MMRenderType.PARTICLE_SHEET_TRANSLUCENT_NO_DEPTH;
 
     public ParticleComponent[] components;
 
@@ -48,7 +49,7 @@ public class AdvancedParticleBase extends TextureSheetParticle {
     public float screenZo;
 
     protected AdvancedParticleBase(ClientLevel worldIn, double xCoordIn, double yCoordIn, double zCoordIn, double motionX, double motionY, double motionZ, ParticleRotation rotation, double scale, double r, double g, double b, double a, double drag, double duration, boolean emissive, boolean canCollide, ParticleComponent[] components) {
-        super(worldIn, xCoordIn, yCoordIn, zCoordIn, 0.0D, 0.0D, 0.0D);
+        super(worldIn, xCoordIn, yCoordIn, zCoordIn, 0.0D, 0.0D, 0.0D, null);
         this.xd = motionX;
         this.yd = motionY;
         this.zd = motionZ;
@@ -84,7 +85,12 @@ public class AdvancedParticleBase extends TextureSheetParticle {
     }
 
     @Override
-    public @NotNull ParticleRenderType getRenderType() {
+    public @NotNull ParticleRenderType getGroup() {
+        return AdvancedParticleGroup.RENDER_TYPE;
+    }
+
+    @Override
+    protected SingleQuadParticle.Layer getLayer() {
         return renderType;
     }
 
@@ -93,9 +99,13 @@ public class AdvancedParticleBase extends TextureSheetParticle {
         super.setSprite(sprite);
     }
 
+    public void pickSprite(SpriteSet sprites) {
+        setSprite(sprites.get(random));
+    }
+
     public int getLightColor(float partialTick)
     {
-        int i = super.getLightColor(partialTick);
+        int i = super.getLightCoords(partialTick);
         if (emissive) {
             int k = i >> 16 & 255;
             return 240 | k << 16;
@@ -159,9 +169,13 @@ public class AdvancedParticleBase extends TextureSheetParticle {
         this.zd *= airDrag;
     }
 
+    /** Screen-space particles are never culled ({@link AdvancedParticleGroup}). */
     public AABB getRenderBoundingBox(float partialTicks) {
-        if (isScreenSpace) return AABB.INFINITE;
-        else return super.getRenderBoundingBox(partialTicks);
+        return getBoundingBox();
+    }
+
+    public Vec3 getPos() {
+        return new Vec3(x, y, z);
     }
 
     public void setGravity(float gravity) {
@@ -172,7 +186,6 @@ public class AdvancedParticleBase extends TextureSheetParticle {
         return this.quadSize * scale;
     }
 
-    @Override
     public void render(VertexConsumer buffer, Camera renderInfo, float partialTicks) {
         if (isScreenSpace && !Minecraft.getInstance().options.getCameraType().isFirstPerson()) return;
 
@@ -248,7 +261,7 @@ public class AdvancedParticleBase extends TextureSheetParticle {
     }
 
     protected void applyTransformToVertices(Camera renderInfo, float partialTicks, Vector3f[] avector3f, Quaternionf quaternion, float scale) {
-        Vec3 vector3d = renderInfo.getPosition();
+        Vec3 vector3d = renderInfo.position();
         float f = (float)(Mth.lerp(partialTicks, this.xo, this.x) - vector3d.x());
         float f1 = (float)(Mth.lerp(partialTicks, this.yo, this.y) - vector3d.y());
         float f2 = (float)(Mth.lerp(partialTicks, this.zo, this.z) - vector3d.z());
@@ -262,7 +275,7 @@ public class AdvancedParticleBase extends TextureSheetParticle {
 
     protected void applyTransformToVerticesScreenSpace(Camera renderInfo, float partialTicks, Vector3f[] avector3f, Quaternionf quaternion, float scale) {
         PoseStack posestack = new PoseStack();
-        posestack.mulPose(renderInfo.rotation());
+        posestack.rotate(renderInfo.rotation());
         posestack.scale(1.0F, 1.0F, -1.0F);
         posestack.translate(0.0F, -1.101F, 1.5F);
         float f = Mth.lerp(partialTicks, this.screenXo, this.screenX);
@@ -356,7 +369,7 @@ public class AdvancedParticleBase extends TextureSheetParticle {
         }
 
         @Override
-        public Particle createParticle(AdvancedParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
+        public Particle createParticle(AdvancedParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random) {
             AdvancedParticleBase particle = new AdvancedParticleBase(worldIn, x, y, z, xSpeed, ySpeed, zSpeed, typeIn.rotation(), typeIn.scale(), typeIn.red(), typeIn.green(), typeIn.blue(), typeIn.alpha(), typeIn.airDrag(), typeIn.duration(), typeIn.emissive(), typeIn.canCollide(), typeIn.components());
             particle.setColor(typeIn.red(), typeIn.green(), typeIn.blue());
             particle.pickSprite(spriteSet);
@@ -378,14 +391,14 @@ public class AdvancedParticleBase extends TextureSheetParticle {
     }
 
     public static void spawnAlwaysVisibleParticle(Level world, Holder<ParticleType<?>> particle, double distanceLimit, double x, double y, double z, double motionX, double motionY, double motionZ, ParticleRotation rotation, double scale, double red, double green, double blue, double alpha, double airDrag, double duration, boolean emissive, boolean canCollide, ParticleComponent[] components) {
-        Camera camera = Minecraft.getInstance().gameRenderer.getMainCamera();
-        boolean overrideLimiter = camera.getPosition().distanceToSqr(x, y, z) < distanceLimit * distanceLimit;
+        Camera camera = Minecraft.getInstance().gameRenderer.mainCamera();
+        boolean overrideLimiter = camera.position().distanceToSqr(x, y, z) < distanceLimit * distanceLimit;
         world.addAlwaysVisibleParticle(new AdvancedParticleType(particle, rotation, components, (float) red, (float) green, (float) blue, (float) alpha, (float) scale, (float) duration, (float) airDrag, emissive, canCollide), overrideLimiter, x, y, z, motionX, motionY, motionZ);
     }
 
     public static void spawnAlwaysVisibleParticle(Level world, Holder<ParticleType<?>> particle, double distanceLimit, double x, double y, double z, double motionX, double motionY, double motionZ, boolean faceCamera, double yaw, double pitch, double roll, double faceCameraAngle, double scale, double red, double green, double blue, double alpha, double airDrag, double duration, boolean emissive, boolean canCollide, ParticleComponent[] components) {
-        Camera camera = Minecraft.getInstance().gameRenderer.getMainCamera();
-        boolean overrideLimiter = camera.getPosition().distanceToSqr(x, y, z) < distanceLimit * distanceLimit;
+        Camera camera = Minecraft.getInstance().gameRenderer.mainCamera();
+        boolean overrideLimiter = camera.position().distanceToSqr(x, y, z) < distanceLimit * distanceLimit;
         ParticleRotation rotation = faceCamera ? new ParticleRotation.FaceCamera((float) faceCameraAngle) : new ParticleRotation.EulerAngles((float)yaw, (float)pitch, (float)roll);
         world.addAlwaysVisibleParticle(new AdvancedParticleType(particle, rotation, components, (float) red, (float) green, (float) blue, (float) alpha, (float) scale, (float) duration, (float) airDrag, emissive, canCollide), overrideLimiter, x, y, z, motionX, motionY, motionZ);
     }

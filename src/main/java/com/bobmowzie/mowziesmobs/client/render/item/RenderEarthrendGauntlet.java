@@ -2,11 +2,12 @@ package com.bobmowzie.mowziesmobs.client.render.item;
 
 import com.bobmowzie.mowziesmobs.client.model.item.ModelEarthrendGauntlet;
 import com.bobmowzie.mowziesmobs.server.item.ItemEarthrendGauntlet;
-import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.renderer.MultiBufferSource;
+import com.geckolib.constant.DataTickets;
+import com.geckolib.renderer.GeoItemRenderer;
+import com.geckolib.renderer.base.BoneSnapshots;
+import com.geckolib.renderer.base.GeoRenderState;
+import com.geckolib.renderer.base.RenderPassInfo;
 import net.minecraft.world.item.ItemDisplayContext;
-import net.minecraft.world.item.ItemStack;
-import software.bernie.geckolib.renderer.GeoItemRenderer;
 
 public class RenderEarthrendGauntlet extends GeoItemRenderer<ItemEarthrendGauntlet> {
 
@@ -15,18 +16,11 @@ public class RenderEarthrendGauntlet extends GeoItemRenderer<ItemEarthrendGauntl
     }
 
     @Override
-    public void renderByItem(ItemStack stack, ItemDisplayContext transformType, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
-        if (!getGeoModel().getAnimationProcessor().getRegisteredBones().isEmpty()) {
-            if (transformType == ItemDisplayContext.THIRD_PERSON_LEFT_HAND ||
-                    transformType == ItemDisplayContext.FIRST_PERSON_LEFT_HAND) {
-                getGeoModel().getBone("root").get().setHidden(true);
-                getGeoModel().getBone("rootFlipped").get().setHidden(false);
-            }
-            else {
-                getGeoModel().getBone("root").get().setHidden(false);
-                getGeoModel().getBone("rootFlipped").get().setHidden(true);
-            }
-        }
-        super.renderByItem(stack, transformType, poseStack, bufferSource, packedLight, packedOverlay);
+    public void adjustModelBonesForRender(RenderPassInfo<GeoRenderState> renderPassInfo, BoneSnapshots snapshots) {
+        super.adjustModelBonesForRender(renderPassInfo, snapshots);
+        ItemDisplayContext transformType = renderPassInfo.getGeckolibData(DataTickets.ITEM_RENDER_PERSPECTIVE);
+        boolean leftHand = transformType == ItemDisplayContext.THIRD_PERSON_LEFT_HAND || transformType == ItemDisplayContext.FIRST_PERSON_LEFT_HAND;
+        snapshots.ifPresent("root", bone -> bone.skipRender(leftHand).skipChildrenRender(leftHand));
+        snapshots.ifPresent("rootFlipped", bone -> bone.skipRender(!leftHand).skipChildrenRender(!leftHand));
     }
 }

@@ -1,5 +1,7 @@
 package com.bobmowzie.mowziesmobs.server.inventory;
 
+import net.minecraft.world.entity.ContainerUser;
+
 import com.bobmowzie.mowziesmobs.server.entity.MowzieEntity;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Player;
@@ -30,10 +32,10 @@ public abstract class InventoryOneInput implements Container {
     }
 
     @Override
-    public void startOpen(Player player) {}
+    public void startOpen(ContainerUser user) {}
 
     @Override
-    public void stopOpen(Player player) {}
+    public void stopOpen(ContainerUser user) {}
 
     @Override
     public ItemStack getItem(int index) {

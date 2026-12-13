@@ -1,5 +1,7 @@
 package com.bobmowzie.mowziesmobs.server.inventory;
 
+import net.minecraft.world.entity.ContainerUser;
+
 import com.bobmowzie.mowziesmobs.server.entity.umvuthana.EntityUmvuthanaMinion;
 import com.bobmowzie.mowziesmobs.server.entity.umvuthana.trade.Trade;
 import net.minecraft.core.NonNullList;
@@ -79,10 +81,10 @@ public final class InventoryUmvuthana implements Container {
     }
 
     @Override
-    public void startOpen(Player player) {}
+    public void startOpen(ContainerUser user) {}
 
     @Override
-    public void stopOpen(Player player) {}
+    public void stopOpen(ContainerUser user) {}
 
     @Override
     public boolean canPlaceItem(int index, ItemStack stack) {

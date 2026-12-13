@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "key": {
-    "B": {
-      "item": "minecraft:bamboo"
-    },
-    "S": {
-      "tag": "c:strings"
-    }
+    "B": "minecraft:bamboo",
+    "S": "#c:strings"
   },
   "pattern": [
     " B ",

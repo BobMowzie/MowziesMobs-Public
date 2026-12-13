@@ -139,7 +139,7 @@ public class MMPathNavigateGround extends GroundPathNavigation {
                     PathType in = this.nodeEvaluator.getPathType(mob, BlockPos.containing(x, y0, z));
                     float priority = this.mob.getPathfindingMalus(in);
                     if (priority < 0.0F || priority >= 8.0F) return false;
-                    if (in == PathType.DAMAGE_FIRE || in == PathType.DANGER_FIRE || in == PathType.DAMAGE_OTHER) return false;
+                    if (in == PathType.FIRE || in == PathType.FIRE_IN_NEIGHBOR || in == PathType.DAMAGING) return false;
                 }
             }
         } while (t <= max_t);

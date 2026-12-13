@@ -42,7 +42,7 @@ public class EntitySuperNova extends EntityMagicEffect {
         if (tickCount == 1) {
             EntityCameraShake.cameraShake(level(), position(), 30, 0.05f, 10, 30);
             playSound(MMSounds.ENTITY_SUPERNOVA_END.get(), 3f, 1f);
-            if (level().isClientSide) {
+            if (level().isClientSide()) {
                 float scale = 8.2f;
                 for (int i = 0; i < 15; i++) {
                     float phaseOffset = random.nextFloat();
@@ -89,13 +89,13 @@ public class EntitySuperNova extends EntityMagicEffect {
                         if (hitWithFire) {
                             Vec3 diff = livingEntity.position().subtract(position());
                             diff = diff.normalize();
-                            livingEntity.knockback(0.4f, -diff.x, -diff.z);
+                            livingEntity.knockback(0.4f, -diff.x, -diff.z, damageSources().mobProjectile(this, getCaster()), 0);
                             livingEntity.igniteForSeconds(5);
                         }
                     }
                 }
                 else {
-                    entity.hurt(damageSources().mobProjectile(this, getCaster()), 4);
+                    entity.hurtOrSimulate(damageSources().mobProjectile(this, getCaster()), 4);
                 }
             }
         }

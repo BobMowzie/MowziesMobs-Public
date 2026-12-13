@@ -12,15 +12,15 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.common.util.INBTSerializable;
+import com.bobmowzie.mowziesmobs.platform.NbtSerializable;
 import org.jetbrains.annotations.NotNull;
-import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.animation.AnimationState;
-import software.bernie.geckolib.animation.PlayState;
+import com.geckolib.animatable.GeoEntity;
+import com.geckolib.animation.state.AnimationTest;
+import com.geckolib.animation.object.PlayState;
 
 import java.util.*;
 
-public class AbilityData implements INBTSerializable<CompoundTag> {
+public class AbilityData implements NbtSerializable {
     SortedMap<AbilityType<?, ?>, Ability<?>> abilityInstances = new TreeMap<>();
     Ability<?> activeAbility = null;
     Map<String, Tag> nbtMap = new HashMap<>();
@@ -101,7 +101,7 @@ public class AbilityData implements INBTSerializable<CompoundTag> {
         return getActiveAbility() != null && getActiveAbility().preventsItemUse(itemStack);
     }
 
-    public <E extends GeoEntity> PlayState animationPredicate(AnimationState<E> e, GeckoPlayer.Perspective perspective) {
+    public <E extends GeoEntity> PlayState animationPredicate(AnimationTest<E> e, GeckoPlayer.Perspective perspective) {
         return getActiveAbility().animationPredicate(e, perspective);
     }
 
@@ -110,7 +110,7 @@ public class AbilityData implements INBTSerializable<CompoundTag> {
     }
 
     @Override
-    public CompoundTag serializeNBT(@NotNull HolderLookup.Provider lookup) {
+    public CompoundTag serializeNBT() {
         CompoundTag compound = new CompoundTag();
         for (Map.Entry<AbilityType<?, ?>, Ability<?>> abilityEntry : getAbilityMap().entrySet()) {
             CompoundTag nbt = abilityEntry.getValue().writeNBT();
@@ -122,9 +122,9 @@ public class AbilityData implements INBTSerializable<CompoundTag> {
     }
 
     @Override
-    public void deserializeNBT(@NotNull HolderLookup.Provider lookup, CompoundTag nbt) {
+    public void deserializeNBT(CompoundTag nbt) {
         nbtMap.clear();
-        Set<String> keys = nbt.getAllKeys();
+        Set<String> keys = nbt.keySet();
         for (String abilityName : keys) {
             nbtMap.put(abilityName, nbt.get(abilityName));
         }

@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "mowziesmobs:naga_fang_dagger"
+        "recipes": "mowziesmobs:naga_fang_dagger"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

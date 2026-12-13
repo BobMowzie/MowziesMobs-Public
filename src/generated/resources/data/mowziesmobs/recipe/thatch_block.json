@@ -3,76 +3,40 @@
   "category": "building",
   "ingredients": [
     [
-      {
-        "item": "minecraft:short_grass"
-      },
-      {
-        "item": "minecraft:tall_grass"
-      }
+      "minecraft:short_grass",
+      "minecraft:tall_grass"
     ],
     [
-      {
-        "item": "minecraft:short_grass"
-      },
-      {
-        "item": "minecraft:tall_grass"
-      }
+      "minecraft:short_grass",
+      "minecraft:tall_grass"
     ],
     [
-      {
-        "item": "minecraft:short_grass"
-      },
-      {
-        "item": "minecraft:tall_grass"
-      }
+      "minecraft:short_grass",
+      "minecraft:tall_grass"
     ],
     [
-      {
-        "item": "minecraft:short_grass"
-      },
-      {
-        "item": "minecraft:tall_grass"
-      }
+      "minecraft:short_grass",
+      "minecraft:tall_grass"
     ],
     [
-      {
-        "item": "minecraft:short_grass"
-      },
-      {
-        "item": "minecraft:tall_grass"
-      }
+      "minecraft:short_grass",
+      "minecraft:tall_grass"
     ],
     [
-      {
-        "item": "minecraft:short_grass"
-      },
-      {
-        "item": "minecraft:tall_grass"
-      }
+      "minecraft:short_grass",
+      "minecraft:tall_grass"
     ],
     [
-      {
-        "item": "minecraft:short_grass"
-      },
-      {
-        "item": "minecraft:tall_grass"
-      }
+      "minecraft:short_grass",
+      "minecraft:tall_grass"
     ],
     [
-      {
-        "item": "minecraft:short_grass"
-      },
-      {
-        "item": "minecraft:tall_grass"
-      }
+      "minecraft:short_grass",
+      "minecraft:tall_grass"
     ],
     [
-      {
-        "item": "minecraft:short_grass"
-      },
-      {
-        "item": "minecraft:tall_grass"
-      }
+      "minecraft:short_grass",
+      "minecraft:tall_grass"
     ]
   ],
   "result": {

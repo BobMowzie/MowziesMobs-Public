@@ -9,7 +9,7 @@ import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import it.unimi.dsi.fastutil.objects.ObjectList;
 import net.minecraft.client.model.Model;
 import net.minecraft.core.Direction;
-import net.minecraft.util.FastColor;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
@@ -280,11 +280,11 @@ public class AdvancedModelRenderer extends BasicModelRenderer {
                 if (!isHidden) {
                     if (opacity < 1) {
                         // Turn the 0 - 255 int values into 0 - 1 float values to calculate the opacity impact (only opacity value of 0 - 1 matters)
-                        float alpha = (FastColor.ARGB32.alpha(color) / 255f) * opacity;
-                        float red = FastColor.ARGB32.red(color) / 255f;
-                        float green = FastColor.ARGB32.green(color) / 255f;
-                        float blue = FastColor.ARGB32.blue(color) / 255f;
-                        color = FastColor.ARGB32.colorFromFloat(alpha, red, green, blue);
+                        float alpha = (ARGB.alpha(color) / 255f) * opacity;
+                        float red = ARGB.red(color) / 255f;
+                        float green = ARGB.green(color) / 255f;
+                        float blue = ARGB.blue(color) / 255f;
+                        color = ARGB.colorFromFloat(alpha, red, green, blue);
                     }
 
                     this.doRender(matrixStackIn.last(), bufferIn, packedLightIn, packedOverlayIn, color);
@@ -420,7 +420,7 @@ public class AdvancedModelRenderer extends BasicModelRenderer {
         float dz = (float) (entity.zOld + (entity.getZ() - entity.zOld) * delta);
         matrixStack.translate(dx, dy, dz);
         float dYaw = Mth.rotLerp(delta, entity.yRotO, entity.getYRot());
-        matrixStack.mulPose(MathUtils.quatFromRotationXYZ(0, -dYaw + 180, 0, true));
+        matrixStack.rotate(MathUtils.quatFromRotationXYZ(0, -dYaw + 180, 0, true));
         matrixStack.scale(-1, -1, 1);
         matrixStack.translate(0, -1.5f, 0);
         MowzieRenderUtils.matrixStackFromModel(matrixStack, this);
@@ -439,7 +439,7 @@ public class AdvancedModelRenderer extends BasicModelRenderer {
         float dz = (float) (entity.zOld + (entity.getZ() - entity.zOld) * delta);
         matrixStack.translate(dx, dy, dz);
         float dYaw = Mth.rotLerp(delta, entity.yRotO, entity.getYRot());
-        matrixStack.mulPose(MathUtils.quatFromRotationXYZ(0, -dYaw + 180, 0, true));
+        matrixStack.rotate(MathUtils.quatFromRotationXYZ(0, -dYaw + 180, 0, true));
         matrixStack.scale(-1, -1, 1);
         matrixStack.translate(0, -1.5f, 0);
         PoseStack.Pose matrixEntry = matrixStack.last();

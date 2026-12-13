@@ -1,97 +1,93 @@
 package com.bobmowzie.mowziesmobs.client.render.entity.player;
 
 import com.bobmowzie.mowziesmobs.client.model.entity.ModelGeckoPlayerFirstPerson;
+import com.bobmowzie.mowziesmobs.client.model.tools.geckolib.MowzieAnimationState;
 import com.bobmowzie.mowziesmobs.client.model.tools.geckolib.MowzieGeoBone;
-import com.bobmowzie.mowziesmobs.client.render.MowzieRenderUtils;
+import com.bobmowzie.mowziesmobs.client.render.entity.MowzieGeoEntityRenderer;
+import com.bobmowzie.mowziesmobs.client.render.entity.MowzieGeoEntityRenderer.BonePose;
+import com.bobmowzie.mowziesmobs.mixin.client.FirstPersonHandsAndItemsRendererInvoker;
 import com.bobmowzie.mowziesmobs.server.ability.Ability;
 import com.bobmowzie.mowziesmobs.server.ability.AbilitySection;
 import com.bobmowzie.mowziesmobs.server.ability.PlayerAbility;
 import com.bobmowzie.mowziesmobs.server.capability.AbilityData;
 import com.bobmowzie.mowziesmobs.server.capability.DataHandler;
+import com.geckolib.constant.DataTickets;
+import com.geckolib.renderer.base.GeoRenderState;
+import com.geckolib.renderer.base.RenderPassInfo;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.AbstractClientPlayer;
-import net.minecraft.client.renderer.ItemInHandRenderer;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.OrderedSubmitNodeCollector;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.state.level.FirstPersonHandsAndItemsRenderState;
+import net.minecraft.client.renderer.state.level.PlayerRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector4f;
-import software.bernie.geckolib.animation.AnimatableManager;
-import software.bernie.geckolib.animation.AnimationState;
-import software.bernie.geckolib.cache.object.BakedGeoModel;
-import software.bernie.geckolib.cache.object.GeoBone;
-import software.bernie.geckolib.constant.DataTickets;
-import software.bernie.geckolib.model.GeoModel;
-import software.bernie.geckolib.renderer.GeoRenderer;
-import software.bernie.geckolib.util.RenderUtil;
 
-import java.util.HashMap;
+import java.util.ArrayList;
+import java.util.List;
 
-public class GeckoFirstPersonRenderer extends ItemInHandRenderer implements GeoRenderer<GeckoPlayer> {
-    public MultiBufferSource rtb;
-
+/** Draws the animated first person arms; the held items and plain arms go through vanilla's hand renderer. */
+public class GeckoFirstPersonRenderer {
     public static GeckoPlayer.GeckoPlayerFirstPerson GECKO_PLAYER_FIRST_PERSON;
 
-    private static HashMap<Class<? extends GeckoPlayer>, GeckoFirstPersonRenderer> modelsToLoad = new HashMap<>();
-    private ModelGeckoPlayerFirstPerson geoModel;
+    private final ModelGeckoPlayerFirstPerson geoModel;
+    private final GeckoPlayerGeoRenderer geoRenderer;
 
     boolean mirror;
 
     public Vec3 particleEmitterRoot;
 
-    public GeckoFirstPersonRenderer(Minecraft mcIn, ModelGeckoPlayerFirstPerson geoModel) {
-        super(mcIn, mcIn.getEntityRenderDispatcher(), mcIn.getItemRenderer());
+    private GeckoPlayer animatable;
+    private RenderType renderType;
+    private int packedLight;
+
+    public GeckoFirstPersonRenderer(ModelGeckoPlayerFirstPerson geoModel) {
         this.geoModel = geoModel;
+        this.geoRenderer = new GeckoPlayerGeoRenderer(geoModel, this::submitPosed);
     }
 
-    public HashMap<Class<? extends GeckoPlayer>, GeckoFirstPersonRenderer> getModelsToLoad() {
-        return modelsToLoad;
-    }
-
-    public void renderItemInFirstPerson(AbstractClientPlayer player, float pitch, float partialTicks, InteractionHand handIn, float swingProgress, ItemStack stack, float equippedProgress, PoseStack matrixStackIn, MultiBufferSource bufferIn, int combinedLightIn, GeckoPlayer geckoPlayer) {
-        this.rtb = bufferIn;
-
+    public void renderItemInFirstPerson(AbstractClientPlayer player, float pitch, float partialTicks, InteractionHand handIn, float swingProgress, ItemStack stack, float equippedProgress, PoseStack matrixStackIn, SubmitNodeCollector bufferIn, int combinedLightIn, GeckoPlayer geckoPlayer, PlayerRenderState playerState, FirstPersonHandsAndItemsRenderState handsState) {
         boolean flag = handIn == InteractionHand.MAIN_HAND;
         HumanoidArm handside = flag ? player.getMainArm() : player.getMainArm().getOpposite();
         mirror = player.getMainArm() == HumanoidArm.LEFT;
 
         if (flag) {
             this.geoModel.setTextureFromPlayer(player);
-            AnimationState<GeckoPlayer> animationState = new AnimationState<>(geckoPlayer, 0, 0, partialTicks, false);
-            long instanceId = getInstanceId(geckoPlayer);
-
-            AnimatableManager<GeckoPlayer> animatableManager = geckoPlayer.getAnimatableInstanceCache().getManagerForId(instanceId);
-            animationState.setData(DataTickets.TICK, geckoPlayer.getTick(geckoPlayer) + animatableManager.getFirstTickTime() + partialTicks);
-            AbstractClientPlayer entity = (AbstractClientPlayer) geckoPlayer.getPlayer();
-            animationState.setData(DataTickets.ENTITY, entity);
-            this.geoModel.addAdditionalStateData(geckoPlayer, instanceId, animationState::setData);
-            this.geoModel.handleAnimations(geckoPlayer, instanceId, animationState, partialTicks);
-
-            RenderType rendertype = RenderType.itemEntityTranslucentCull(getTextureLocation(geckoPlayer));
-            VertexConsumer ivertexbuilder = bufferIn.getBuffer(rendertype);
+            animatable = geckoPlayer;
+            renderType = RenderTypes.entityTranslucentCull(player.getSkin().body().texturePath());
+            packedLight = combinedLightIn;
+            matrixStackIn.pushPose();
             matrixStackIn.translate(0, -2, -1);
-            actuallyRender(matrixStackIn, geckoPlayer, getGeoModel().getBakedModel(getGeoModel().getModelResource(geckoPlayer)), rendertype, bufferIn, ivertexbuilder, false, partialTicks, combinedLightIn, OverlayTexture.NO_OVERLAY, -1);
+            geoRenderer.performRenderPass(geckoPlayer, null, matrixStackIn, bufferIn, Minecraft.getInstance().gameRenderer.gameRenderState().levelRenderState.cameraRenderState, combinedLightIn, partialTicks);
+            matrixStackIn.popPose();
+            animatable = null;
         }
 
         PlayerAbility.HandDisplay handDisplay = PlayerAbility.HandDisplay.DEFAULT;
         float offHandEquipProgress = 0.0f;
+        boolean stackOverridden = false;
         AbilityData data = DataHandler.getData(player, DataHandler.ABILITY_DATA);
         if (data.getActiveAbility() != null) {
             Ability<?>ability = data.getActiveAbility();
             if (ability instanceof PlayerAbility playerAbility) {
                 ItemStack stackOverride = flag ? playerAbility.heldItemMainHandOverride() : playerAbility.heldItemOffHandOverride();
-                if (stackOverride != null) stack = stackOverride;
+                if (stackOverride != null) {
+                    stack = stackOverride;
+                    stackOverridden = true;
+                }
 
                 handDisplay = flag ? playerAbility.getFirstPersonMainHandDisplay() : playerAbility.getFirstPersonOffHandDisplay();
             }
@@ -103,6 +99,7 @@ public class GeckoFirstPersonRenderer extends ItemInHandRenderer implements GeoR
         }
 
         if (geoModel.isInitialized()) {
+            FirstPersonHandsAndItemsRendererInvoker vanillaRenderer = (FirstPersonHandsAndItemsRendererInvoker) Minecraft.getInstance().gameRenderer.firstPersonHandsAndItemsRenderer;
             if (handDisplay != PlayerAbility.HandDisplay.DONT_RENDER) {
                 int sideMult = handside == HumanoidArm.RIGHT ? -1 : 1;
                 if (mirror) handside = handside.getOpposite();
@@ -113,7 +110,7 @@ public class GeckoFirstPersonRenderer extends ItemInHandRenderer implements GeoR
                 PoseStack newMatrixStack = new PoseStack();
 
                 float fixedPitchController = 1f - this.geoModel.getControllerValueInverted("FixedPitchController" + sideName);
-                newMatrixStack.mulPose(new Quaternionf(Axis.XP.rotationDegrees(pitch * fixedPitchController)));
+                newMatrixStack.rotate(new Quaternionf(Axis.XP.rotationDegrees(pitch * fixedPitchController)));
 
                 newMatrixStack.last().normal().mul(bone.getWorldSpaceNormal());
                 newMatrixStack.last().pose().mul(bone.getWorldSpaceMatrix());
@@ -123,16 +120,19 @@ public class GeckoFirstPersonRenderer extends ItemInHandRenderer implements GeoR
 
                 if (stack.isEmpty() && !flag && handDisplay == PlayerAbility.HandDisplay.FORCE_RENDER && !player.isInvisible()) {
                     newMatrixStack.translate(0, -1 * offHandEquipProgress, 0);
-                    super.renderPlayerArm(newMatrixStack, bufferIn, combinedLightIn, 0.0f, 0.0f, handside);
+                    vanillaRenderer.mowziesMobs$renderPlayerArm(newMatrixStack, bufferIn, combinedLightIn, 0.0f, 0.0f, handside, playerState);
                 } else {
-                    super.renderArmWithItem(player, partialTicks, pitch, handIn, 0.0f, stack, 0.0f, newMatrixStack, bufferIn, combinedLightIn);
+                    // 26.x draws the item resolved at extract; an ability's stand-in item is resolved here instead.
+                    if (stackOverridden) {
+                        boolean rightHand = handside == HumanoidArm.RIGHT;
+                        Minecraft.getInstance().getItemModelResolver().updateForLiving(flag ? handsState.mainHandRenderState : handsState.offHandRenderState, stack, rightHand ? ItemDisplayContext.FIRST_PERSON_RIGHT_HAND : ItemDisplayContext.FIRST_PERSON_LEFT_HAND, player);
+                    }
+                    vanillaRenderer.mowziesMobs$submitArmWithItem(playerState, handsState, partialTicks, pitch, handIn, 0.0f, stack, 0.0f, newMatrixStack, bufferIn, combinedLightIn);
                 }
             }
 
             PoseStack toWorldSpace = new PoseStack();
             toWorldSpace.translate(player.getX(), player.getY() + player.getEyeHeight(), player.getZ());
-//            toWorldSpace.mulPose(MathUtils.quatFromRotationXYZ(0,-player.getYRot() + 180, 0, true));
-//            toWorldSpace.mulPose(MathUtils.quatFromRotationXYZ(-player.getXRot(),0, 0, true));
             MowzieGeoBone particleEmitterRootBone = geoModel.getMowzieBone("ParticleEmitterRoot");
             Vector4f emitterRootPos = new Vector4f(0, 0, 0, 1);
             emitterRootPos.mul(particleEmitterRootBone.getWorldSpaceMatrix());
@@ -141,87 +141,33 @@ public class GeckoFirstPersonRenderer extends ItemInHandRenderer implements GeoR
         }
     }
 
+    private void submitPosed(RenderPassInfo<GeoRenderState> renderPassInfo, OrderedSubmitNodeCollector renderTasks) {
+        PoseStack poseStack = renderPassInfo.poseStack();
+        List<BonePose> poses = new ArrayList<>();
+        renderPassInfo.renderPosed(() -> {
+            List<MowzieGeoBone> roots = geoModel.prepareBones(renderPassInfo.model());
+            long instanceId = renderPassInfo.renderState().getOrDefaultGeckolibData(DataTickets.ANIMATABLE_INSTANCE_ID, 0L);
+            geoModel.setCustomAnimations(animatable, instanceId, new MowzieAnimationState<>(animatable, renderPassInfo.renderState()));
+            for (MowzieGeoBone root : roots) {
+                GeckoPlayerGeoRenderer.poseBone(poseStack, root, mirror, poses, GeckoFirstPersonRenderer::recordBone);
+            }
+        });
+        MowzieGeoEntityRenderer.submitBonePoses(renderPassInfo, renderTasks, renderType, poses, packedLight, OverlayTexture.NO_OVERLAY, -1);
+    }
+
+    private static void recordBone(MowzieGeoBone bone, PoseStack poseStack) {
+        String name = bone.getName();
+        if (!name.equals("LeftArm") && !name.equals("RightArm") && !name.equals("ParticleEmitterRoot")) return;
+        PoseStack.Pose entry = poseStack.last();
+        bone.setWorldSpaceNormal(new Matrix3f(entry.normal()));
+        bone.setWorldSpaceMatrix(new Matrix4f(entry.pose()));
+    }
+
     public void setSmallArms() {
         this.geoModel.setUseSmallArms(true);
     }
 
     public ModelGeckoPlayerFirstPerson getAnimatedPlayerModel() {
         return this.geoModel;
-    }
-
-    @Override
-    public GeoModel<GeckoPlayer> getGeoModel() {
-        return geoModel;
-    }
-
-    @Override
-    public GeckoPlayer getAnimatable() {
-        return null;
-    }
-
-    @Override
-    public ResourceLocation getTextureLocation(GeckoPlayer geckoPlayer) {
-        return ((AbstractClientPlayer)geckoPlayer.getPlayer()).getSkin().texture();
-    }
-
-    @Override
-    public void fireCompileRenderLayersEvent() {
-
-    }
-
-    @Override
-    public boolean firePreRenderEvent(PoseStack poseStack, BakedGeoModel model, MultiBufferSource bufferSource, float partialTick, int packedLight) {
-        return false;
-    }
-
-    @Override
-    public void firePostRenderEvent(PoseStack poseStack, BakedGeoModel model, MultiBufferSource bufferSource, float partialTick, int packedLight) {
-
-    }
-
-    @Override
-    public void updateAnimatedTextureFrame(GeckoPlayer animatable) {
-
-    }
-
-    @Override
-    public void renderRecursively(PoseStack matrixStack, GeckoPlayer animatable, GeoBone bone, RenderType renderType, MultiBufferSource bufferIn, VertexConsumer buffer, boolean isReRender, float partialTick, int packedLightIn, int packedOverlayIn, int color) {
-        matrixStack.pushPose();
-        if (mirror) {
-            MowzieRenderUtils.translateMirror(matrixStack, bone);
-            MowzieRenderUtils.moveToPivotMirror(matrixStack, bone);
-            MowzieRenderUtils.rotateMirror(matrixStack, bone);
-            RenderUtil.scaleMatrixForBone(matrixStack, bone);
-        }
-        else {
-            RenderUtil.translateMatrixToBone(matrixStack, bone);
-            RenderUtil.translateToPivotPoint(matrixStack, bone);
-            RenderUtil.rotateMatrixAroundBone(matrixStack, bone);
-            RenderUtil.scaleMatrixForBone(matrixStack, bone);
-        }
-        // Record xform matrices for relevant bones
-        if (bone instanceof MowzieGeoBone) {
-            MowzieGeoBone mowzieBone = (MowzieGeoBone)bone;
-            if (mowzieBone.getName().equals("LeftArm") || mowzieBone.getName().equals("RightArm") || mowzieBone.getName().equals("ParticleEmitterRoot")) {
-                matrixStack.pushPose();
-                PoseStack.Pose entry = matrixStack.last();
-                mowzieBone.setWorldSpaceNormal(new Matrix3f(entry.normal()));
-                mowzieBone.setWorldSpaceMatrix(new Matrix4f(entry.pose()));
-                matrixStack.popPose();
-            }
-        }
-        if (mirror) {
-            MowzieRenderUtils.translateAwayFromPivotPointMirror(matrixStack, bone);
-        }
-        else {
-            RenderUtil.translateAwayFromPivotPoint(matrixStack, bone);
-        }
-        renderCubesOfBone(matrixStack, bone, buffer, packedLightIn, packedOverlayIn, color);
-
-        if (!isReRender)
-            applyRenderLayersForBone(matrixStack, animatable, bone, renderType, bufferIn, buffer, partialTick, packedLightIn, packedOverlayIn);
-
-        renderChildBones(matrixStack, animatable, bone, renderType, bufferIn, buffer, isReRender, partialTick, packedLightIn, packedOverlayIn, color);
-        matrixStack.popPose();
     }
 }

@@ -1,5 +1,8 @@
 package com.bobmowzie.mowziesmobs.server.entity.naga;
 
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import com.bobmowzie.mowziesmobs.MMCommon;
 import com.bobmowzie.mowziesmobs.client.model.tools.ControlledAnimation;
 import com.bobmowzie.mowziesmobs.client.model.tools.dynamics.DynamicChain;
@@ -46,7 +49,6 @@ import net.minecraft.world.entity.ai.navigation.FlyingPathNavigation;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.ai.util.AirAndWaterRandomPos;
 import net.minecraft.world.entity.ai.util.HoverRandomPos;
-import net.minecraft.world.entity.animal.FlyingAnimal;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.monster.RangedAttackMob;
 import net.minecraft.world.entity.player.Player;
@@ -59,17 +61,16 @@ import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.common.NeoForgeMod;
 import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nullable;
+import org.jetbrains.annotations.Nullable;
 import java.util.EnumSet;
 import java.util.List;
 
 /**
  * Created by BobMowzie on 9/9/2018.
  */
-public class EntityNaga extends MowzieLLibraryEntity implements RangedAttackMob, Enemy, FlyingAnimal {
+public class EntityNaga extends MowzieLLibraryEntity implements RangedAttackMob, Enemy {
     public DynamicChain dc;
     public Vec3[] mouthPos;
 
@@ -135,7 +136,7 @@ public class EntityNaga extends MowzieLLibraryEntity implements RangedAttackMob,
 
     public EntityNaga(EntityType<? extends EntityNaga> type, Level world) {
         super(type, world);
-        if (world.isClientSide) {
+        if (world.isClientSide()) {
             dc = new DynamicChain(this);
             mouthPos = new Vec3[] {new Vec3(0, 0, 0)};
         }
@@ -143,7 +144,7 @@ public class EntityNaga extends MowzieLLibraryEntity implements RangedAttackMob,
 
         this.moveControl = new NagaMoveHelper(this);
         this.lookControl = new NagaLookController(this);
-        this.setPathfindingMalus(PathType.DANGER_FIRE, -1.0F);
+        this.setPathfindingMalus(PathType.FIRE_IN_NEIGHBOR, -1.0F);
         this.setPathfindingMalus(PathType.WATER, -1.0F);
         this.setPathfindingMalus(PathType.WATER_BORDER, -1.0F);
         this.setPathfindingMalus(PathType.FENCE, -1.0F);
@@ -165,10 +166,10 @@ public class EntityNaga extends MowzieLLibraryEntity implements RangedAttackMob,
         this.goalSelector.addGoal(6, new RandomLookAroundGoal(this));
         this.goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 8.0F));
         this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
-        this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<Player>(this, Player.class, 0, true, true, target -> target.blockPosition().closerThan(getRestrictCenter(), getRestrictRadius())) {
+        this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<Player>(this, Player.class, 0, true, true, (target, level) -> target.blockPosition().closerThan(getHomePosition(), getHomeRadius())) {
             @Override
             public boolean canContinueToUse() {
-                return super.canContinueToUse() && getTarget() != null && getTarget().blockPosition().closerThan(getRestrictCenter(), getRestrictRadius()) && getAnimation() == NO_ANIMATION;
+                return super.canContinueToUse() && getTarget() != null && getTarget().blockPosition().closerThan(getHomePosition(), getHomeRadius()) && getAnimation() == NO_ANIMATION;
             }
         });
         this.goalSelector.addGoal(2, new SimpleAnimationAI<EntityNaga>(this, FLAP_ANIMATION, false) {
@@ -257,7 +258,7 @@ public class EntityNaga extends MowzieLLibraryEntity implements RangedAttackMob,
                             List<LivingEntity> entitiesHit = getEntityLivingBaseNearby(4, 4, 4, 4);
                             for (LivingEntity entityHit : entitiesHit) {
                                 if (entityHit instanceof EntityNaga) continue;
-                                doHurtTarget(entityHit);
+                                doHurtTarget((ServerLevel) level(), entityHit);
                             }
                         }
                     }
@@ -308,11 +309,10 @@ public class EntityNaga extends MowzieLLibraryEntity implements RangedAttackMob,
         };
         flyingpathnavigator.setCanOpenDoors(false);
         flyingpathnavigator.setCanFloat(false);
-        flyingpathnavigator.setCanPassDoors(false);
+        flyingpathnavigator.getNodeEvaluator().setCanPassDoors(false);
         return flyingpathnavigator;
     }
 
-    @Override
     public boolean isFlying() {
         return !this.onGround();
     }
@@ -325,9 +325,9 @@ public class EntityNaga extends MowzieLLibraryEntity implements RangedAttackMob,
         builder.define(PREV_BANKING, 0.0f);
     }
 
-    @Override
+    // Not a vanilla hook in 26.x; RenderNaga must apply it.
     public AABB getBoundingBoxForCulling() {
-        return super.getBoundingBoxForCulling().inflate(12.0D);
+        return getBoundingBox().inflate(12.0D);
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -396,7 +396,7 @@ public class EntityNaga extends MowzieLLibraryEntity implements RangedAttackMob,
 //            System.out.println("Naga at " + position());
 //        }
 
-        if (!level().isClientSide) {
+        if (!level().isClientSide()) {
             if (getTarget() != null && targetDistance < 29.5 && movement != EnumNagaMovement.FALLEN && movement != EnumNagaMovement.FALLING) {
                 setAttacking(true);
                 if (getAnimation() == NO_ANIMATION && swoopCooldown == 0 && random.nextInt(80) == 0 && getY() - getTarget().getY() > 0) {
@@ -421,7 +421,7 @@ public class EntityNaga extends MowzieLLibraryEntity implements RangedAttackMob,
                 movement = EnumNagaMovement.HOVERING;
                 hoverAnim.increaseTimer();
 
-                if (getAnimation() == NO_ANIMATION && !level().isClientSide) {
+                if (getAnimation() == NO_ANIMATION && !level().isClientSide()) {
                     List<Projectile> projectilesNearby = getEntitiesNearby(Projectile.class, 30);
                     for (Projectile a : projectilesNearby) {
                         Vec3 aActualMotion = new Vec3(a.getX() - a.xo, a.getY() - a.yo, a.getZ() - a.zo);
@@ -499,7 +499,7 @@ public class EntityNaga extends MowzieLLibraryEntity implements RangedAttackMob,
             flapAnim.increaseTimer();
         }
 
-        if (getAnimation() == SPIT_ANIMATION && level().isClientSide && mouthPos != null && !interrupted) {
+        if (getAnimation() == SPIT_ANIMATION && level().isClientSide() && mouthPos != null && !interrupted) {
             if (getAnimationTick() == 33) {
 //            System.out.println(mouthPos);
                 float explodeSpeed = 2.4f;
@@ -535,7 +535,7 @@ public class EntityNaga extends MowzieLLibraryEntity implements RangedAttackMob,
             movement = EnumNagaMovement.HOVERING;
         }
 
-        if (level().isClientSide && movement == EnumNagaMovement.HOVERING && flapAnim.getAnimationFraction() >= 0.5) {
+        if (level().isClientSide() && movement == EnumNagaMovement.HOVERING && flapAnim.getAnimationFraction() >= 0.5) {
 
             if (shoulderRot > 0.9) hasFlapSoundPlayed = false;
 
@@ -548,7 +548,7 @@ public class EntityNaga extends MowzieLLibraryEntity implements RangedAttackMob,
         hoverAnimFrac = hoverAnim.getAnimationProgressSinSqrt();
         flapAnimFrac = flapAnim.getAnimationProgressSinSqrt();
 
-        if (!this.level().isClientSide && this.level().getDifficulty() == Difficulty.PEACEFUL)
+        if (!this.level().isClientSide() && this.level().getDifficulty() == Difficulty.PEACEFUL)
         {
             this.discard() ;
         }
@@ -564,8 +564,8 @@ public class EntityNaga extends MowzieLLibraryEntity implements RangedAttackMob,
     }
 
     @Override
-    public SpawnGroupData finalizeSpawn(ServerLevelAccessor worldIn, DifficultyInstance difficultyIn, MobSpawnType reason, SpawnGroupData spawnDataIn) {
-        restrictTo(this.blockPosition(), MAX_DIST_FROM_HOME);
+    public SpawnGroupData finalizeSpawn(ServerLevelAccessor worldIn, DifficultyInstance difficultyIn, EntitySpawnReason reason, SpawnGroupData spawnDataIn) {
+        setHomeTo(this.blockPosition(), MAX_DIST_FROM_HOME);
         return super.finalizeSpawn(worldIn, difficultyIn, reason, spawnDataIn);
     }
 
@@ -580,7 +580,7 @@ public class EntityNaga extends MowzieLLibraryEntity implements RangedAttackMob,
     }
 
     @Override
-    public boolean checkSpawnRules(LevelAccessor world, MobSpawnType reason) {
+    public boolean checkSpawnRules(LevelAccessor world, EntitySpawnReason reason) {
         boolean flag = super.checkSpawnRules(world, reason);
         setPos(getX(), getY() + 5, getZ());
         return flag && world.getDifficulty() != Difficulty.PEACEFUL;
@@ -602,8 +602,8 @@ public class EntityNaga extends MowzieLLibraryEntity implements RangedAttackMob,
     }
 
     @Override
-    public boolean hurt(DamageSource source, float damage) {
-        boolean flag = super.hurt(source, damage);
+    public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
+        boolean flag = super.hurtServer(level, source, damage);
         boolean isSpitting = getAnimation() == SPIT_ANIMATION && getAnimationTick() < 30;
         boolean isSwooping = getAnimation() == SWOOP_ANIMATION && getAnimationTick() < 25;
         if (flag && movement != EnumNagaMovement.FALLING && (isSpitting || isSwooping) && damage > 0) {
@@ -657,7 +657,7 @@ public class EntityNaga extends MowzieLLibraryEntity implements RangedAttackMob,
     }
 
     @Override
-    public boolean causeFallDamage(float distance, float damageMultiplier, DamageSource source) {
+    public boolean causeFallDamage(double distance, float damageMultiplier, DamageSource source) {
         if (movement == EnumNagaMovement.FALLING) {
             return super.causeFallDamage(distance, damageMultiplier, source);
         }
@@ -681,8 +681,9 @@ public class EntityNaga extends MowzieLLibraryEntity implements RangedAttackMob,
         }
 
         FluidState fluidstate = this.level().getFluidState(this.blockPosition());
-        if ((this.isInWater() || (this.isInFluidType(fluidstate) && fluidstate.getFluidType() != NeoForgeMod.LAVA_TYPE.value())) && this.isAffectedByFluids() && !this.canStandOnFluid(fluidstate)) {
-            if (this.isInWater() || (this.isInFluidType(fluidstate) && !this.moveInFluid(fluidstate, motion, gravity))) {
+        // Fabric has no modded fluid types, so only water takes this branch.
+        if (this.isInWater() && this.isAffectedByFluids() && !this.canStandOnFluid(fluidstate)) {
+            {
                 double y = this.getY();
                 float waterSpeed = this.isSprinting() ? 0.9F : this.getWaterSlowDown();
                 float swimSpeed = 0.02F;
@@ -701,7 +702,6 @@ public class EntityNaga extends MowzieLLibraryEntity implements RangedAttackMob,
                     waterSpeed = 0.96F;
                 }
 
-                swimSpeed *= (float) this.getAttributeValue(NeoForgeMod.SWIM_SPEED);
                 this.moveRelative(swimSpeed, motion);
                 this.move(MoverType.SELF, this.getDeltaMovement());
                 Vec3 deltaMovement = this.getDeltaMovement();
@@ -745,13 +745,13 @@ public class EntityNaga extends MowzieLLibraryEntity implements RangedAttackMob,
             BlockPos ground = new BlockPos((int) this.getX(), (int) (this.getBoundingBox().minY - 1.0D), (int) this.getZ());
             float f = 0.91F;
             if (this.onGround()) {
-                f = this.level().getBlockState(ground).getFriction(level(), ground, this) * 0.91F;
+                f = this.level().getBlockState(ground).getBlock().getFriction() * 0.91F;
             }
 
             float f1 = 0.16277137F / (f * f * f);
             f = 0.91F;
             if (this.onGround()) {
-                f = this.level().getBlockState(ground).getFriction(level(), ground, this) * 0.91F;
+                f = this.level().getBlockState(ground).getBlock().getFriction() * 0.91F;
             }
 
             this.moveRelative(this.onGround() ? 0.1F * f1 : 0.02F, motion);
@@ -806,14 +806,14 @@ public class EntityNaga extends MowzieLLibraryEntity implements RangedAttackMob,
         }
         else if (movement == EnumNagaMovement.FALLING || movement == EnumNagaMovement.FALLEN || isNoAi()) {
             BlockPos blockpos = this.getBlockPosBelowThatAffectsMyMovement();
-            float f2 = this.level().getBlockState(this.getBlockPosBelowThatAffectsMyMovement()).getFriction(level(), this.getBlockPosBelowThatAffectsMyMovement(), this);
+            float f2 = this.level().getBlockState(this.getBlockPosBelowThatAffectsMyMovement()).getBlock().getFriction();
             float f3 = this.onGround() ? f2 * 0.91F : 0.91F;
             Vec3 vec35 = this.handleRelativeFrictionAndCalculateMovement(motion, f2);
             double d2 = vec35.y;
             if (this.hasEffect(MobEffects.LEVITATION)) {
                 d2 += (0.05D * (double)(this.getEffect(MobEffects.LEVITATION).getAmplifier() + 1) - vec35.y) * 0.2D;
-            } else if (this.level().isClientSide && !this.level().hasChunkAt(blockpos)) {
-                if (this.getY() > (double)this.level().getMinBuildHeight()) {
+            } else if (this.level().isClientSide() && !this.level().hasChunkAt(blockpos)) {
+                if (this.getY() > (double)this.level().getMinY()) {
                     d2 = -0.1D;
                 } else {
                     d2 = 0.0D;
@@ -868,22 +868,22 @@ public class EntityNaga extends MowzieLLibraryEntity implements RangedAttackMob,
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag compound) {
+    public void addAdditionalSaveData(ValueOutput compound) {
         super.addAdditionalSaveData(compound);
-        compound.putInt("HomePosX", this.getRestrictCenter().getX());
-        compound.putInt("HomePosY", this.getRestrictCenter().getY());
-        compound.putInt("HomePosZ", this.getRestrictCenter().getZ());
-        compound.putInt("HomeDist", (int) this.getRestrictRadius());
+        compound.putInt("HomePosX", this.getHomePosition().getX());
+        compound.putInt("HomePosY", this.getHomePosition().getY());
+        compound.putInt("HomePosZ", this.getHomePosition().getZ());
+        compound.putInt("HomeDist", (int) this.getHomeRadius());
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag compound) {
+    public void readAdditionalSaveData(ValueInput compound) {
         super.readAdditionalSaveData(compound);
-        int i = compound.getInt("HomePosX");
-        int j = compound.getInt("HomePosY");
-        int k = compound.getInt("HomePosZ");
-        int dist = compound.getInt("HomeDist");
-        this.restrictTo(new BlockPos(i, j, k), dist);
+        int i = compound.getIntOr("HomePosX", 0);
+        int j = compound.getIntOr("HomePosY", 0);
+        int k = compound.getIntOr("HomePosZ", 0);
+        int dist = compound.getIntOr("HomeDist", 0);
+        this.setHomeTo(new BlockPos(i, j, k), dist);
     }
 
     @Override

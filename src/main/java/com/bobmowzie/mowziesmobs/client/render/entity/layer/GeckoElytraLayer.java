@@ -1,25 +1,29 @@
 package com.bobmowzie.mowziesmobs.client.render.entity.layer;
 
-import com.bobmowzie.mowziesmobs.client.model.tools.ModelPartMatrix;
+import com.bobmowzie.mowziesmobs.client.render.MMRenderStateData;
 import com.bobmowzie.mowziesmobs.client.render.MowzieRenderUtils;
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.EntityModelSet;
-import net.minecraft.client.player.AbstractClientPlayer;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.model.player.PlayerModel;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
-import net.minecraft.client.renderer.entity.layers.ElytraLayer;
+import net.minecraft.client.renderer.entity.layers.EquipmentLayerRenderer;
+import net.minecraft.client.renderer.entity.layers.WingsLayer;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 
-public class GeckoElytraLayer extends ElytraLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
-    public GeckoElytraLayer(RenderLayerParent<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> rendererIn, EntityModelSet modelSet) {
-        super(rendererIn, modelSet);
+import java.util.Map;
+
+public class GeckoElytraLayer extends WingsLayer<AvatarRenderState, PlayerModel> {
+    public GeckoElytraLayer(RenderLayerParent<AvatarRenderState, PlayerModel> rendererIn, EntityModelSet modelSet, EquipmentLayerRenderer equipmentRenderer) {
+        super(rendererIn, modelSet, equipmentRenderer);
     }
 
-    public void render(PoseStack matrixStackIn, MultiBufferSource bufferIn, int packedLightIn, AbstractClientPlayer entity, float limbSwing, float limbSwingAmount, float partialTicks, float ageInTicks, float netHeadYaw, float headPitch) {
-        if (this.getParentModel().body instanceof ModelPartMatrix) {
-            MowzieRenderUtils.transformStackToModelPart(matrixStackIn, (ModelPartMatrix) this.getParentModel().body);
-            super.render(matrixStackIn, bufferIn, packedLightIn, entity, limbSwing, limbSwingAmount, partialTicks, ageInTicks, netHeadYaw, headPitch);
-            matrixStackIn.popPose();
-        }
+    @Override
+    public void submit(PoseStack matrixStackIn, SubmitNodeCollector collector, int packedLightIn, AvatarRenderState state, float yRot, float xRot) {
+        Map<String, PoseStack.Pose> poses = state.getData(MMRenderStateData.GECKO_PLAYER_POSES);
+        if (poses == null || !poses.containsKey("Body")) return;
+        MowzieRenderUtils.transformStackToModelPart(matrixStackIn, poses.get("Body"));
+        super.submit(matrixStackIn, collector, packedLightIn, state, yRot, xRot);
+        matrixStackIn.popPose();
     }
 }

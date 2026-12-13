@@ -3,13 +3,12 @@ package com.bobmowzie.mowziesmobs.server.block;
 import com.bobmowzie.mowziesmobs.server.block.entity.BlockEntityHandler;
 import com.bobmowzie.mowziesmobs.server.block.entity.GongBlockEntity;
 import com.bobmowzie.mowziesmobs.server.sound.MMSounds;
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -20,6 +19,9 @@ import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.ScheduledTickAccess;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
@@ -28,7 +30,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.*;
 import net.minecraft.world.level.gameevent.GameEvent;
-import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -37,8 +38,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 public class GongBlock extends BaseEntityBlock {
-    public static final MapCodec<GongBlock> CODEC = simpleCodec(GongBlock::new);
-    public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
+    public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
 //    public static final EnumProperty<BellAttachType> ATTACHMENT = BlockStateProperties.BELL_ATTACHMENT;
     public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
     private static final VoxelShape NORTH_SOUTH_SHAPE = Block.box(0.0D, 0.0D, 4.0D, 16.0D, 16.0D, 12.0D);
@@ -79,8 +79,8 @@ public class GongBlock extends BaseEntityBlock {
     }
 
     @Override
-    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
-        return onHit(level, state, hitResult, player, true) ? ItemInteractionResult.sidedSuccess(level.isClientSide()) : ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+    protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
+        return onHit(level, state, hitResult, player, true) ? InteractionResult.SUCCESS : InteractionResult.TRY_WITH_EMPTY_HAND;
     }
 
     public boolean onHit(Level level, BlockState state, BlockHitResult result, @Nullable Player player, boolean p_49706_) {
@@ -106,13 +106,13 @@ public class GongBlock extends BaseEntityBlock {
         }
     }
 
-    public boolean attemptToRing(Level p_49713_, BlockPos p_49714_, @javax.annotation.Nullable Direction p_49715_) {
+    public boolean attemptToRing(Level p_49713_, BlockPos p_49714_, @Nullable Direction p_49715_) {
         return this.attemptToRing(null, p_49713_, p_49714_, p_49715_);
     }
 
-    public boolean attemptToRing(@javax.annotation.Nullable Entity p_152189_, Level p_152190_, BlockPos p_152191_, @javax.annotation.Nullable Direction p_152192_) {
+    public boolean attemptToRing(@Nullable Entity p_152189_, Level p_152190_, BlockPos p_152191_, @Nullable Direction p_152192_) {
         BlockEntity blockentity = p_152190_.getBlockEntity(p_152191_);
-        if (!p_152190_.isClientSide && blockentity instanceof GongBlockEntity) {
+        if (!p_152190_.isClientSide() && blockentity instanceof GongBlockEntity) {
             if (p_152192_ == null) {
                 p_152192_ = p_152190_.getBlockState(p_152191_).getValue(FACING);
             }
@@ -166,11 +166,6 @@ public class GongBlock extends BaseEntityBlock {
         return false;
     }
 
-    @Override
-    public PushReaction getPistonPushReaction(BlockState p_49765_) {
-        return PushReaction.DESTROY;
-    }
-
     private boolean doesGongFitInDirection(BlockPos pos, Direction direction, Level level) {
         for (int i = 0; i <= 2; i++) {
             BlockPos abovePos = pos.above(i);
@@ -209,9 +204,9 @@ public class GongBlock extends BaseEntityBlock {
     }
 
     @Override
-    public void setPlacedBy(Level level, BlockPos pos, BlockState state, @javax.annotation.Nullable LivingEntity entity, ItemStack itemStack) {
+    public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity entity, ItemStack itemStack) {
         super.setPlacedBy(level, pos, state, entity, itemStack);
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             for (int i = 0; i < 3; i++) {
                 BlockPos abovePos = pos.above(i);
                 BlockPos blockpos1 = abovePos.relative(state.getValue(FACING).getClockWise());
@@ -223,7 +218,7 @@ public class GongBlock extends BaseEntityBlock {
                 if (blockpos2 != pos) {
                     level.setBlock(blockpos2, defaultGongPart.setValue(FACING, state.getValue(FACING)).setValue(GongPartBlock.PART, GongPart.CENTER).setValue(GongPartBlock.Y_OFFSET, i), 3);
                 }
-                level.blockUpdated(abovePos, Blocks.AIR);
+                level.updateNeighborsAt(abovePos, Blocks.AIR, null);
                 state.updateNeighbourShapes(level, abovePos, 3);
             }
         }
@@ -232,7 +227,7 @@ public class GongBlock extends BaseEntityBlock {
 
     @Override
     public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
-        if (!level.isClientSide && player.isCreative()) {
+        if (!level.isClientSide() && player.isCreative()) {
             for (int i = 0; i <= 2; i++) {
                 BlockPos abovePos = pos.above(i);
                 BlockPos blockpos1 = abovePos.relative(state.getValue(FACING).getClockWise());
@@ -249,11 +244,6 @@ public class GongBlock extends BaseEntityBlock {
         }
 
         return super.playerWillDestroy(level, pos, state, player);
-    }
-
-    @Override
-    protected @NotNull MapCodec<? extends BaseEntityBlock> codec() {
-        return CODEC;
     }
 
     public enum GongPart implements StringRepresentable {
@@ -277,9 +267,7 @@ public class GongBlock extends BaseEntityBlock {
     }
 
     public static class GongPartBlock extends HorizontalDirectionalBlock {
-        public static final MapCodec<GongPartBlock> CODEC = simpleCodec(GongPartBlock::new);
-
-        public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
+        public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
         public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
         public static final EnumProperty<GongPart> PART = EnumProperty.create("gong_part", GongPart.class);
         public static final IntegerProperty Y_OFFSET = IntegerProperty.create("y_offset", 0, 2);
@@ -304,7 +292,7 @@ public class GongBlock extends BaseEntityBlock {
         }
 
         @Override
-        protected @NotNull ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
+        protected @NotNull InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
             BlockPos basePos = getBasePos(state, pos);
             BlockState baseState = level.getBlockState(basePos);
 
@@ -340,13 +328,13 @@ public class GongBlock extends BaseEntityBlock {
         }
 
         @Override
-        public BlockState updateShape(BlockState state, Direction direction, BlockState state1, LevelAccessor level, BlockPos pos, BlockPos pos1) {
+        protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos pos, Direction direction, BlockPos pos1, BlockState state1, RandomSource random) {
             BlockPos basePos = getBasePos(state, pos);
             BlockState baseState = level.getBlockState(basePos);
             if (!baseState.is(BlockHandler.GONG.get())) {
                 return Blocks.AIR.defaultBlockState();
             }
-            return super.updateShape(state, direction, state1, level, pos, pos1);
+            return super.updateShape(state, level, ticks, pos, direction, pos1, state1, random);
         }
 
         @Override
@@ -375,18 +363,9 @@ public class GongBlock extends BaseEntityBlock {
         }
 
         @Override
-        public PushReaction getPistonPushReaction(BlockState p_49765_) {
-            return PushReaction.DESTROY;
-        }
-
-        @Override
         public Item asItem() {
             return BlockHandler.GONG.get().asItem();
         }
 
-        @Override
-        protected @NotNull MapCodec<? extends HorizontalDirectionalBlock> codec() {
-            return CODEC;
-        }
     }
 }

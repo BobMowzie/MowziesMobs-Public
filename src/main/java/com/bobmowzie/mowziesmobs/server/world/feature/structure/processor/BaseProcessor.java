@@ -11,22 +11,21 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessor;
-import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 
-public class BaseProcessor extends StructureProcessor {
+public class BaseProcessor implements StructureProcessor {
     public static final BaseProcessor INSTANCE = new BaseProcessor();
     public static final MapCodec<BaseProcessor> CODEC = MapCodec.unit(() -> INSTANCE);
 
     @Override
-    protected StructureProcessorType<?> getType() {
-        return ProcessorHandler.BASE_PROCESSOR.value();
+    public MapCodec<? extends StructureProcessor> codec() {
+        return CODEC;
     }
 
     @Override
-    public StructureTemplate.StructureBlockInfo process(LevelReader levelReader, BlockPos jigsawPiecePos, BlockPos jigsawPieceBottomCenterPos, StructureTemplate.StructureBlockInfo blockInfoLocal, StructureTemplate.StructureBlockInfo blockInfoGlobal, StructurePlaceSettings structurePlacementData, StructureTemplate template) {
+    public StructureTemplate.StructureBlockInfo processBlock(LevelReader levelReader, BlockPos jigsawPiecePos, BlockPos jigsawPieceBottomCenterPos, BlockPos blockPosLocal, StructureTemplate.StructureBlockInfo blockInfoGlobal, StructurePlaceSettings structurePlacementData) {
         if (blockInfoGlobal.state().is(Blocks.COBBLED_DEEPSLATE)) {
-            if (levelReader instanceof WorldGenRegion worldGenRegion && !worldGenRegion.getCenter().equals(new ChunkPos(blockInfoGlobal.pos()))) {
+            if (levelReader instanceof WorldGenRegion worldGenRegion && !worldGenRegion.getCenter().equals(ChunkPos.containing(blockInfoGlobal.pos()))) {
                 return blockInfoGlobal;
             }
 
@@ -35,10 +34,10 @@ public class BaseProcessor extends StructureProcessor {
             RandomSource random = structurePlacementData.getRandom(blockInfoGlobal.pos());
 
             blockInfoGlobal = new StructureTemplate.StructureBlockInfo(blockInfoGlobal.pos(), chooseRandomState(random), blockInfoGlobal.nbt());
-            while (mutable.getY() > levelReader.getMinBuildHeight()
-                    && mutable.getY() < levelReader.getMaxBuildHeight()
+            while (mutable.getY() > levelReader.getMinY()
+                    && mutable.getY() <= levelReader.getMaxY()
                     && !currBlockState.isSolid()) {
-                levelReader.getChunk(mutable).setBlockState(mutable, chooseRandomState(random), false);
+                levelReader.getChunk(mutable).setBlockState(mutable, chooseRandomState(random));
 
                 // Update to next position
                 mutable.move(Direction.DOWN);

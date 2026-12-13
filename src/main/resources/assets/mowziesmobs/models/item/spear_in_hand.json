@@ -1,7 +1,8 @@
 {
 	"credit": "Made with Blockbench",
 	"textures": {
-		"0": "mowziesmobs:item/spear"
+		"0": "mowziesmobs:item/spear",
+		"particle": "mowziesmobs:item/spear"
 	},
 	"elements": [
 		{

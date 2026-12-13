@@ -6,7 +6,7 @@ import com.mojang.logging.LogUtils;
 import net.minecraft.core.*;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.Pools;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.biome.Biome;
@@ -23,7 +23,7 @@ import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.Structure.GenerationContext;
 import net.minecraft.world.level.levelgen.structure.pools.*;
 import net.minecraft.world.level.levelgen.structure.templatesystem.LiquidSettings;
-import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.StructureBlockInfo;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.JigsawBlockInfo;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.BooleanOp;
@@ -46,13 +46,13 @@ public class MowzieJigsawManager {
             Set<String> mustConnectPools, Set<String> replacePools, String deadEndConnectorPool, int maxDepth
     ) {
         WorldgenRandom worldgenrandom = new WorldgenRandom(new LegacyRandomSource(0L));
-        worldgenrandom.setLargeFeatureSeed(context.seed(), context.chunkPos().x, context.chunkPos().z);
+        worldgenrandom.setLargeFeatureSeed(context.seed(), context.chunkPos().x(), context.chunkPos().z());
         RegistryAccess registryaccess = context.registryAccess();
         ChunkGenerator chunkgenerator = context.chunkGenerator();
         StructureTemplateManager structuremanager = context.structureTemplateManager();
         LevelHeightAccessor levelheightaccessor = context.heightAccessor();
         Predicate<Holder<Biome>> predicate = context.validBiome();
-        Registry<StructureTemplatePool> registry = registryaccess.registryOrThrow(Registries.TEMPLATE_POOL);
+        Registry<StructureTemplatePool> registry = registryaccess.lookupOrThrow(Registries.TEMPLATE_POOL);
         Rotation rotation = Rotation.getRandom(worldgenrandom);
         StructureTemplatePool structuretemplatepool = pool.value();
         StructurePoolElement structurepoolelement = structuretemplatepool.getRandomTemplate(worldgenrandom);
@@ -75,7 +75,7 @@ public class MowzieJigsawManager {
                 height = genPos.getY();
             }
 
-            if (!predicate.test(chunkgenerator.getBiomeSource().getNoiseBiome(QuartPos.fromBlock(centerX), QuartPos.fromBlock(height), QuartPos.fromBlock(centerZ), context.randomState().sampler()))) {
+            if (!predicate.test(context.biomeResolver().getNoiseBiome(QuartPos.fromBlock(centerX), QuartPos.fromBlock(height), QuartPos.fromBlock(centerZ)))) {
                 return Optional.empty();
             } else {
                 int l = pieceBoundingBox.minY() + poolelementstructurepiece.getGroundLevelDelta();
@@ -98,13 +98,13 @@ public class MowzieJigsawManager {
                         String tag = null;
                         if (poolelementstructurepiece.getElement() instanceof MowziePoolElement) tag = ((MowziePoolElement) poolelementstructurepiece.getElement()).getRandomTag(worldgenrandom);
                         PieceState startingPiece = new PieceState(poolelementstructurepiece, 0, null, tag);
-                        for (StructureBlockInfo structureBlockInfo : placer.getJigsawBlocksFromPieceState(startingPiece)) {
+                        for (JigsawBlockInfo structureBlockInfo : placer.getJigsawBlocksFromPieceState(startingPiece)) {
                             placer.placing.add(new Pair<>(structureBlockInfo, startingPiece));
                         }
 
                         // Iteratively place child pieces until 'placing' is empty or max depth is reached
                         while(!placer.placing.isEmpty()) {
-                            Pair<StructureBlockInfo, PieceState> nextJigsawBlock = placer.placing.first();
+                            Pair<JigsawBlockInfo, PieceState> nextJigsawBlock = placer.placing.first();
                             placer.placing.remove(nextJigsawBlock);
                             if (nextJigsawBlock.getSecond().depth > maxDepth) {
                                 break;
@@ -114,14 +114,14 @@ public class MowzieJigsawManager {
 
                         Placer fallbackPlacer = new FallbackPlacer(registry, maxDepth, chunkgenerator, structuremanager, list, worldgenrandom, pathJigsawName, interiorJigsawName, free, interiorFree, specialBounds, placer);
                         while(!fallbackPlacer.placing.isEmpty()) {
-                            Pair<StructureBlockInfo, PieceState> nextJigsawBlock = fallbackPlacer.placing.first();
+                            Pair<JigsawBlockInfo, PieceState> nextJigsawBlock = fallbackPlacer.placing.first();
                             fallbackPlacer.placing.remove(nextJigsawBlock);
                             fallbackPlacer.tryPlacingChildren(nextJigsawBlock.getFirst(), nextJigsawBlock.getSecond(), villageBoundaryAdjust, levelheightaccessor, context.randomState());
                         }
 
                         Placer interiorPlacer = new InteriorPlacer(registry, maxDepth, chunkgenerator, structuremanager, list, worldgenrandom, pathJigsawName, interiorJigsawName, free, interiorFree, specialBounds, fallbackPlacer);
                         while(!interiorPlacer.placing.isEmpty()) {
-                            Pair<StructureBlockInfo, PieceState> nextJigsawBlock = interiorPlacer.placing.first();
+                            Pair<JigsawBlockInfo, PieceState> nextJigsawBlock = interiorPlacer.placing.first();
                             interiorPlacer.placing.remove(nextJigsawBlock);
                             interiorPlacer.tryPlacingChildren(nextJigsawBlock.getFirst(), nextJigsawBlock.getSecond(), villageBoundaryAdjust, levelheightaccessor, context.randomState());
                         }
@@ -161,7 +161,7 @@ public class MowzieJigsawManager {
         }
     }
 
-    public record PieceSelection(PieceState pieceState, StructurePoolElement origPiece, StructurePoolElement nextPiece, PoolElementStructurePiece poolelementstructurepiece, StructureBlockInfo origJigsaw, StructureBlockInfo connectedJigsaw, StructureBlockInfo nextJigsaw, BoundingBox nextPieceBoundingBoxPlaced, BoundingBox nextPieceInteriorBoundingBox, int l2) {};
+    public record PieceSelection(PieceState pieceState, StructurePoolElement origPiece, StructurePoolElement nextPiece, PoolElementStructurePiece poolelementstructurepiece, JigsawBlockInfo origJigsaw, JigsawBlockInfo connectedJigsaw, JigsawBlockInfo nextJigsaw, BoundingBox nextPieceBoundingBoxPlaced, BoundingBox nextPieceInteriorBoundingBox, int l2) {};
 
     private static Map<String, Integer> poolPlaceOrder = new HashMap<>();
     static {
@@ -175,9 +175,9 @@ public class MowzieJigsawManager {
         poolPlaceOrder.put("mowziesmobs:monastery/interior/room_stairs_2_pool", -5);
     }
 
-    public static Comparator<Pair<StructureBlockInfo, PieceState>> placeOrderComparator = (p1, p2) -> {
-        int p1Order = poolPlaceOrder.getOrDefault(p1.getFirst().nbt().getString("pool"), 0);
-        int p2Order = poolPlaceOrder.getOrDefault(p2.getFirst().nbt().getString("pool"), 0);
+    public static Comparator<Pair<JigsawBlockInfo, PieceState>> placeOrderComparator = (p1, p2) -> {
+        int p1Order = poolPlaceOrder.getOrDefault(p1.getFirst().pool().identifier().toString(), 0);
+        int p2Order = poolPlaceOrder.getOrDefault(p2.getFirst().pool().identifier().toString(), 0);
         int result = Integer.compare(p1Order, p2Order);
         if (result == 0) result = Integer.compare(p1.getSecond().depth, p2.getSecond().depth);
         if (result == 0) result = Integer.compare(p1.hashCode(), p2.hashCode());
@@ -198,9 +198,9 @@ public class MowzieJigsawManager {
         MutableObject<VoxelShape> interiorFree;
         MutableObject<Map<String, VoxelShape>> specialBounds;
 
-        final SortedSet<Pair<StructureBlockInfo, PieceState>> placing = new TreeSet<>(placeOrderComparator);
-        final SortedSet<Pair<StructureBlockInfo, PieceState>> fallbacks = new TreeSet<>(placeOrderComparator);
-        final SortedSet<Pair<StructureBlockInfo, PieceState>> interior = new TreeSet<>(placeOrderComparator);
+        final SortedSet<Pair<JigsawBlockInfo, PieceState>> placing = new TreeSet<>(placeOrderComparator);
+        final SortedSet<Pair<JigsawBlockInfo, PieceState>> fallbacks = new TreeSet<>(placeOrderComparator);
+        final SortedSet<Pair<JigsawBlockInfo, PieceState>> interior = new TreeSet<>(placeOrderComparator);
         protected int numPaths;
 
         Placer(Registry<StructureTemplatePool> p_210323_, int p_210324_, ChunkGenerator p_210326_, StructureTemplateManager p_210327_, List<? super PoolElementStructurePiece> p_210328_, RandomSource p_210329_,
@@ -222,17 +222,17 @@ public class MowzieJigsawManager {
             this.specialBounds = specialBounds;
         }
 
-        void tryPlacingChildren(StructureBlockInfo thisPieceJigsawBlock, PieceState pieceState, boolean villageBoundaryAdjust, LevelHeightAccessor heightAccessor, RandomState state) {
+        void tryPlacingChildren(JigsawBlockInfo thisPieceJigsawBlock, PieceState pieceState, boolean villageBoundaryAdjust, LevelHeightAccessor heightAccessor, RandomState state) {
             if (skipJigsawBlock(thisPieceJigsawBlock, pieceState)) return;
 
-            if (thisPieceJigsawBlock.nbt().getString("target").equals(pathJigsawName)) {
+            if (thisPieceJigsawBlock.target().toString().equals(pathJigsawName)) {
                 if (numPaths > 0) numPaths--;
             }
             String pool = selectPool(thisPieceJigsawBlock);
-            ResourceLocation poolResourceLocation = ResourceLocation.tryParse(pool);
+            Identifier poolResourceLocation = Identifier.tryParse(pool);
             Optional<StructureTemplatePool> poolOptional = this.pools.getOptional(poolResourceLocation);
             // If pool exists and is not empty
-            if (poolOptional.isPresent() && (poolOptional.get().size() != 0 || Objects.equals(poolResourceLocation, Pools.EMPTY.location()))) {
+            if (poolOptional.isPresent() && (poolOptional.get().size() != 0 || Objects.equals(poolResourceLocation, Pools.EMPTY.identifier()))) {
                 Holder<StructureTemplatePool> fallbackPoolHolder = poolOptional.get().getFallback();
                 // If fallback pool exists and is not empty
                 if (fallbackPoolHolder.value().size() != 0 || fallbackPoolHolder.is(Pools.EMPTY)) {
@@ -242,7 +242,7 @@ public class MowzieJigsawManager {
                     if (pieceSelection != null) addNextPieceState(pieceSelection);
                 } else {
                     LOGGER.warn("Empty or non-existent fallback pool: {}", fallbackPoolHolder.unwrapKey().map((p_255599_) -> {
-                        return p_255599_.location().toString();
+                        return p_255599_.identifier().toString();
                     }).orElse("<unregistered>"));
                 }
             } else {
@@ -251,23 +251,23 @@ public class MowzieJigsawManager {
 
         }
 
-        protected boolean skipJigsawBlock(StructureBlockInfo thisPieceJigsawBlock, PieceState pieceState) {
-            if (thisPieceJigsawBlock.nbt().getString("target").equals(interiorJigsawName)) {
+        protected boolean skipJigsawBlock(JigsawBlockInfo thisPieceJigsawBlock, PieceState pieceState) {
+            if (thisPieceJigsawBlock.target().toString().equals(interiorJigsawName)) {
                 interior.add(Pair.of(thisPieceJigsawBlock, pieceState));
                 return true;
             }
             return false;
         }
 
-        List<StructureBlockInfo> getJigsawBlocksFromPieceState(PieceState pieceState) {
+        List<JigsawBlockInfo> getJigsawBlocksFromPieceState(PieceState pieceState) {
             StructurePoolElement structurepoolelement = pieceState.piece.getElement();
             BlockPos blockpos = pieceState.piece.getPosition();
             Rotation rotation = pieceState.piece.getRotation();
             return structurepoolelement.getShuffledJigsawBlocks(this.structureManager, blockpos, rotation, this.random);
         }
 
-        String selectPool(StructureBlockInfo thisPieceJigsawBlock) {
-            return thisPieceJigsawBlock.nbt().getString("pool");
+        String selectPool(JigsawBlockInfo thisPieceJigsawBlock) {
+            return thisPieceJigsawBlock.pool().identifier().toString();
         }
 
         List<StructurePoolElement> addPoolElements(PieceState pieceState, StructureTemplatePool pool, StructureTemplatePool fallbackPool) {
@@ -276,7 +276,7 @@ public class MowzieJigsawManager {
             return structurePoolElements;
         }
 
-        boolean isJigsawBlockFacingFreeSpace(StructureBlockInfo jigsawBlockInfo, MutableObject<VoxelShape> freeSpace) {
+        boolean isJigsawBlockFacingFreeSpace(JigsawBlockInfo jigsawBlockInfo, MutableObject<VoxelShape> freeSpace) {
             Direction direction = JigsawBlock.getFrontFacing(jigsawBlockInfo.state());
             BlockPos thisJigsawBlockPos = jigsawBlockInfo.pos();
             BlockPos nextJigsawBlockPos = thisJigsawBlockPos.relative(direction);
@@ -284,17 +284,17 @@ public class MowzieJigsawManager {
             return !Shapes.joinIsNotEmpty(freeSpace.getValue(), Shapes.create(aabb.deflate(0.25D)), BooleanOp.ONLY_SECOND);
         }
 
-        boolean canJigsawBlockFitNextPiece(StructureBlockInfo jigsawBlockInfo, MutableObject<VoxelShape> freeSpace) {
+        boolean canJigsawBlockFitNextPiece(JigsawBlockInfo jigsawBlockInfo, MutableObject<VoxelShape> freeSpace) {
             Direction direction = JigsawBlock.getFrontFacing(jigsawBlockInfo.state());
             BlockPos thisJigsawBlockPos = jigsawBlockInfo.pos();
             BlockPos nextJigsawBlockPos = thisJigsawBlockPos.relative(direction);
             AABB aabb = new AABB(nextJigsawBlockPos);
-            Vec3i offset = direction.getNormal();
+            Vec3i offset = direction.getUnitVec3i();
             aabb = aabb.inflate(2).move(offset.getX() * 2, offset.getY() * 2, offset.getZ() * 2);
             return !Shapes.joinIsNotEmpty(freeSpace.getValue(), Shapes.create(aabb.deflate(0.25D)), BooleanOp.ONLY_SECOND);
         }
 
-        PieceSelection selectPiece(PieceState pieceState, StructureTemplatePool poolOptional, StructureTemplatePool fallbackPoolOptional, boolean villageBoundaryAdjust, StructureBlockInfo thisPieceJigsawBlock, LevelHeightAccessor heightAccessor, RandomState state) {
+        PieceSelection selectPiece(PieceState pieceState, StructureTemplatePool poolOptional, StructureTemplatePool fallbackPoolOptional, boolean villageBoundaryAdjust, JigsawBlockInfo thisPieceJigsawBlock, LevelHeightAccessor heightAccessor, RandomState state) {
             BoundingBox thisPieceBoundingBox = pieceState.piece.getBoundingBox();
             int thisPieceMinY = thisPieceBoundingBox.minY();
             Direction direction = JigsawBlock.getFrontFacing(thisPieceJigsawBlock.state());
@@ -334,7 +334,7 @@ public class MowzieJigsawManager {
 
                 // Iterate through possible rotations of this element
                 for (Rotation nextPieceRotation : Rotation.getShuffled(this.random)) {
-                    List<StructureBlockInfo> nextPieceJigsawBlocks = nextPieceCandidate.getShuffledJigsawBlocks(this.structureManager, BlockPos.ZERO, nextPieceRotation, this.random);
+                    List<JigsawBlockInfo> nextPieceJigsawBlocks = nextPieceCandidate.getShuffledJigsawBlocks(this.structureManager, BlockPos.ZERO, nextPieceRotation, this.random);
                     BoundingBox nextPieceBoundingBoxOrigin = nextPieceCandidate.getBoundingBox(this.structureManager, BlockPos.ZERO, nextPieceRotation);
 
                     int largestSizeOfNextNextPiece;
@@ -346,7 +346,7 @@ public class MowzieJigsawManager {
                             if (!nextPieceBoundingBoxOrigin.isInside(blockInfo.pos().relative(JigsawBlock.getFrontFacing(blockInfo.state())))) {
                                 return 0;
                             } else {
-                                ResourceLocation resourcelocation2 = ResourceLocation.tryParse(blockInfo.nbt().getString("pool"));
+                                Identifier resourcelocation2 = Identifier.tryParse(blockInfo.pool().identifier().toString());
                                 Optional<StructureTemplatePool> optional2 = this.pools.getOptional(resourcelocation2);
                                 Optional<StructureTemplatePool> optional3 = optional2.flatMap((p_210344_) -> {
                                     return this.pools.getOptional(p_210344_.getFallback().unwrapKey().get());
@@ -364,7 +364,7 @@ public class MowzieJigsawManager {
                         largestSizeOfNextNextPiece = 0;
                     }
 
-                    for (StructureBlockInfo nextPieceJigsawBlock : nextPieceJigsawBlocks) {
+                    for (JigsawBlockInfo nextPieceJigsawBlock : nextPieceJigsawBlocks) {
                         boolean canAttach;
                         if (nextPieceCandidate instanceof MowziePoolElement && ((MowziePoolElement) nextPieceCandidate).twoWay()) {
                             canAttach = MowziePoolElement.canAttachTwoWays(thisPieceJigsawBlock, nextPieceJigsawBlock);
@@ -529,7 +529,7 @@ public class MowzieJigsawManager {
             PieceState nextPieceState = new PieceState(pieceSelection.poolelementstructurepiece, pieceSelection.pieceState.depth + 1, pieceSelection.pieceState, tag);
 
             // Queue up the next jigsaw pieces
-            List<StructureBlockInfo> nextJigsaws = getJigsawBlocksFromPieceState(nextPieceState);
+            List<JigsawBlockInfo> nextJigsaws = getJigsawBlocksFromPieceState(nextPieceState);
             // Skip the jigsaw piece that just connected (unless its two-way)
             if (!(pieceSelection.poolelementstructurepiece.getElement() instanceof MowziePoolElement) || !((MowziePoolElement) pieceSelection.poolelementstructurepiece.getElement()).twoWay()) {
                 nextJigsaws.removeIf(jigsaw -> {
@@ -545,14 +545,14 @@ public class MowzieJigsawManager {
                 numPaths += ((MowziePoolElement) pieceSelection.nextPiece).conditions.numPathsOverride.get();
             }
             else {
-                for (StructureBlockInfo jigsaw : nextJigsaws) {
-                    if (jigsaw.nbt().getString("target").equals(pathJigsawName)) {
+                for (JigsawBlockInfo jigsaw : nextJigsaws) {
+                    if (jigsaw.target().toString().equals(pathJigsawName)) {
                         numPaths++;
                     }
                 }
             }
 
-            for (StructureBlockInfo jigsaw : nextJigsaws) {
+            for (JigsawBlockInfo jigsaw : nextJigsaws) {
                 this.placing.add(new Pair<>(jigsaw, nextPieceState));
             }
 
@@ -596,7 +596,7 @@ public class MowzieJigsawManager {
         }
 
         @Override
-        protected boolean skipJigsawBlock(StructureBlockInfo thisPieceJigsawBlock, PieceState pieceState) {
+        protected boolean skipJigsawBlock(JigsawBlockInfo thisPieceJigsawBlock, PieceState pieceState) {
             return false;
         }
 
@@ -625,10 +625,10 @@ public class MowzieJigsawManager {
             this.mustConnectPools = mustConnectPools;
             this.toReplacePools = toReplacePools;
             this.deadEndConnectorPool = deadEndConnectorPool;
-            List<StructureBlockInfo> needConnecting = new ArrayList<>();
+            List<JigsawBlockInfo> needConnecting = new ArrayList<>();
             while (!oldPlacer.placing.isEmpty()) {
-                Pair<StructureBlockInfo, PieceState> toPlace = oldPlacer.placing.removeFirst();
-                StructureBlockInfo jigsawBlock = toPlace.getFirst();
+                Pair<JigsawBlockInfo, PieceState> toPlace = oldPlacer.placing.removeFirst();
+                JigsawBlockInfo jigsawBlock = toPlace.getFirst();
                 PieceState pieceState = toPlace.getSecond();
                 if (jigsawMustConnect(jigsawBlock) && canJigsawBlockFitNextPiece(jigsawBlock, pieceState.free)) {
                     needConnecting.add(jigsawBlock);
@@ -637,12 +637,12 @@ public class MowzieJigsawManager {
             }
 
             // Match each pos with its closest neighbor - naive approach for now. Robust approach needs Kuhn�밠unkres algorithm
-            Set<StructureBlockInfo> used = new HashSet<>();
-            for (StructureBlockInfo block1 : needConnecting) {
+            Set<JigsawBlockInfo> used = new HashSet<>();
+            for (JigsawBlockInfo block1 : needConnecting) {
                 if (used.contains(block1)) continue;
-                StructureBlockInfo closest = null;
+                JigsawBlockInfo closest = null;
                 double bestDist = Double.MAX_VALUE;
-                for (StructureBlockInfo block2 : needConnecting) {
+                for (JigsawBlockInfo block2 : needConnecting) {
                     if (block1 == block2 || used.contains(block2)) continue;
                     double dist = block1.pos().distSqr(block2.pos());
                     if (dist < bestDist) {
@@ -661,7 +661,7 @@ public class MowzieJigsawManager {
 
         // Replace the pool with dead end connector pool
         @Override
-        String selectPool(StructureBlockInfo thisPieceJigsawBlock) {
+        String selectPool(JigsawBlockInfo thisPieceJigsawBlock) {
             String pool = super.selectPool(thisPieceJigsawBlock);
             if (toReplacePools != null && toReplacePools.contains(pool)) {
                 pool = deadEndConnectorPool;
@@ -676,8 +676,8 @@ public class MowzieJigsawManager {
             return structurePoolElements;
         }
 
-        boolean jigsawMustConnect(StructureBlockInfo jigsaw) {
-            return mustConnectPools.contains(jigsaw.nbt().getString("pool"));
+        boolean jigsawMustConnect(JigsawBlockInfo jigsaw) {
+            return mustConnectPools.contains(jigsaw.pool().identifier().toString());
         }
 
         @Override
@@ -686,7 +686,7 @@ public class MowzieJigsawManager {
         }
 
         @Override
-        PieceSelection selectPiece(PieceState pieceState, StructureTemplatePool pool, StructureTemplatePool fallbackPool, boolean villageBoundaryAdjust, StructureBlockInfo thisPieceJigsawBlock, LevelHeightAccessor heightAccessor) {
+        PieceSelection selectPiece(PieceState pieceState, StructureTemplatePool pool, StructureTemplatePool fallbackPool, boolean villageBoundaryAdjust, JigsawBlockInfo thisPieceJigsawBlock, LevelHeightAccessor heightAccessor) {
             // If this isn't coming after a must-connect jigsaw block, use normal placement
             if (!jigsawMustConnect(thisPieceJigsawBlock)) return super.selectPiece(pieceState, pool, fallbackPool, villageBoundaryAdjust, thisPieceJigsawBlock, heightAccessor);
 
@@ -726,7 +726,7 @@ public class MowzieJigsawManager {
 
                 // Iterate through possible rotations of this element
                 for (Rotation nextPieceRotation : Rotation.getShuffled(this.random)) {
-                    List<StructureBlockInfo> nextPieceJigsawBlocks = nextPieceCandidate.getShuffledJigsawBlocks(this.structureManager, BlockPos.ZERO, nextPieceRotation, this.random);
+                    List<JigsawBlockInfo> nextPieceJigsawBlocks = nextPieceCandidate.getShuffledJigsawBlocks(this.structureManager, BlockPos.ZERO, nextPieceRotation, this.random);
                     BoundingBox nextPieceBoundingBoxOrigin = nextPieceCandidate.getBoundingBox(this.structureManager, BlockPos.ZERO, nextPieceRotation);
                     int largestSizeOfNextNextPiece;
                     // Village boundary adjustment
@@ -737,7 +737,7 @@ public class MowzieJigsawManager {
                             if (!nextPieceBoundingBoxOrigin.isInside(blockInfo.pos().relative(JigsawBlock.getFrontFacing(blockInfo.state)))) {
                                 return 0;
                             } else {
-                                ResourceLocation resourcelocation2 = new ResourceLocation(blockInfo.nbt().getString("pool"));
+                                Identifier resourcelocation2 = new Identifier(blockInfo.pool().identifier().toString());
                                 Optional<StructureTemplatePool> optional2 = this.pools.getOptional(resourcelocation2);
                                 Optional<StructureTemplatePool> optional3 = optional2.flatMap((p_210344_) -> {
                                     return this.pools.getOptional(p_210344_.getFallback());
@@ -755,7 +755,7 @@ public class MowzieJigsawManager {
                         largestSizeOfNextNextPiece = 0;
                     }
 
-                    for (StructureBlockInfo nextPieceJigsawBlock : nextPieceJigsawBlocks) {
+                    for (JigsawBlockInfo nextPieceJigsawBlock : nextPieceJigsawBlocks) {
                         boolean canAttach;
                         if (nextPieceCandidate instanceof MowziePoolElement && ((MowziePoolElement) nextPieceCandidate).twoWay()) {
                             canAttach = MowziePoolElement.canAttachTwoWays(thisPieceJigsawBlock, nextPieceJigsawBlock);
@@ -841,11 +841,11 @@ public class MowzieJigsawManager {
                                     l2 = k + k1 / 2;
                                 }
 
-                                StructureBlockInfo nextJigsaw = null;
+                                JigsawBlockInfo nextJigsaw = null;
                                 StructurePoolElement nextStructurepoolelement = poolelementstructurepiece.getElement();
                                 BlockPos blockpos = poolelementstructurepiece.getPosition();
                                 Rotation rotation = poolelementstructurepiece.getRotation();
-                                for (StructureBlockInfo otherJigsaw : nextStructurepoolelement.getShuffledJigsawBlocks(this.structureManager, blockpos, rotation, this.random)) {
+                                for (JigsawBlockInfo otherJigsaw : nextStructurepoolelement.getShuffledJigsawBlocks(this.structureManager, blockpos, rotation, this.random)) {
                                     if (jigsawMustConnect(otherJigsaw)) {
                                         if (otherJigsaw.pos().distSqr(destination) <= 1) {
                                             // Connected!

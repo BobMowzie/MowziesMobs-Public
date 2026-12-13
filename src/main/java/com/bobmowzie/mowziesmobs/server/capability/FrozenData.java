@@ -1,5 +1,6 @@
 package com.bobmowzie.mowziesmobs.server.capability;
 
+import net.minecraft.core.UUIDUtil;
 import com.bobmowzie.mowziesmobs.client.particle.ParticleCloud;
 import com.bobmowzie.mowziesmobs.client.particle.ParticleSnowFlake;
 import com.bobmowzie.mowziesmobs.server.entity.EntityHandler;
@@ -19,12 +20,12 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.common.util.INBTSerializable;
+import com.bobmowzie.mowziesmobs.platform.NbtSerializable;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;
 
-public class FrozenData implements INBTSerializable<CompoundTag> {
+public class FrozenData implements NbtSerializable {
     public static int MAX_FREEZE_DECAY_DELAY = 10;
 
     public boolean frozen;
@@ -154,7 +155,7 @@ public class FrozenData implements INBTSerializable<CompoundTag> {
     }
 
     public void addFreezeProgress(LivingEntity entity, float amount) {
-        if (!entity.level().isClientSide && !entity.hasEffect(EffectHandler.FROZEN)) {
+        if (!entity.level().isClientSide() && !entity.hasEffect(EffectHandler.FROZEN)) {
             freezeProgress += amount;
             freezeDecayDelay = MAX_FREEZE_DECAY_DELAY;
         }
@@ -164,7 +165,7 @@ public class FrozenData implements INBTSerializable<CompoundTag> {
         if (entity != null) {
             frozen = true;
             frozenController = new EntityFrozenController(EntityHandler.FROZEN_CONTROLLER.get(), entity.level());
-            frozenController.absMoveTo(entity.getX(), entity.getY(), entity.getZ(), entity.getYRot(), entity.getXRot());
+            frozenController.absSnapTo(entity.getX(), entity.getY(), entity.getZ(), entity.getYRot(), entity.getXRot());
             entity.level().addFreshEntity(frozenController);
             frozenController.setYBodyRot(entity.yBodyRot);
             frozenYaw = entity.getYRot();
@@ -173,8 +174,8 @@ public class FrozenData implements INBTSerializable<CompoundTag> {
             frozenWalkAnimSpeed = entity.walkAnimation.speed();
             frozenWalkAnimPosition = entity.walkAnimation.position();
             frozenRenderYawOffset = entity.yBodyRot;
-            frozenSwingProgress = entity.attackAnim;
-            entity.startRiding(frozenController, true);
+            frozenSwingProgress = entity.getSwingAnimation(1.0F);
+            entity.startRiding(frozenController, true, true);
             entity.stopUsingItem();
 
             if (entity instanceof Mob) {
@@ -184,7 +185,7 @@ public class FrozenData implements INBTSerializable<CompoundTag> {
                 mobEntity.setNoAi(true);
             }
 
-            if (entity.level().isClientSide) {
+            if (entity.level().isClientSide()) {
                 int particleCount = (int) (10 + 1 * entity.getBbHeight() * entity.getBbWidth() * entity.getBbWidth());
                 for (int i = 0; i < particleCount; i++) {
                     double snowX = entity.getX() + entity.getBbWidth() * entity.getRandom().nextFloat() - entity.getBbWidth() / 2;
@@ -211,7 +212,7 @@ public class FrozenData implements INBTSerializable<CompoundTag> {
                     frozenController.discard();
                 }
                 entity.playSound(MMSounds.ENTITY_FROSTMAW_FROZEN_CRASH.get(), 1, 0.5f);
-                if (entity.level().isClientSide) {
+                if (entity.level().isClientSide()) {
                     int particleCount = (int) (10 + 1 * entity.getBbHeight() * entity.getBbWidth() * entity.getBbWidth());
                     for (int i = 0; i < particleCount; i++) {
                         double particleX = entity.getX() + entity.getBbWidth() * entity.getRandom().nextFloat() - entity.getBbWidth() / 2;
@@ -241,7 +242,7 @@ public class FrozenData implements INBTSerializable<CompoundTag> {
             entity.addEffect(new MobEffectInstance(EffectHandler.FROZEN, 50, 0, false, false));
             freezeProgress = 1f;
         } else if (freezeProgress > 0) {
-            entity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 9, Mth.floor(freezeProgress * 5 + 1), false, false));
+            entity.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 9, Mth.floor(freezeProgress * 5 + 1), false, false));
         }
 
         if (frozenController == null) {
@@ -250,10 +251,10 @@ public class FrozenData implements INBTSerializable<CompoundTag> {
         }
 
         if (frozen) {
-            entity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 2, 50, false, false));
+            entity.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 2, 50, false, false));
             entity.setShiftKeyDown(false);
 
-            if (entity.level().isClientSide && entity.tickCount % 2 == 0) {
+            if (entity.level().isClientSide() && entity.tickCount % 2 == 0) {
                 double cloudX = entity.getX() + entity.getBbWidth() * entity.getRandom().nextFloat() - entity.getBbWidth() / 2;
                 double cloudZ = entity.getZ() + entity.getBbWidth() * entity.getRandom().nextFloat() - entity.getBbWidth() / 2;
                 double cloudY = entity.getY() + entity.getBbHeight() * entity.getRandom().nextFloat();
@@ -265,7 +266,7 @@ public class FrozenData implements INBTSerializable<CompoundTag> {
                 entity.level().addParticle(new ParticleSnowFlake.Data(40, false), snowX, snowY, snowZ, 0d, -0.01d, 0d);
             }
         } else {
-            if (!entity.level().isClientSide && getPrevFrozen()) {
+            if (!entity.level().isClientSide() && getPrevFrozen()) {
                 onUnfreeze(entity);
             }
         }
@@ -280,7 +281,7 @@ public class FrozenData implements INBTSerializable<CompoundTag> {
     }
 
     @Override
-    public CompoundTag serializeNBT(@NotNull HolderLookup.Provider lookup) {
+    public CompoundTag serializeNBT() {
         CompoundTag compound = new CompoundTag();
         compound.putFloat("freezeProgress", getFreezeProgress());
         compound.putInt("freezeDecayDelay", getFreezeDecayDelay());
@@ -293,7 +294,7 @@ public class FrozenData implements INBTSerializable<CompoundTag> {
         compound.putFloat("frozenYawHead", getFrozenYawHead());
         compound.putBoolean("prevHasAI", prevHasAI());
         if (getPreAttackTarget() != null) {
-            compound.putUUID("prevAttackTarget", getPreAttackTarget());
+            compound.store("prevAttackTarget", UUIDUtil.CODEC, getPreAttackTarget());
         }
         compound.putBoolean("frozen", frozen);
         compound.putBoolean("prevFrozen", prevFrozen);
@@ -301,22 +302,22 @@ public class FrozenData implements INBTSerializable<CompoundTag> {
     }
 
     @Override
-    public void deserializeNBT(@NotNull HolderLookup.Provider lookup, CompoundTag compound) {
-        setFreezeProgress(compound.getFloat("freezeProgress"));
-        setFreezeDecayDelay(compound.getInt("freezeDecayDelay"));
-        setFrozenWalkAnimSpeed(compound.getFloat("frozenWalkAnimSpeed"));
-        setFrozenWalkAnimPosition(compound.getFloat("frozenWalkAnimPosition"));
-        setFrozenRenderYawOffset(compound.getFloat("frozenRenderYawOffset"));
-        setFrozenSwingProgress(compound.getFloat("frozenSwingProgress"));
-        setFrozenPitch(compound.getFloat("frozenPitch"));
-        setFrozenYaw(compound.getFloat("frozenYaw"));
-        setFrozenYawHead(compound.getFloat("frozenYawHead"));
-        setPrevHasAI(compound.getBoolean("prevHasAI"));
+    public void deserializeNBT(CompoundTag compound) {
+        setFreezeProgress(compound.getFloatOr("freezeProgress", 0.0F));
+        setFreezeDecayDelay(compound.getIntOr("freezeDecayDelay", 0));
+        setFrozenWalkAnimSpeed(compound.getFloatOr("frozenWalkAnimSpeed", 0.0F));
+        setFrozenWalkAnimPosition(compound.getFloatOr("frozenWalkAnimPosition", 0.0F));
+        setFrozenRenderYawOffset(compound.getFloatOr("frozenRenderYawOffset", 0.0F));
+        setFrozenSwingProgress(compound.getFloatOr("frozenSwingProgress", 0.0F));
+        setFrozenPitch(compound.getFloatOr("frozenPitch", 0.0F));
+        setFrozenYaw(compound.getFloatOr("frozenYaw", 0.0F));
+        setFrozenYawHead(compound.getFloatOr("frozenYawHead", 0.0F));
+        setPrevHasAI(compound.getBooleanOr("prevHasAI", false));
         try {
-            setPreAttackTarget(compound.getUUID("prevAttackTarget"));
+            setPreAttackTarget(compound.read("prevAttackTarget", UUIDUtil.CODEC).orElse(null));
         } catch (NullPointerException ignored) {
         }
-        frozen = compound.getBoolean("frozen");
-        prevFrozen = compound.getBoolean("prevFrozen");
+        frozen = compound.getBooleanOr("frozen", false);
+        prevFrozen = compound.getBooleanOr("prevFrozen", false);
     }
 }

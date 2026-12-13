@@ -2,15 +2,28 @@
   "required": true,
   "minVersion": "0.8",
   "package": "com.bobmowzie.mowziesmobs.mixin",
-  "compatibilityLevel": "JAVA_21",
-  "refmap": "mowziesmobs.refmap.json",
+  "compatibilityLevel": "JAVA_25",
   "mixins": [
-    "ArmorMaterialMixin",
-    "BlockBehaviourMixin"
+    "BlockBehaviourMixin",
+    "BlockItemMixin",
+    "BlockPropertiesMixin",
+    "EntityMixin",
+    "ItemPropertiesMixin",
+    "LivingEntityMixin",
+    "PlayerMixin",
+    "ServerEntityMixin",
+    "SpawnPlacementsMixin"
   ],
   "client": [
-    "client.GeoModelMixin",
-    "client.HumanoidArmorLayerAccess"
+    "client.AbstractClientPlayerMixin",
+    "client.BossHealthOverlayMixin",
+    "client.CameraMixin",
+    "client.FirstPersonHandsAndItemsRendererInvoker",
+    "client.FirstPersonHandsAndItemsRendererMixin",
+    "client.LivingEntityRendererMixin",
+    "client.MinecraftMixin",
+    "client.ModelMixin",
+    "client.ModelPartMixin"
   ],
   "injectors": {
     "defaultRequire": 1

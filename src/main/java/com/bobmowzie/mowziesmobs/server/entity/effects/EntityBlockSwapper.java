@@ -1,5 +1,10 @@
 package com.bobmowzie.mowziesmobs.server.entity.effects;
 
+import net.minecraft.world.damagesource.DamageSource;
+import com.bobmowzie.mowziesmobs.platform.MMDataSerializers;
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import com.bobmowzie.mowziesmobs.server.entity.EntityHandler;
 import com.bobmowzie.mowziesmobs.server.entity.ILinkedEntity;
 import com.bobmowzie.mowziesmobs.server.entity.sculptor.EntitySculptor;
@@ -28,10 +33,10 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.network.PacketDistributor;
+import com.bobmowzie.mowziesmobs.platform.network.PacketDistributor;
 import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nullable;
+import org.jetbrains.annotations.Nullable;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -40,6 +45,11 @@ import java.util.UUID;
  * Created by BobMowzie on 7/8/2018.
  */
 public class EntityBlockSwapper extends Entity {
+
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        return false;
+    }
     private static final EntityDataAccessor<BlockState> ORIG_BLOCK_STATE = SynchedEntityData.defineId(EntityBlockSwapper.class, EntityDataSerializers.BLOCK_STATE);
     private static final EntityDataAccessor<Integer> RESTORE_TIME = SynchedEntityData.defineId(EntityBlockSwapper.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<BlockPos> POS = SynchedEntityData.defineId(EntityBlockSwapper.class, EntityDataSerializers.BLOCK_POS);
@@ -58,7 +68,7 @@ public class EntityBlockSwapper extends Entity {
         setRestoreTime(duration);
         this.breakParticlesEnd = breakParticlesEnd;
         setPos(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
-        if (!world.isClientSide) {
+        if (!world.isClientSide()) {
             setOrigBlock(world.getBlockState(pos));
             if (breakParticlesStart) world.destroyBlock(pos, false);
             world.setBlock(pos, newBlock, 19);
@@ -78,7 +88,7 @@ public class EntityBlockSwapper extends Entity {
     }
 
     public static void swapBlock(Level world, BlockPos pos, BlockState newBlock, int duration, boolean breakParticlesStart, boolean breakParticlesEnd) {
-        if (!world.isClientSide) {
+        if (!world.isClientSide()) {
             EntityBlockSwapper swapper = new EntityBlockSwapper(EntityHandler.BLOCK_SWAPPER.get(), world, pos, newBlock, duration, breakParticlesStart, breakParticlesEnd);
             world.addFreshEntity(swapper);
         }
@@ -129,7 +139,7 @@ public class EntityBlockSwapper extends Entity {
 
     public void restoreBlock() {
         List<EntityBlockSwapper> swappers = level().getEntitiesOfClass(EntityBlockSwapper.class, getBoundingBox());
-        if (!level().isClientSide) {
+        if (!level().isClientSide()) {
             boolean canReplace = true;
             for (EntityBlockSwapper swapper : swappers) {
                 if (swapper == this) continue;
@@ -157,9 +167,9 @@ public class EntityBlockSwapper extends Entity {
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag compound) {
+    public void addAdditionalSaveData(ValueOutput compound) {
         BlockState blockState = getEntityData().get(ORIG_BLOCK_STATE);
-        compound.put("block", NbtUtils.writeBlockState(blockState));
+        compound.store("block", BlockState.CODEC, blockState);
         compound.putInt("restoreTime", getRestoreTime());
         compound.putInt("storePosX", getStorePos().getX());
         compound.putInt("storePosY", getStorePos().getY());
@@ -167,23 +177,23 @@ public class EntityBlockSwapper extends Entity {
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag compound) {
-        Tag blockNBT = compound.get("block");
-        if (blockNBT != null) {
-            BlockState blockState = NbtUtils.readBlockState(this.level().holderLookup(Registries.BLOCK), (CompoundTag) blockNBT);
+    public void readAdditionalSaveData(ValueInput compound) {
+        Optional<BlockState> blockNBT = compound.read("block", BlockState.CODEC);
+        if (blockNBT.isPresent()) {
+            BlockState blockState = blockNBT.get();
             setOrigBlock(blockState);
         }
-        setRestoreTime(compound.getInt("restoreTime"));
+        setRestoreTime(compound.getIntOr("restoreTime", 0));
         setStorePos(new BlockPos(
-                compound.getInt("storePosX"),
-                compound.getInt("storePosY"),
-                compound.getInt("storePosZ")
+                compound.getIntOr("storePosX", 0),
+                compound.getIntOr("storePosY", 0),
+                compound.getIntOr("storePosZ", 0)
         ));
     }
 
     public static class EntityBlockSwapperTunneling extends EntityBlockSwapper implements ILinkedEntity {
         private LivingEntity cachedTunneler;
-        private static final EntityDataAccessor<Optional<UUID>> TUNNELER = SynchedEntityData.defineId(EntityBlockSwapper.EntityBlockSwapperTunneling.class, EntityDataSerializers.OPTIONAL_UUID);
+        private static final EntityDataAccessor<Optional<UUID>> TUNNELER = SynchedEntityData.defineId(EntityBlockSwapper.EntityBlockSwapperTunneling.class, MMDataSerializers.OPTIONAL_UUID);
 
         public EntityBlockSwapperTunneling(EntityType<? extends EntityBlockSwapperTunneling> type, Level world) {
             super(type, world);
@@ -192,7 +202,7 @@ public class EntityBlockSwapper extends Entity {
         public EntityBlockSwapperTunneling(EntityType<? extends EntityBlockSwapperTunneling> type, Level world, BlockPos pos, BlockState newBlock, int duration, boolean breakParticlesStart, boolean breakParticlesEnd, LivingEntity tunneler) {
             super(type, world, pos, newBlock, duration, breakParticlesStart, breakParticlesEnd);
             cachedTunneler = tunneler;
-            if (!world.isClientSide && tunneler != null) {
+            if (!world.isClientSide() && tunneler != null) {
                 this.setTunnelerID(tunneler.getUUID());
             }
         }
@@ -237,7 +247,7 @@ public class EntityBlockSwapper extends Entity {
         }
 
         @Override
-        public boolean canBeCollidedWith() {
+        public boolean canBeCollidedWith(Entity other) {
             return true;
         }
 
@@ -255,16 +265,16 @@ public class EntityBlockSwapper extends Entity {
         }
 
         @Override
-        public void readAdditionalSaveData(CompoundTag compound) {
+        public void readAdditionalSaveData(ValueInput compound) {
             super.readAdditionalSaveData(compound);
-            setTunnelerID(compound.getUUID("tunneler"));
+            setTunnelerID(compound.read("tunneler", UUIDUtil.CODEC).orElse(null));
         }
 
         @Override
-        public void addAdditionalSaveData(CompoundTag compound) {
+        public void addAdditionalSaveData(ValueOutput compound) {
             super.addAdditionalSaveData(compound);
             if (getTunnelerID().isPresent()) {
-                compound.putUUID("tunneler", getTunnelerID().get());
+                compound.store("tunneler", UUIDUtil.CODEC, getTunnelerID().get());
             }
         }
 
@@ -321,7 +331,7 @@ public class EntityBlockSwapper extends Entity {
             List<EntityBlockSwapperSculptor> swapperSculptors = world.getEntitiesOfClass(EntityBlockSwapperSculptor.class, getBoundingBox());
 
             // Loop over the blocks inside this one and replace them
-            if (!world.isClientSide) {
+            if (!world.isClientSide()) {
                 for (int k = 0; k < height; k++) {
                     for (int i = -radius; i < radius; i++) {
                         for (int j = -radius; j < radius; j++) {
@@ -381,18 +391,18 @@ public class EntityBlockSwapper extends Entity {
         }
 
         @Override
-        protected AABB makeBoundingBox() {
-            return EntityDimensions.scalable(radius * 2, height).makeBoundingBox(position());
+        protected AABB makeBoundingBox(Vec3 pos) {
+            return EntityDimensions.scalable(radius * 2, height).makeBoundingBox(pos);
         }
 
         @Override
         public void restoreBlock() {
-            if (!level().isClientSide) {
+            if (!level().isClientSide()) {
                 List<EntityBlockSwapper> swappers = level().getEntitiesOfClass(EntityBlockSwapper.class, getBoundingBox());
                 for (int k = 0; k < height; k++) {
                     for (int i = -radius; i < radius; i++) {
                         for (int j = -radius; j < radius; j++) {
-                            if (!level().isClientSide) {
+                            if (!level().isClientSide()) {
                                 BlockPos thisPos = getStorePos().offset(i, k, j);
                                 if (isBlockPosInsideSwapper(thisPos)) {
                                     boolean canReplace = true;
@@ -425,7 +435,7 @@ public class EntityBlockSwapper extends Entity {
         }
 
         @Override
-        public void addAdditionalSaveData(CompoundTag compound) {
+        public void addAdditionalSaveData(ValueOutput compound) {
             compound.putInt("restoreTime", getRestoreTime());
             compound.putInt("storePosX", getStorePos().getX());
             compound.putInt("storePosY", getStorePos().getY());
@@ -434,26 +444,26 @@ public class EntityBlockSwapper extends Entity {
                 for (int j = 0; j < radius * 2; j++) {
                     for (int k = 0; k < height; k++) {
                         BlockState block = origStates[k][i][j];
-                        if (block != null) compound.put("block_" + i + "_" + j + "_" + k, NbtUtils.writeBlockState(block));
+                        if (block != null) compound.store("block_" + i + "_" + j + "_" + k, BlockState.CODEC, block);
                     }
                 }
             }
         }
 
         @Override
-        public void readAdditionalSaveData(CompoundTag compound) {
-            setRestoreTime(compound.getInt("restoreTime"));
+        public void readAdditionalSaveData(ValueInput compound) {
+            setRestoreTime(compound.getIntOr("restoreTime", 0));
             setStorePos(new BlockPos(
-                    compound.getInt("storePosX"),
-                    compound.getInt("storePosY"),
-                    compound.getInt("storePosZ")
+                    compound.getIntOr("storePosX", 0),
+                    compound.getIntOr("storePosY", 0),
+                    compound.getIntOr("storePosZ", 0)
             ));
             for (int i = 0; i < radius * 2; i++) {
                 for (int j = 0; j < radius * 2; j++) {
                     for (int k = 0; k < height; k++) {
-                        Tag blockNBT = compound.get("block_" + i + "_" + j + "_" + k);
-                        if (blockNBT != null) {
-                            BlockState blockState = NbtUtils.readBlockState(this.level().holderLookup(Registries.BLOCK), (CompoundTag) blockNBT);
+                        Optional<BlockState> blockNBT = compound.read("block_" + i + "_" + j + "_" + k, BlockState.CODEC);
+                        if (blockNBT.isPresent()) {
+                            BlockState blockState = blockNBT.get();
                             origStates[k][i][j] = blockState;
                         }
                     }

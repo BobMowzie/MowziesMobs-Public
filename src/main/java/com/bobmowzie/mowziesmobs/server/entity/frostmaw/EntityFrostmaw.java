@@ -1,5 +1,11 @@
 package com.bobmowzie.mowziesmobs.server.entity.frostmaw;
 
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.component.BlocksAttacks;
+import net.minecraft.util.Prediction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import com.bobmowzie.mowziesmobs.client.particle.ParticleCloud;
 import com.bobmowzie.mowziesmobs.client.particle.ParticleRing;
 import com.bobmowzie.mowziesmobs.client.particle.ParticleSnowFlake;
@@ -45,10 +51,10 @@ import net.minecraft.world.entity.ai.goal.*;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.monster.Enemy;
-import net.minecraft.world.entity.npc.Villager;
+import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
@@ -57,10 +63,9 @@ import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
 import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nullable;
+import org.jetbrains.annotations.Nullable;
 import java.util.EnumSet;
 import java.util.List;
 
@@ -116,7 +121,7 @@ public class EntityFrostmaw extends MowzieLLibraryEntity implements Enemy {
         super(type, world);
         frame += random.nextInt(50);
         legSolver = new LegSolverQuadruped(1f, 2f, -1, 1.5f);
-        if (world.isClientSide)
+        if (world.isClientSide())
             socketPosArray = new Vec3[] {new Vec3(0, 0, 0), new Vec3(0, 0, 0), new Vec3(0, 0, 0)};
         active = false;
         playsHurtAnimation = false;
@@ -165,7 +170,11 @@ public class EntityFrostmaw extends MowzieLLibraryEntity implements Enemy {
             protected void onAttack(LivingEntity entityTarget, float damageMultiplier, float applyKnockbackMultiplier) {
                 super.onAttack(entityTarget, damageMultiplier, applyKnockbackMultiplier);
                 if (getAnimationTick() == 21 && entityTarget instanceof Player player) {
-                    if (player.isBlocking()) player.disableShield();
+                    if (player.isBlocking() && level() instanceof ServerLevel serverLevel) {
+                        ItemStack blockingStack = player.getItemBlockingWith();
+                        BlocksAttacks blocksAttacks = blockingStack == null ? null : blockingStack.get(DataComponents.BLOCKS_ATTACKS);
+                        if (blocksAttacks != null) blocksAttacks.disable(serverLevel, player, 5.0F, blockingStack);
+                    }
                 }
             }
         });
@@ -254,7 +263,7 @@ public class EntityFrostmaw extends MowzieLLibraryEntity implements Enemy {
 
     @Override
     public PushReaction getPistonPushReaction() {
-        return PushReaction.IGNORE;
+        return PushReaction.IGNORE_ENTITY;
     }
 
     @Override
@@ -337,19 +346,19 @@ public class EntityFrostmaw extends MowzieLLibraryEntity implements Enemy {
                     float radius = 4;
                     float slamPosX = (float) (getX() + radius * Math.cos(Math.toRadians(getYRot() + 90)));
                     float slamPosZ = (float) (getZ() + radius * Math.sin(Math.toRadians(getYRot() + 90)));
-                    if (level().isClientSide) level().addParticle(new ParticleRing.Data(0f, (float)Math.PI/2f, 17, 1f, 1f, 1f, 1f, 60, false, ParticleRing.EnumRingBehavior.GROW), slamPosX, getY() + 0.2f, slamPosZ, 0, 0, 0);
+                    if (level().isClientSide()) level().addParticle(new ParticleRing.Data(0f, (float)Math.PI/2f, 17, 1f, 1f, 1f, 1f, 60, false, ParticleRing.EnumRingBehavior.GROW), slamPosX, getY() + 0.2f, slamPosZ, 0, 0, 0);
                     AABB hitBox = new AABB(slamPosX - 0.5f, getY() - 0.5f,  slamPosZ - 0.5f,slamPosX + 0.5f, getY() + 0.5f, slamPosZ + 0.5f).inflate(3, 3, 3);
                     List<LivingEntity> entitiesHit = level().getEntitiesOfClass(LivingEntity.class, hitBox);
                     for (LivingEntity entity: entitiesHit) {
                         if (entity != this && entity.position().distanceToSqr(slamPosX, getY(), slamPosZ) <= 9) {
                             doHurtTarget(entity, 4f, 1);
-                            if (entity.isBlocking()) entity.getUseItem().hurtAndBreak(400, entity, LivingEntity.getSlotForHand(entity.getUsedItemHand()));
+                            if (entity.isBlocking()) entity.getUseItem().hurtAndBreak(400, entity, entity.getUsedItemHand().asEquipmentSlot());
                         }
                     }
                     EntityCameraShake.cameraShake(level(), new Vec3(slamPosX, getY(), slamPosZ), 30, 0.1f, 0, 20);
                 }
             }
-            if (getAnimation() == DODGE_ANIMATION && !level().isClientSide) {
+            if (getAnimation() == DODGE_ANIMATION && !level().isClientSide()) {
                 getNavigation().stop();
                 if (getAnimationTick() == 2) {
                     dodgeYaw = (float) Math.toRadians(targetAngle + 90 + random.nextFloat() * 150 - 75);
@@ -374,11 +383,11 @@ public class EntityFrostmaw extends MowzieLLibraryEntity implements Enemy {
                 mouthPos = mouthPos.add(new Vec3(0, 0, 1).xRot((float)Math.toRadians(-getXRot())).yRot((float)Math.toRadians(-yHeadRot)));
                 if (getAnimationTick() == 13) {
                     iceBreath = new EntityIceBreath(EntityHandler.ICE_BREATH.get(), level(), this);
-                    iceBreath.absMoveTo(mouthPos.x, mouthPos.y, mouthPos.z, yHeadRot, getXRot() + 10);
-                    if (!level().isClientSide) level().addFreshEntity(iceBreath);
+                    iceBreath.absSnapTo(mouthPos.x, mouthPos.y, mouthPos.z, yHeadRot, getXRot() + 10);
+                    if (!level().isClientSide()) level().addFreshEntity(iceBreath);
                 }
                 if (iceBreath != null)
-                    iceBreath.absMoveTo(mouthPos.x, mouthPos.y, mouthPos.z, yHeadRot, getXRot() + 10);
+                    iceBreath.absSnapTo(mouthPos.x, mouthPos.y, mouthPos.z, yHeadRot, getXRot() + 10);
             }
 
             if (getAnimation() == ICE_BALL_ANIMATION) {
@@ -387,7 +396,7 @@ public class EntityFrostmaw extends MowzieLLibraryEntity implements Enemy {
                 projectilePos = projectilePos.yRot((float)Math.toRadians(-getYRot()- 90));
                 projectilePos = projectilePos.add(position());
                 projectilePos = projectilePos.add(new Vec3(0, 0, 1).xRot((float)Math.toRadians(-getXRot())).yRot((float)Math.toRadians(-yHeadRot)));
-                if (level().isClientSide) {
+                if (level().isClientSide()) {
                     Vec3 mouthPos = socketPosArray[2];
                     if (getAnimationTick() < 12) {
                         for (int i = 0; i < 6; i++) {
@@ -413,7 +422,7 @@ public class EntityFrostmaw extends MowzieLLibraryEntity implements Enemy {
                     playSound(MMSounds.ENTITY_FROSTMAW_ICEBALL_SHOOT.get(), 2, 0.7f);
 
                     EntityIceBall iceBall = new EntityIceBall(EntityHandler.ICE_BALL.get(), level(), this);
-                    iceBall.absMoveTo(projectilePos.x, projectilePos.y, projectilePos.z, yHeadRot, getXRot() + 10);
+                    iceBall.absSnapTo(projectilePos.x, projectilePos.y, projectilePos.z, yHeadRot, getXRot() + 10);
                     float projSpeed = 1.6f;
                     if (getTarget() != null) {
                         float ticksUntilHit = targetDistance / projSpeed;
@@ -428,7 +437,7 @@ public class EntityFrostmaw extends MowzieLLibraryEntity implements Enemy {
                     else {
                         iceBall.shoot(getLookAngle().x, getLookAngle().y, getLookAngle().z, projSpeed, 0);
                     }
-                    if (!level().isClientSide) level().addFreshEntity(iceBall);
+                    if (!level().isClientSide()) level().addFreshEntity(iceBall);
                 }
             }
 
@@ -436,7 +445,7 @@ public class EntityFrostmaw extends MowzieLLibraryEntity implements Enemy {
 
             if (fallDistance > 0.2 && !onGround() && getLastDamageSource() != null && !getLastDamageSource().is(DamageTypes.LAVA)) shouldPlayLandAnimation = true;
             if (onGround() && shouldPlayLandAnimation && getAnimation() != DODGE_ANIMATION) {
-                if (!level().isClientSide && getAnimation() == NO_ANIMATION) {
+                if (!level().isClientSide() && getAnimation() == NO_ANIMATION) {
                     AnimationHandler.INSTANCE.sendAnimationMessage(this, LAND_ANIMATION);
                 }
                 shouldPlayLandAnimation = false;
@@ -495,7 +504,7 @@ public class EntityFrostmaw extends MowzieLLibraryEntity implements Enemy {
                     iceBallCooldown = ICE_BALL_COOLDOWN;
                 }
             }
-            else if (!level().isClientSide) {
+            else if (!level().isClientSide()) {
                 if (!isAlwaysActive()) {
                     timeWithoutTarget++;
                     if (timeWithoutTarget > 1200 || level().getDifficulty() == Difficulty.PEACEFUL) {
@@ -512,7 +521,7 @@ public class EntityFrostmaw extends MowzieLLibraryEntity implements Enemy {
             getNavigation().stop();
             setDeltaMovement(0, getDeltaMovement().y, 0);
             yBodyRot = yBodyRotO;
-            if (!level().isClientSide && getAnimation() != ACTIVATE_ANIMATION) {
+            if (!level().isClientSide() && getAnimation() != ACTIVATE_ANIMATION) {
                 if (ConfigHandler.COMMON.MOBS.FROSTMAW.healsOutOfBattle.get()) heal(0.3f);
             }
             if (getTarget() != null && getTarget().hasEffect(MobEffects.INVISIBILITY)) {
@@ -532,7 +541,7 @@ public class EntityFrostmaw extends MowzieLLibraryEntity implements Enemy {
                 crystalPos = crystalPos.add(position());
                 for (Player player : getPlayersNearby(8, 8, 8, 8)) {
                     if (player.position().distanceTo(crystalPos) <= 1.8 && (player.isCreative() || player.isInvisible()) && !isInventoryFull(player.getInventory())) {
-                        ItemHandlerHelper.giveItemToPlayer(player, new ItemStack(ItemHandler.ICE_CRYSTAL.get()));
+                        player.getInventory().placeItemBackInInventory(new ItemStack(ItemHandler.ICE_CRYSTAL.get()), Prediction.SERVER_ONLY);
                         setHasCrystal(false);
                         if (level().getDifficulty() != Difficulty.PEACEFUL) {
                             AnimationHandler.INSTANCE.sendAnimationMessage(this, ACTIVATE_NO_CRYSTAL_ANIMATION);
@@ -540,7 +549,7 @@ public class EntityFrostmaw extends MowzieLLibraryEntity implements Enemy {
                         }
 
                         if (player instanceof ServerPlayer serverPlayer) {
-                            AdvancementHandler.STEAL_ICE_CRYSTAL_TRIGGER.value().trigger(serverPlayer);
+                            AdvancementHandler.STEAL_ICE_CRYSTAL_TRIGGER.get().trigger(serverPlayer);
                         }
 
                         break;
@@ -561,7 +570,7 @@ public class EntityFrostmaw extends MowzieLLibraryEntity implements Enemy {
             }
         }
 
-        if (level().isClientSide) {
+        if (level().isClientSide()) {
             if ((getAnimation() == SWIPE_ANIMATION || getAnimation() == SWIPE_TWICE_ANIMATION) && getAnimationTick() == 1) {
                 swingWhichArm = random.nextBoolean();
             }
@@ -604,7 +613,7 @@ public class EntityFrostmaw extends MowzieLLibraryEntity implements Enemy {
                 double distance = distanceTo(entity) - 4;
                 entity.setDeltaMovement(entity.getDeltaMovement().add(Math.min(1 / (distance * distance), 1) * -1 * Math.cos(angle), 0, Math.min(1 / (distance * distance), 1) * -1 * Math.sin(angle)));
             }
-            if (getAnimationTick() % 12 == 0 && level().isClientSide) {
+            if (getAnimationTick() % 12 == 0 && level().isClientSide()) {
                 int particleCount = 15;
                 for (int i = 1; i <= particleCount; i++) {
                     double yaw = i * 360.f / particleCount;
@@ -625,7 +634,7 @@ public class EntityFrostmaw extends MowzieLLibraryEntity implements Enemy {
     }
 
     private static boolean isInventoryFull(Inventory inventory) {
-        for(ItemStack itemstack : inventory.items) {
+        for(ItemStack itemstack : inventory.getNonEquipmentItems()) {
             if (itemstack.isEmpty()) {
                 return false;
             }
@@ -634,7 +643,7 @@ public class EntityFrostmaw extends MowzieLLibraryEntity implements Enemy {
     }
 
     @Override
-    public boolean checkSpawnRules(LevelAccessor world, MobSpawnType reason) {
+    public boolean checkSpawnRules(LevelAccessor world, EntitySpawnReason reason) {
         List<LivingEntity> nearby = getEntityLivingBaseNearby(100, 100, 100, 100);
         for (LivingEntity nearbyEntity : nearby) {
             if (nearbyEntity instanceof EntityFrostmaw || nearbyEntity instanceof Villager) {
@@ -650,13 +659,13 @@ public class EntityFrostmaw extends MowzieLLibraryEntity implements Enemy {
     }
 
     @Override
-    public @Nullable SpawnGroupData finalizeSpawn(ServerLevelAccessor world, DifficultyInstance difficulty, MobSpawnType reason, @Nullable SpawnGroupData livingData) {
+    public @Nullable SpawnGroupData finalizeSpawn(ServerLevelAccessor world, DifficultyInstance difficulty, EntitySpawnReason reason, @Nullable SpawnGroupData livingData) {
         setHasCrystal(true);
         return super.finalizeSpawn(world, difficulty, reason, livingData);
     }
 
     private void spawnSwipeParticles() {
-        if (level().isClientSide && getHasCrystal()) {
+        if (level().isClientSide() && getHasCrystal()) {
             double motionX = getDeltaMovement().x();
             double motionY = getDeltaMovement().y();
             double motionZ = getDeltaMovement().z();
@@ -766,7 +775,7 @@ public class EntityFrostmaw extends MowzieLLibraryEntity implements Enemy {
     }
 
     @Override
-    public boolean hurt(DamageSource source, float damage) {
+    public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
         if (source.is(DamageTypeTags.IS_FALL)) return false;
         if (source.is(DamageTypes.LAVA) && getAnimation() == NO_ANIMATION) {
             AnimationHandler.INSTANCE.sendAnimationMessage(this, DODGE_ANIMATION);
@@ -790,7 +799,7 @@ public class EntityFrostmaw extends MowzieLLibraryEntity implements Enemy {
             return false;
         }
 
-        boolean attack = super.hurt(source, damage);
+        boolean attack = super.hurtServer(level, source, damage);
 
         if (attack) {
             shouldDodgeMeasure += damage;
@@ -859,17 +868,17 @@ public class EntityFrostmaw extends MowzieLLibraryEntity implements Enemy {
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag compound) {
+    public void readAdditionalSaveData(ValueInput compound) {
         super.readAdditionalSaveData(compound);
         if (compound.contains("has_crystal")) {
-            setHasCrystal(compound.getBoolean("has_crystal"));
+            setHasCrystal(compound.getBooleanOr("has_crystal", false));
         }
-        setActive(compound.getBoolean("active"));
-        setAlwaysActive(compound.getBoolean("alwaysActive"));
+        setActive(compound.getBooleanOr("active", false));
+        setAlwaysActive(compound.getBooleanOr("alwaysActive", false));
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag compound) {
+    public void addAdditionalSaveData(ValueOutput compound) {
         super.addAdditionalSaveData(compound);
         compound.putBoolean("has_crystal", getHasCrystal());
         compound.putBoolean("active", getActive());

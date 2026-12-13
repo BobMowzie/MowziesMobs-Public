@@ -526,7 +526,7 @@ public class ModelFrostmaw<T extends EntityFrostmaw> extends MowzieEntityModel<T
     }
 
     @Override
-    public void renderToBuffer(PoseStack matrixStackIn, VertexConsumer bufferIn, int packedLightIn, int packedOverlayIn, int color) {
+    public void renderModel(PoseStack matrixStackIn, VertexConsumer bufferIn, int packedLightIn, int packedOverlayIn, int color) {
         this.root.render(matrixStackIn, bufferIn, packedLightIn, packedOverlayIn, color);
         this.iceCrystalHand.render(matrixStackIn, bufferIn, packedLightIn, packedOverlayIn, color);
     }

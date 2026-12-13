@@ -475,7 +475,7 @@ public class ModelWroughtnaut<T extends EntityWroughtnaut> extends MowzieEntityM
     }
 
     @Override
-    public void renderToBuffer(PoseStack matrixStackIn, VertexConsumer bufferIn, int packedLightIn, int packedOverlayIn, int color) {
+    public void renderModel(PoseStack matrixStackIn, VertexConsumer bufferIn, int packedLightIn, int packedOverlayIn, int color) {
         this.rootBox.render(matrixStackIn, bufferIn, packedLightIn, packedOverlayIn, color);
     }
 
@@ -550,7 +550,7 @@ public class ModelWroughtnaut<T extends EntityWroughtnaut> extends MowzieEntityM
 
         float frame = entity.frame + delta;
         limbSwing = (float) ((4 * Math.PI * frame - 30 * Mth.sin((float) (0.1 * Math.PI * (frame - 9))) - 27 * Math.PI) / (4 * Math.PI)) + 5f;
-        float walkTimerInterp = entity.walkAnim.getPrevTimer() + (entity.walkAnim.getTimer() - entity.walkAnim.getPrevTimer()) * delta;
+        float walkTimerInterp = entity.walkAnim.getPrevTimer() + (entity.walkAnim.getDeltaTracker() - entity.walkAnim.getPrevTimer()) * delta;
         limbSwingAmount = (float) Math.pow(Mth.sin((float) (walkTimerInterp * Math.PI * 0.05)), 2);
 
         float globalSpeed = (float) (Math.PI * 0.05);

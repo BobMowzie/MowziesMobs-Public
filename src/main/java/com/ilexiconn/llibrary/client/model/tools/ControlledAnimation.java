@@ -41,7 +41,7 @@ public class ControlledAnimation {
     /**
      * Returns the timer of this animation. Useful to save the progress of the animation.
      */
-    public int getTimer() {
+    public int getDeltaTracker() {
         return this.timer;
     }
 

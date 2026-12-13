@@ -1,16 +1,17 @@
 package com.bobmowzie.mowziesmobs.server.potion;
 
+import net.minecraft.core.registries.BuiltInRegistries;
 import com.bobmowzie.mowziesmobs.MMCommon;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
-import net.neoforged.neoforge.registries.DeferredHolder;
-import net.neoforged.neoforge.registries.DeferredRegister;
+import com.bobmowzie.mowziesmobs.platform.DeferredHolder;
+import com.bobmowzie.mowziesmobs.platform.DeferredRegister;
 
 public final class EffectHandler {
-	public static final DeferredRegister<MobEffect> REG = DeferredRegister.create(Registries.MOB_EFFECT, MMCommon.MODID);
+	public static final DeferredRegister<MobEffect> REG = DeferredRegister.create(BuiltInRegistries.MOB_EFFECT, MMCommon.MODID);
 	
     public static final DeferredHolder<MobEffect, EffectSunsBlessing> SUNS_BLESSING = REG.register("suns_blessing", EffectSunsBlessing::new);
     public static final DeferredHolder<MobEffect, EffectGeomancy> GEOMANCY = REG.register("geomancy", EffectGeomancy::new);

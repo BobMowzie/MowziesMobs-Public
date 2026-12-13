@@ -4,11 +4,11 @@ import com.bobmowzie.mowziesmobs.MMCommon;
 import com.bobmowzie.mowziesmobs.client.model.tools.geckolib.MowzieGeoBone;
 import com.bobmowzie.mowziesmobs.client.model.tools.geckolib.MowzieGeoModel;
 import com.bobmowzie.mowziesmobs.server.entity.bluff.EntityBluff;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
-import software.bernie.geckolib.animation.AnimationState;
-import software.bernie.geckolib.constant.DataTickets;
-import software.bernie.geckolib.model.data.EntityModelData;
+import com.bobmowzie.mowziesmobs.client.model.tools.geckolib.MowzieAnimationState;
+import com.bobmowzie.mowziesmobs.client.model.tools.geckolib.MowzieDataTickets;
+import com.bobmowzie.mowziesmobs.client.model.tools.geckolib.EntityModelData;
 
 public class ModelBluff extends MowzieGeoModel<EntityBluff> {
     public ModelBluff() {
@@ -16,25 +16,25 @@ public class ModelBluff extends MowzieGeoModel<EntityBluff> {
     }
 
     @Override
-    public ResourceLocation getModelResource(EntityBluff object) {
-        return MMCommon.resource("geo/bluff.geo.json");
+    public Identifier getModelResource(EntityBluff object) {
+        return MMCommon.resource("bluff");
     }
 
     @Override
-    public ResourceLocation getTextureResource(EntityBluff object) {
+    public Identifier getTextureResource(EntityBluff object) {
         return MMCommon.resource("textures/entity/bluff.png");
     }
 
     @Override
-    public ResourceLocation getAnimationResource(EntityBluff object) {
-        return MMCommon.resource("animations/bluff.animation.json");
+    public Identifier getAnimationResource(EntityBluff object) {
+        return MMCommon.resource("bluff");
     }
 
 
     @Override
-    public void setCustomAnimations(EntityBluff entity, long instanceId, AnimationState<EntityBluff> animationState) {
+    public void setCustomAnimations(EntityBluff entity, long instanceId, MowzieAnimationState<EntityBluff> animationState) {
         super.setCustomAnimations(entity, instanceId, animationState);
-        float frame = entity.frame + animationState.getPartialTick();
+        float frame = entity.frame + animationState.renderState().getPartialTick();
         float ticks = entity.tickCount;
 
         MowzieGeoBone rotation1 = getMowzieBone("rotation1");
@@ -54,7 +54,7 @@ public class ModelBluff extends MowzieGeoModel<EntityBluff> {
         MowzieGeoBone head = getMowzieBone("head");
         MowzieGeoBone root = getMowzieBone("root");
 
-        EntityModelData data = animationState.getData(DataTickets.ENTITY_MODEL_DATA);
+        EntityModelData data = animationState.getData(MowzieDataTickets.ENTITY_MODEL_DATA);
         float headYaw = Mth.wrapDegrees(data.netHeadYaw());
         float headPitch = Mth.wrapDegrees(data.headPitch());
         head.addRotX(headPitch * (float) Math.PI / 180F);

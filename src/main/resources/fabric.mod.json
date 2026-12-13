@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "mowziesmobs",
+  "version": "${version}",
+  "name": "Mowzie's Mobs (Unofficial Fabric Port)",
+  "description": "Unofficial private Fabric port of Mowzie's Mobs. Original: https://www.curseforge.com/minecraft/mc-mods/mowzies-mobs",
+  "authors": ["BobMowzie", "Wadoo", "Vakypanda", "Noonyez", "pau101"],
+  "license": "All Rights Reserved",
+  "icon": "banner.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["com.bobmowzie.mowziesmobs.MMCommon"],
+    "client": ["com.bobmowzie.mowziesmobs.MMClient"],
+    "fabric-datagen": ["com.bobmowzie.mowziesmobs.datagen.DataGenerators"]
+  },
+  "mixins": ["mowziesmobs.mixins.json"],
+  "accessWidener": "mowziesmobs.accesswidener",
+  "depends": {
+    "fabricloader": ">=${loader_version}",
+    "minecraft": "${minecraft_version}",
+    "fabric-api": "*",
+    "geckolib": ">=${geckolib_version}",
+    "forgeconfigapiport": ">=${forge_config_api_port_version}"
+  }
+}

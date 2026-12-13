@@ -1,5 +1,10 @@
 package com.bobmowzie.mowziesmobs.server.entity.effects;
 
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.server.level.ServerLevel;
+import java.util.Optional;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
@@ -16,6 +21,11 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.NotNull;
 
 public class EntityFallingBlock extends Entity {
+
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        return false;
+    }
     public static float GRAVITY = 0.1f;
     public double prevMotionX, prevMotionY, prevMotionZ;
 
@@ -52,15 +62,15 @@ public class EntityFallingBlock extends Entity {
         setAnimVY(vy);
     }
 
-    @Override
-    public void onAddedToLevel() {
+    // NeoForge called this on level add; Fabric has no per-entity hook, so tick() runs it once.
+    private void onAddedToLevel() {
         if (getDeltaMovement().x() > 0 || getDeltaMovement().z() > 0) setYRot((float) ((180f/Math.PI) * Math.atan2(getDeltaMovement().x(), getDeltaMovement().z())));
         setXRot(getXRot() + random.nextFloat() * 360);
-        super.onAddedToLevel();
     }
 
     @Override
     public void tick() {
+        if (tickCount == 0) onAddedToLevel();
         if (getMode() == EnumFallingBlockMode.POPUP_ANIM) {
             setDeltaMovement(0, 0, 0);
         }
@@ -95,23 +105,23 @@ public class EntityFallingBlock extends Entity {
     }
 
     @Override
-    protected void readAdditionalSaveData(CompoundTag compound) {
-        Tag blockStateCompound = compound.get("block");
-        if (blockStateCompound != null) {
-            BlockState blockState = NbtUtils.readBlockState(this.level().holderLookup(Registries.BLOCK), (CompoundTag) blockStateCompound);
+    protected void readAdditionalSaveData(ValueInput compound) {
+        Optional<BlockState> blockStateCompound = compound.read("block", BlockState.CODEC);
+        if (blockStateCompound.isPresent()) {
+            BlockState blockState = blockStateCompound.get();
             setBlock(blockState);
         }
-        setDuration(compound.getInt("duration"));
-        tickCount = compound.getInt("ticksExisted");
-        getEntityData().set(MODE, compound.getString("mode"));
-        setAnimVY(compound.getFloat("vy"));
+        setDuration(compound.getIntOr("duration", 0));
+        tickCount = compound.getIntOr("ticksExisted", 0);
+        getEntityData().set(MODE, compound.getStringOr("mode", ""));
+        setAnimVY(compound.getFloatOr("vy", 0.0F));
 
     }
 
     @Override
-    protected void addAdditionalSaveData(CompoundTag compound) {
+    protected void addAdditionalSaveData(ValueOutput compound) {
         BlockState blockState = getBlock();
-        if (blockState != null) compound.put("block", NbtUtils.writeBlockState(blockState));
+        if (blockState != null) compound.store("block", BlockState.CODEC, blockState);
         compound.putInt("duration", getDuration());
         compound.putInt("ticksExisted", tickCount);
         compound.putString("mode", getEntityData().get(MODE));

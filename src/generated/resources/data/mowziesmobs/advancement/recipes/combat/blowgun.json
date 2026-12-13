@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "mowziesmobs:blowgun"
+        "recipes": "mowziesmobs:blowgun"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

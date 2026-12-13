@@ -24,7 +24,7 @@ public class DamageUtil {
         data.setLastDamage(-1);
         float damageSoFar = 0;
         float origLastDamage = target.lastHurt;
-        boolean hit1 = target.hurt(source1, amount1);
+        boolean hit1 = target.hurtOrSimulate(source1, amount1);
         boolean hit1Registered = hit1;
         if (data.getLastDamage() != -1) {
             hit1Registered = true;
@@ -34,7 +34,7 @@ public class DamageUtil {
         }
         target.lastHurt = Math.max(target.lastHurt - amount1, 0);
         data.setLastDamage(-1);
-        boolean hit2 = target.hurt(source2, amount2);
+        boolean hit2 = target.hurtOrSimulate(source2, amount2);
         if (data.getLastDamage() != 0) {
             damageSoFar += amount2;
         }
@@ -96,7 +96,7 @@ public class DamageUtil {
             if (target instanceof Player) {
                 ((Player)target).hurtDir = (float)(Mth.atan2(d0, d1) * (180D / Math.PI) - (double)target.getYRot());
             }
-            target.knockback(0.4F, d1, d0);
+            target.knockback(0.4F, d1, d0, source, 0);
         }
         else
         {

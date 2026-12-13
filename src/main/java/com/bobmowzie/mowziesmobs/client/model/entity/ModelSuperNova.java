@@ -35,7 +35,7 @@ public class ModelSuperNova<T extends EntitySuperNova> extends AdvancedModelBase
 	}
 
 	@Override
-	public void renderToBuffer(PoseStack matrixStackIn, VertexConsumer bufferIn, int packedLightIn, int packedOverlayIn, int color) {
+	public void renderModel(PoseStack matrixStackIn, VertexConsumer bufferIn, int packedLightIn, int packedOverlayIn, int color) {
 		body4.render(matrixStackIn, bufferIn, packedLightIn, packedOverlayIn, color);
 		body3.render(matrixStackIn, bufferIn, packedLightIn, packedOverlayIn, color);
 		body2.render(matrixStackIn, bufferIn, packedLightIn, packedOverlayIn, color);

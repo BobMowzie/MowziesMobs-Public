@@ -15,12 +15,12 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.client.event.RenderFrameEvent;
-import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
-import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.animation.AnimationState;
-import software.bernie.geckolib.animation.PlayState;
-import software.bernie.geckolib.animation.RawAnimation;
+import com.bobmowzie.mowziesmobs.platform.event.RenderFrameEvent;
+import com.bobmowzie.mowziesmobs.platform.event.LivingDamageEvent;
+import com.geckolib.animatable.GeoEntity;
+import com.geckolib.animation.state.AnimationTest;
+import com.geckolib.animation.object.PlayState;
+import com.geckolib.animation.RawAnimation;
 
 import java.util.List;
 import java.util.Random;
@@ -287,10 +287,10 @@ public class Ability<T extends LivingEntity> {
         return abilityData;
     }
 
-    public <E extends GeoEntity> PlayState animationPredicate(AnimationState<E> e, GeckoPlayer.Perspective perspective) {
+    public <E extends GeoEntity> PlayState animationPredicate(AnimationTest<E> e, GeckoPlayer.Perspective perspective) {
         if (activeAnimation == null || activeAnimation.getAnimationStages().isEmpty())
             return PlayState.STOP;
-        e.getController().setAnimation(activeAnimation);
+        e.controller().setAnimation(activeAnimation);
         return PlayState.CONTINUE;
     }
 
@@ -335,12 +335,12 @@ public class Ability<T extends LivingEntity> {
         CompoundTag compound = (CompoundTag) nbt;
         isUsing = compound.contains("ticks_in_use");
         if (isUsing) {
-            ticksInUse = compound.getInt("ticks_in_use");
-            ticksInSection = compound.getInt("ticks_in_section");
-            currentSectionIndex = compound.getInt("current_section");
+            ticksInUse = compound.getIntOr("ticks_in_use", 0);
+            ticksInSection = compound.getIntOr("ticks_in_section", 0);
+            currentSectionIndex = compound.getIntOr("current_section", 0);
         }
         else {
-            cooldownTimer = compound.getInt("cooldown_timer");
+            cooldownTimer = compound.getIntOr("cooldown_timer", 0);
         }
     }
 

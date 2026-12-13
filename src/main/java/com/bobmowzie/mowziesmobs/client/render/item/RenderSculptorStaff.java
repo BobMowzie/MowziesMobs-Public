@@ -2,20 +2,17 @@ package com.bobmowzie.mowziesmobs.client.render.item;
 
 import com.bobmowzie.mowziesmobs.client.model.item.ModelSculptorStaff;
 import com.bobmowzie.mowziesmobs.server.item.ItemSculptorStaff;
-import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.ItemDisplayContext;
-import net.minecraft.world.item.ItemStack;
-import org.jetbrains.annotations.Nullable;
-import software.bernie.geckolib.cache.object.GeoBone;
-import software.bernie.geckolib.renderer.GeoItemRenderer;
-import software.bernie.geckolib.util.Color;
-
-import java.util.Optional;
+import com.geckolib.renderer.GeoItemRenderer;
+import com.geckolib.renderer.base.BoneSnapshots;
+import com.geckolib.renderer.base.GeoRenderState;
+import com.geckolib.renderer.base.RenderPassInfo;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.ARGB;
 
 public class RenderSculptorStaff extends GeoItemRenderer<ItemSculptorStaff> {
+    // Read from the animated bone after posing, so colour and render type lag one frame, as upstream.
     public float disappearController = 0;
 
     public RenderSculptorStaff() {
@@ -23,25 +20,21 @@ public class RenderSculptorStaff extends GeoItemRenderer<ItemSculptorStaff> {
     }
 
     @Override
-    public Color getRenderColor(ItemSculptorStaff animatable, float partialTick, int packedLight) {
-        return Color.ofRGBA(1, 1, 1, 1.0f - disappearController);
+    public int getRenderColor(ItemSculptorStaff animatable, RenderData renderData, float partialTick) {
+        return ARGB.colorFromFloat(1.0f - disappearController, 1, 1, 1);
     }
 
     @Override
-    public RenderType getRenderType(ItemSculptorStaff animatable, ResourceLocation texture, @Nullable MultiBufferSource bufferSource, float partialTick) {
+    public RenderType getRenderType(GeoRenderState renderState, Identifier texture) {
         if (disappearController > 0) {
-            return RenderType.entityTranslucent(texture);
+            return RenderTypes.entityTranslucent(texture);
         }
-        else {
-            return super.getRenderType(animatable, texture, bufferSource, partialTick);
-        }
+        return super.getRenderType(renderState, texture);
     }
 
     @Override
-    public void renderByItem(ItemStack stack, ItemDisplayContext transformType, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
-        super.renderByItem(stack, transformType, poseStack, bufferSource, packedLight, packedOverlay);
-
-        Optional<GeoBone> disappearControllerBone = model.getBone("disappearController");
-        disappearControllerBone.ifPresent(geoBone -> disappearController = geoBone.getPosX());
+    public void adjustModelBonesForRender(RenderPassInfo<GeoRenderState> renderPassInfo, BoneSnapshots snapshots) {
+        super.adjustModelBonesForRender(renderPassInfo, snapshots);
+        snapshots.ifPresent("disappearController", bone -> disappearController = bone.getTranslateX());
     }
 }

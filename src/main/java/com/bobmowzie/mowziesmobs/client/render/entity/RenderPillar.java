@@ -1,85 +1,54 @@
 package com.bobmowzie.mowziesmobs.client.render.entity;
 
 import com.bobmowzie.mowziesmobs.client.model.entity.ModelPillar;
-import com.bobmowzie.mowziesmobs.client.model.tools.geckolib.MowzieGeoBone;
 import com.bobmowzie.mowziesmobs.client.model.tools.geckolib.MowzieGeoModel;
+import com.bobmowzie.mowziesmobs.client.render.entity.layer.GeckoBlockLayer;
 import com.bobmowzie.mowziesmobs.server.entity.effects.geomancy.EntityGeomancyBase;
 import com.bobmowzie.mowziesmobs.server.entity.effects.geomancy.EntityPillar;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.block.BlockRenderDispatcher;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.resources.ResourceLocation;
-import software.bernie.geckolib.cache.object.BakedGeoModel;
-import software.bernie.geckolib.cache.object.GeoBone;
-import software.bernie.geckolib.cache.object.GeoCube;
-import software.bernie.geckolib.util.RenderUtil;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.resources.Identifier;
 
 public class RenderPillar extends RenderGeomancyBase<EntityPillar> {
-    private static final ResourceLocation TEXTURE_DIRT = ResourceLocation.withDefaultNamespace("textures/block/dirt.png");
+    private static final Identifier TEXTURE_DIRT = Identifier.withDefaultNamespace("textures/block/dirt.png");
 
     public RenderPillar(EntityRendererProvider.Context mgr) {
         super(mgr, new ModelPillar());
+        this.withRenderLayer(new GeckoBlockLayer<>(this,
+                (bone, pillar) -> bone.parent() != null && bone.parent().name().equals(tierBoneName(pillar.getTier())) ? pillar.getBlock() : null,
+                0.5f));
+    }
+
+    private static String tierBoneName(EntityGeomancyBase.GeomancyTier tier) {
+        if (tier == EntityGeomancyBase.GeomancyTier.NONE) return "tier1";
+        else if (tier == EntityGeomancyBase.GeomancyTier.SMALL) return "tier2";
+        else if (tier == EntityGeomancyBase.GeomancyTier.MEDIUM) return "tier3";
+        else if (tier == EntityGeomancyBase.GeomancyTier.LARGE) return "tier4";
+        else return "tier5";
     }
 
     @Override
-    public ResourceLocation getTextureLocation(EntityPillar entity) {
+    public Identifier getTextureLocation(EntityRenderState renderState) {
         return TEXTURE_DIRT;
     }
 
     @Override
-    public void preRender(PoseStack poseStack, EntityPillar animatable, BakedGeoModel model, MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay, int color) {
-        super.preRender(poseStack, animatable, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, color);
-        EntityGeomancyBase.GeomancyTier tier = getEntity().getTier();
-        MowzieGeoModel<EntityPillar> mowzieModel = (MowzieGeoModel<EntityPillar>) getGeoModel();
-        MowzieGeoBone tier1 = mowzieModel.getMowzieBone("tier1");
-        MowzieGeoBone tier2 = mowzieModel.getMowzieBone("tier2");
-        MowzieGeoBone tier3 = mowzieModel.getMowzieBone("tier3");
-        MowzieGeoBone tier4 = mowzieModel.getMowzieBone("tier4");
-        MowzieGeoBone tier5 = mowzieModel.getMowzieBone("tier5");
-        tier1.setChildrenHidden(true);
-        tier2.setChildrenHidden(true);
-        tier3.setChildrenHidden(true);
-        tier4.setChildrenHidden(true);
-        tier5.setChildrenHidden(true);
-        if (tier == EntityGeomancyBase.GeomancyTier.NONE) tier1.setChildrenHidden(false);
-        else if (tier == EntityGeomancyBase.GeomancyTier.SMALL) tier2.setChildrenHidden(false);
-        else if (tier == EntityGeomancyBase.GeomancyTier.MEDIUM) tier3.setChildrenHidden(false);
-        else if (tier == EntityGeomancyBase.GeomancyTier.LARGE) tier4.setChildrenHidden(false);
-        else tier5.setChildrenHidden(false);
-    }
-
-    @Override
-    public void render(EntityPillar pillar, float entityYaw, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight) {
+    public void submit(EntityRenderState renderState, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState cameraState) {
+        EntityPillar pillar = MowzieGeoModel.animatableOf(renderState);
+        if (pillar == null) return;
+        float partialTick = renderState.getPartialTick();
         float height = pillar.prevPrevHeight + (pillar.prevHeight - pillar.prevPrevHeight) * partialTick;
+        poseStack.pushPose();
         poseStack.translate(0, height - 0.5f, 0);
 
         int numRenders = (int) Math.ceil(pillar.getHeight()) + 1;
         for (int i = 0; i < numRenders; i++) {
             poseStack.translate(0, -1, 0);
-            super.render(pillar, entityYaw, partialTick, poseStack, bufferSource, packedLight);
+            super.submit(renderState, poseStack, collector, cameraState);
         }
-    }
-
-    @Override
-    public void renderRecursively(PoseStack poseStack, EntityPillar animatable, GeoBone bone, RenderType renderType, MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay, int color) {
-        poseStack.pushPose();
-        RenderUtil.translateMatrixToBone(poseStack, bone);
-        RenderUtil.translateToPivotPoint(poseStack, bone);
-        RenderUtil.rotateMatrixAroundBone(poseStack, bone);
-        RenderUtil.scaleMatrixForBone(poseStack, bone);
-        renderCubesOfBone(poseStack, bone, buffer, packedLight, packedOverlay, color);
-        renderChildBones(poseStack, animatable, bone, renderType, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, color);
         poseStack.popPose();
-    }
-
-    @Override
-    public void renderCube(PoseStack poseStack, GeoCube cube, VertexConsumer buffer, int packedLight, int packedOverlay, int color) {
-        poseStack.translate(-0.5, 0.5f, -0.5);
-        BlockRenderDispatcher blockrendererdispatcher = Minecraft.getInstance().getBlockRenderer();
-        blockrendererdispatcher.renderSingleBlock(getEntity().getBlock(), poseStack, getCurrentMultiBufferSource(), packedLight, packedOverlay);
     }
 }

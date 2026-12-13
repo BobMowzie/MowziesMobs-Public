@@ -3,13 +3,13 @@ package com.bobmowzie.mowziesmobs.server.world.feature.structure;
 import com.bobmowzie.mowziesmobs.MMCommon;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
-import net.minecraft.world.level.levelgen.structure.StructurePieceAccessor;
+import net.minecraft.world.level.levelgen.structure.pieces.StructurePiecesBuilder;
 import net.minecraft.world.level.levelgen.structure.TemplateStructurePiece;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
 import net.minecraft.world.level.levelgen.structure.templatesystem.BlockIgnoreProcessor;
@@ -18,23 +18,23 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
 
 public class WroughtnautChamberPieces {
 
-    private static final ResourceLocation PART = ResourceLocation.fromNamespaceAndPath(MMCommon.MODID, "wroughtnaut_chamber");
+    private static final Identifier PART = Identifier.fromNamespaceAndPath(MMCommon.MODID, "wroughtnaut_chamber");
 
-    public static void start(StructureTemplateManager manager, BlockPos pos, Rotation rot, StructurePieceAccessor pieces) {
+    public static void start(StructureTemplateManager manager, BlockPos pos, Rotation rot, StructurePiecesBuilder pieces) {
         pieces.addPiece(new WroughtnautChamberPieces.Piece(manager, PART, pos, rot));
     }
 
     public static class Piece extends TemplateStructurePiece {
 
-        public Piece(StructureTemplateManager templateManagerIn, ResourceLocation resourceLocationIn, BlockPos pos, Rotation rotationIn) {
+        public Piece(StructureTemplateManager templateManagerIn, Identifier resourceLocationIn, BlockPos pos, Rotation rotationIn) {
             super(StructureTypeHandler.WROUGHTNAUT_CHAMBER_PIECE.get(), 0, templateManagerIn, resourceLocationIn, resourceLocationIn.toString(), makeSettings(rotationIn, resourceLocationIn), pos);
         }
 
         public Piece(StructurePieceSerializationContext context, CompoundTag tagCompound) {
-            super(StructureTypeHandler.WROUGHTNAUT_CHAMBER_PIECE.get(), tagCompound, context.structureTemplateManager(), (resourceLocation) -> makeSettings(Rotation.valueOf(tagCompound.contains("Rot") ? tagCompound.getString("Rot") : Rotation.NONE.name()), resourceLocation));
+            super(StructureTypeHandler.WROUGHTNAUT_CHAMBER_PIECE.get(), tagCompound, context.structureTemplateManager(), (resourceLocation) -> makeSettings(Rotation.valueOf(tagCompound.contains("Rot") ? tagCompound.getStringOr("Rot", "") : Rotation.NONE.name()), resourceLocation));
         }
 
-        private static StructurePlaceSettings makeSettings(Rotation rotation, ResourceLocation resourceLocation) {
+        private static StructurePlaceSettings makeSettings(Rotation rotation, Identifier resourceLocation) {
             return (new StructurePlaceSettings()).setRotation(rotation).setMirror(Mirror.NONE).addProcessor(BlockIgnoreProcessor.STRUCTURE_BLOCK);
         }
 

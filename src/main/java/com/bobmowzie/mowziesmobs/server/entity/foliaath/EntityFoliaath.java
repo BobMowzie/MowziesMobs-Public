@@ -1,5 +1,7 @@
 package com.bobmowzie.mowziesmobs.server.entity.foliaath;
 
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import com.bobmowzie.mowziesmobs.client.model.tools.ControlledAnimation;
 import com.bobmowzie.mowziesmobs.client.model.tools.IntermittentAnimation;
 import com.bobmowzie.mowziesmobs.server.ai.animation.AnimationAttackAI;
@@ -29,7 +31,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -52,7 +54,7 @@ public class EntityFoliaath extends MowzieLLibraryEntity implements Enemy {
     private static final EntityDataAccessor<Boolean> CAN_DESPAWN = SynchedEntityData.defineId(EntityFoliaath.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> ACTIVATE_TARGET = SynchedEntityData.defineId(EntityFoliaath.class, EntityDataSerializers.INT);
     private static final int ACTIVATE_DURATION = 30;
-    public IntermittentAnimation<EntityFoliaath> openMouth = new IntermittentAnimation<>(this, 15, 30, 50, !level().isClientSide);
+    public IntermittentAnimation<EntityFoliaath> openMouth = new IntermittentAnimation<>(this, 15, 30, 50, !level().isClientSide());
     public ControlledAnimation activate = new ControlledAnimation(ACTIVATE_DURATION);
     public ControlledAnimation deathFlail = new ControlledAnimation(5);
     public ControlledAnimation stopDance = new ControlledAnimation(10);
@@ -74,7 +76,7 @@ public class EntityFoliaath extends MowzieLLibraryEntity implements Enemy {
 
     @Override
     public PushReaction getPistonPushReaction() {
-        return PushReaction.IGNORE;
+        return PushReaction.IGNORE_ENTITY;
     }
 
     @Override
@@ -93,7 +95,7 @@ public class EntityFoliaath extends MowzieLLibraryEntity implements Enemy {
         this.goalSelector.addGoal(1, new AnimationAttackAI<>(this, ATTACK_ANIMATION, MMSounds.ENTITY_FOLIAATH_BITE_1.get(), null, 2, 4F, 1, 3));
         this.goalSelector.addGoal(1, new AnimationTakeDamage<>(this));
         this.goalSelector.addGoal(1, new AnimationDieAI<>(this));
-        this.targetSelector.addGoal(3, new NearestAttackableTargetGoal(this, LivingEntity.class, 0, true, false, e ->
+        this.targetSelector.addGoal(3, new NearestAttackableTargetGoal(this, LivingEntity.class, 0, true, false, (e, level) ->
                 (PathfinderMob.class.isAssignableFrom(e.getClass()) || e instanceof Player) && !(e instanceof EntityFoliaath || e instanceof EntityBabyFoliaath || e instanceof Creeper)) {
                     @Override
                     public boolean canContinueToUse() {
@@ -162,7 +164,7 @@ public class EntityFoliaath extends MowzieLLibraryEntity implements Enemy {
         if (frame % 13 == 3 && getAnimation() != DIE_ANIMATION) {
             if (openMouth.getTimeRunning() >= 10) {
                 playSound(MMSounds.ENTITY_FOLIAATH_PANT_1.get(), 1, 1);
-            } else if (activate.getTimer() >= 25) {
+            } else if (activate.getDeltaTracker() >= 25) {
                 playSound(MMSounds.ENTITY_FOLIAATH_PANT_2.get(), 1, 1);
             }
         }
@@ -178,8 +180,8 @@ public class EntityFoliaath extends MowzieLLibraryEntity implements Enemy {
 
         prevOpenMouth = openMouthTime;
 
-        int activateTime = activate.getTimer();
-        if (!level().isClientSide) {
+        int activateTime = activate.getDeltaTracker();
+        if (!level().isClientSide()) {
             SoundEvent sound = null;
             if (prevActivate - activateTime < 0) {
                 switch (activateTime) {
@@ -211,7 +213,7 @@ public class EntityFoliaath extends MowzieLLibraryEntity implements Enemy {
         yBodyRot = 0;
         setYRot(0);
 
-        if (resettingTargetTimer > 0 && !level().isClientSide) {
+        if (resettingTargetTimer > 0 && !level().isClientSide()) {
             yHeadRot = yHeadRotO;
         }
 
@@ -229,7 +231,7 @@ public class EntityFoliaath extends MowzieLLibraryEntity implements Enemy {
                 setActivateTarget(0);
                 lastTimeDecrease++;
             }
-        } else if (!level().isClientSide && lastTimeDecrease <= 30 && getAnimation() == NO_ANIMATION && resettingTargetTimer == 0) {
+        } else if (!level().isClientSide() && lastTimeDecrease <= 30 && getAnimation() == NO_ANIMATION && resettingTargetTimer == 0) {
             setActivateTarget(0);
             lastTimeDecrease++;
         }
@@ -254,16 +256,16 @@ public class EntityFoliaath extends MowzieLLibraryEntity implements Enemy {
             activate.increaseTimer(activateTime < activateTarget ? 1 : -2);
         }
 
-        if (!this.level().isClientSide && this.level().getDifficulty() == Difficulty.PEACEFUL)
+        if (!this.level().isClientSide() && this.level().getDifficulty() == Difficulty.PEACEFUL)
         {
             this.discard() ;
         }
     }
 
     @Override
-    public boolean hurt(DamageSource damageSource, float amount) {
+    public boolean hurtServer(ServerLevel level, DamageSource damageSource, float amount) {
         openMouth.resetTimeRunning();
-        return (damageSource.is(DamageTypeTags.BYPASSES_INVULNERABILITY) || active) && super.hurt(damageSource, amount);
+        return (damageSource.is(DamageTypeTags.BYPASSES_INVULNERABILITY) || active) && super.hurtServer(level, damageSource, amount);
     }
 
     @Override
@@ -310,14 +312,14 @@ public class EntityFoliaath extends MowzieLLibraryEntity implements Enemy {
     }
 
     @Override
-    public boolean checkSpawnRules(LevelAccessor world, MobSpawnType reason) {
+    public boolean checkSpawnRules(LevelAccessor world, EntitySpawnReason reason) {
         return !isInTree(world) && super.checkSpawnRules(world, reason) && getEntitiesNearby(Animal.class, 5, 5, 5, 5).isEmpty() && world.getDifficulty() != Difficulty.PEACEFUL;
     }
 
     @Override
-    public boolean killedEntity(ServerLevel world, LivingEntity killedEntity) {
+    public boolean killedEntity(ServerLevel world, LivingEntity killedEntity, DamageSource source) {
         this.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 300, 1, true, true));
-        return super.killedEntity(world, killedEntity);
+        return super.killedEntity(world, killedEntity, source);
     }
 
     @Override
@@ -338,15 +340,15 @@ public class EntityFoliaath extends MowzieLLibraryEntity implements Enemy {
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag compound) {
+    public void addAdditionalSaveData(ValueOutput compound) {
         super.addAdditionalSaveData(compound);
         compound.putBoolean("canDespawn", getEntityData().get(CAN_DESPAWN));
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag compound) {
+    public void readAdditionalSaveData(ValueInput compound) {
         super.readAdditionalSaveData(compound);
-        setCanDespawn(compound.getBoolean("canDespawn"));
+        setCanDespawn(compound.getBooleanOr("canDespawn", false));
     }
 
     @Override

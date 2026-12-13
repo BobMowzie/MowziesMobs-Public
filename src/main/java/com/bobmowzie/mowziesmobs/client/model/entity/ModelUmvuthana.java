@@ -5,11 +5,11 @@ import com.bobmowzie.mowziesmobs.client.model.tools.geckolib.MowzieGeoBone;
 import com.bobmowzie.mowziesmobs.client.model.tools.geckolib.MowzieGeoModel;
 import com.bobmowzie.mowziesmobs.server.entity.umvuthana.EntityUmvuthana;
 import com.bobmowzie.mowziesmobs.server.entity.umvuthana.MaskType;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
-import software.bernie.geckolib.animation.AnimationState;
-import software.bernie.geckolib.constant.DataTickets;
-import software.bernie.geckolib.model.data.EntityModelData;
+import com.bobmowzie.mowziesmobs.client.model.tools.geckolib.MowzieAnimationState;
+import com.bobmowzie.mowziesmobs.client.model.tools.geckolib.MowzieDataTickets;
+import com.bobmowzie.mowziesmobs.client.model.tools.geckolib.EntityModelData;
 
 public class ModelUmvuthana extends MowzieGeoModel<EntityUmvuthana> {
     public ModelUmvuthana() {
@@ -17,23 +17,23 @@ public class ModelUmvuthana extends MowzieGeoModel<EntityUmvuthana> {
     }
 
     @Override
-    public ResourceLocation getModelResource(EntityUmvuthana object) {
-        return ResourceLocation.fromNamespaceAndPath(MMCommon.MODID, "geo/umvuthana.geo.json");
+    public Identifier getModelResource(EntityUmvuthana object) {
+        return Identifier.fromNamespaceAndPath(MMCommon.MODID, "umvuthana");
     }
 
     @Override
-    public ResourceLocation getTextureResource(EntityUmvuthana entity) {
+    public Identifier getTextureResource(EntityUmvuthana entity) {
         boolean isElite = entity.getMaskType() == MaskType.FAITH || entity.getMaskType() == MaskType.FURY;
-        return ResourceLocation.fromNamespaceAndPath(MMCommon.MODID, isElite ? "textures/entity/umvuthana_elite.png" : "textures/entity/umvuthana.png");
+        return Identifier.fromNamespaceAndPath(MMCommon.MODID, isElite ? "textures/entity/umvuthana_elite.png" : "textures/entity/umvuthana.png");
     }
 
     @Override
-    public ResourceLocation getAnimationResource(EntityUmvuthana object) {
-        return ResourceLocation.fromNamespaceAndPath(MMCommon.MODID, "animations/umvuthana.animation.json");
+    public Identifier getAnimationResource(EntityUmvuthana object) {
+        return Identifier.fromNamespaceAndPath(MMCommon.MODID, "umvuthana");
     }
 
     @Override
-    public void setCustomAnimations(EntityUmvuthana entity, long instanceId, AnimationState<EntityUmvuthana> animationState) {
+    public void setCustomAnimations(EntityUmvuthana entity, long instanceId, MowzieAnimationState<EntityUmvuthana> animationState) {
         super.setCustomAnimations(entity, instanceId, animationState);
 
         boolean isRaptor = entity.getMaskType() == MaskType.FURY;
@@ -62,7 +62,7 @@ public class ModelUmvuthana extends MowzieGeoModel<EntityUmvuthana> {
         if (entity.isAlive() && entity.active) {
             MowzieGeoBone head = getMowzieBone("head");
             MowzieGeoBone neck = getMowzieBone("neck");
-            EntityModelData entityData = animationState.getData(DataTickets.ENTITY_MODEL_DATA);
+            EntityModelData entityData = animationState.getData(MowzieDataTickets.ENTITY_MODEL_DATA);
             float headYaw = Mth.wrapDegrees(entityData.netHeadYaw());
             float headPitch = Mth.wrapDegrees(entityData.headPitch());
             head.addRotX(headPitch * ((float) Math.PI / 180F) / 2f);
@@ -93,10 +93,10 @@ public class ModelUmvuthana extends MowzieGeoModel<EntityUmvuthana> {
 //        Vec3 moveVec = new Vec3(1.0, 0, 0);
 //        moveVec = moveVec.yRot(angle);
 
-        double forward = Mth.lerp(animationState.getPartialTick(), entity.prevMoveDirForward, entity.moveDirForward);
-        double backward = Mth.lerp(animationState.getPartialTick(), entity.prevMoveDirBackward, entity.moveDirBackward);
-        double left = Mth.lerp(animationState.getPartialTick(), entity.prevMoveDirLeft, entity.moveDirLeft);
-        double right = Mth.lerp(animationState.getPartialTick(), entity.prevMoveDirRight, entity.moveDirRight);
+        double forward = Mth.lerp(animationState.renderState().getPartialTick(), entity.prevMoveDirForward, entity.moveDirForward);
+        double backward = Mth.lerp(animationState.renderState().getPartialTick(), entity.prevMoveDirBackward, entity.moveDirBackward);
+        double left = Mth.lerp(animationState.renderState().getPartialTick(), entity.prevMoveDirLeft, entity.moveDirLeft);
+        double right = Mth.lerp(animationState.renderState().getPartialTick(), entity.prevMoveDirRight, entity.moveDirRight);
         limbSwingAmount *= 2;
         limbSwingAmount = Math.min(0.7f, limbSwingAmount);
         float locomotionAnimController = getControllerValue("locomotionAnimController");

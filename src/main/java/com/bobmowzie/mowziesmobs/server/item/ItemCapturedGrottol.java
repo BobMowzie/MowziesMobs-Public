@@ -8,7 +8,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.ai.control.LookControl;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -17,17 +17,15 @@ import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.storage.TagValueOutput;
+import net.minecraft.util.ProblemReporter;
 
 import java.util.UUID;
 
 public class ItemCapturedGrottol extends Item {
     public ItemCapturedGrottol(Item.Properties properties) {
         super(properties);
-    }
-
-    @Override
-    public int getMaxStackSize(ItemStack stack) {
-        return 1;
     }
 
     @Override
@@ -45,15 +43,15 @@ public class ItemCapturedGrottol extends Item {
         if (!player.mayUseItemAt(location, facing, stack)) {
             return InteractionResult.FAIL;
         }
-        if (!world.isClientSide) {
+        if (!world.isClientSide()) {
             EntityGrottol grottol = new EntityGrottol(EntityHandler.GROTTOL.get(), world);
             CustomData data = stack.get(DataComponents.CUSTOM_DATA);
             if (data != null) {
-                setData(grottol, data.copyTag().getCompound("EntityTag"));
+                setData(grottol, data.copyTag().getCompoundOrEmpty("EntityTag"));
             }
-            grottol.moveTo(location, 0, 0);
+            grottol.snapTo(location, 0, 0);
             lookAtPlayer(grottol, player);
-            grottol.finalizeSpawn((ServerLevelAccessor) world, world.getCurrentDifficultyAt(location), MobSpawnType.MOB_SUMMONED, null);
+            grottol.finalizeSpawn((ServerLevelAccessor) world, ((ServerLevelAccessor) world).getCurrentDifficultyAt(location), EntitySpawnReason.MOB_SUMMONED, null);
             world.addFreshEntity(grottol);
             if (!player.getAbilities().instabuild) {
                 stack.shrink(1);
@@ -63,10 +61,10 @@ public class ItemCapturedGrottol extends Item {
     }
 
     private void setData(EntityGrottol grottol, CompoundTag compound) {
-        CompoundTag data = grottol.serializeNBT(grottol.registryAccess());
+        CompoundTag data = save(grottol);
         UUID id = grottol.getUUID();
         data.merge(compound);
-        grottol.deserializeNBT(grottol.registryAccess(), data);
+        grottol.load(TagValueInput.create(ProblemReporter.DISCARDING, grottol.registryAccess(), data));
         grottol.setUUID(id);
     }
 
@@ -86,8 +84,13 @@ public class ItemCapturedGrottol extends Item {
 
     public ItemStack create(EntityGrottol grottol) {
         ItemStack stack = new ItemStack(this);
-        // FIXME 1.21 :: will need to use item component in the future
-        stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).update(tag -> tag.put("EntityTag", grottol.serializeNBT(grottol.registryAccess())));
+        CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.put("EntityTag", save(grottol)));
         return stack;
+    }
+
+    private static CompoundTag save(EntityGrottol grottol) {
+        TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, grottol.registryAccess());
+        grottol.saveWithoutId(output);
+        return output.buildResult();
     }
 }

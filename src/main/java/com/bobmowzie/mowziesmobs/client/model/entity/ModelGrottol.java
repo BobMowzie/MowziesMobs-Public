@@ -279,7 +279,7 @@ public class ModelGrottol<T extends EntityGrottol> extends MowzieEntityModel<T> 
     }
 
     @Override
-    public void renderToBuffer(PoseStack matrixStackIn, VertexConsumer bufferIn, int packedLightIn, int packedOverlayIn, int color) {
+    public void renderModel(PoseStack matrixStackIn, VertexConsumer bufferIn, int packedLightIn, int packedOverlayIn, int color) {
         body.render(matrixStackIn, bufferIn, packedLightIn, packedOverlayIn, color);
     }
 

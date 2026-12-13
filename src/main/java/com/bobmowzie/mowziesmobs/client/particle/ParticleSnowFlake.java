@@ -2,7 +2,9 @@ package com.bobmowzie.mowziesmobs.client.particle;
 
 import com.bobmowzie.mowziesmobs.client.model.tools.MathUtils;
 import com.bobmowzie.mowziesmobs.client.render.MMRenderType;
-import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.renderer.state.level.QuadParticleRenderState;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.util.RandomSource;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -22,13 +24,13 @@ import org.joml.Vector3f;
 /**
  * Created by BobMowzie on 6/2/2017.
  */
-public class ParticleSnowFlake extends TextureSheetParticle {
+public class ParticleSnowFlake extends SingleQuadParticle {
     private int swirlTick;
     private final float spread;
     boolean swirls;
 
-    public ParticleSnowFlake(ClientLevel world, double x, double y, double z, double vX, double vY, double vZ, double duration, boolean swirls) {
-        super(world, x, y, z);
+    public ParticleSnowFlake(ClientLevel world, double x, double y, double z, double vX, double vY, double vZ, double duration, boolean swirls, TextureAtlasSprite sprite) {
+        super(world, x, y, z, sprite);
         setSize(1, 1);
         xd = vX;
         yd = vY;
@@ -50,7 +52,7 @@ public class ParticleSnowFlake extends TextureSheetParticle {
     }
 
     @Override
-    public ParticleRenderType getRenderType() {
+    protected Layer getLayer() {
         return MMRenderType.PARTICLE_SHEET_TRANSLUCENT_NO_DEPTH;
     }
 
@@ -82,11 +84,11 @@ public class ParticleSnowFlake extends TextureSheetParticle {
     }
 
     @Override
-    public void render(VertexConsumer buffer, Camera renderInfo, float partialTicks) {
+    public void extract(QuadParticleRenderState buffer, Camera renderInfo, float partialTicks) {
         float var = (age + partialTicks)/(float)lifetime;
         alpha = (float) (1 - Math.exp(10 * (var - 1)) - Math.pow(2000, -var));
         if (alpha < 0.01) alpha = 0.01f;
-        super.render(buffer, renderInfo, partialTicks);
+        super.extract(buffer, renderInfo, partialTicks);
     }
 
     public static final class Provider implements ParticleProvider<Data> {
@@ -97,9 +99,8 @@ public class ParticleSnowFlake extends TextureSheetParticle {
         }
 
         @Override
-        public Particle createParticle(Data typeIn, @NotNull ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
-            ParticleSnowFlake particle = new ParticleSnowFlake(worldIn, x, y, z, xSpeed, ySpeed, zSpeed, typeIn.duration(), typeIn.swirls());
-            particle.pickSprite(spriteSet);
+        public Particle createParticle(Data typeIn, @NotNull ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random) {
+            ParticleSnowFlake particle = new ParticleSnowFlake(worldIn, x, y, z, xSpeed, ySpeed, zSpeed, typeIn.duration(), typeIn.swirls(), spriteSet.get(random));
             return particle;
         }
     }

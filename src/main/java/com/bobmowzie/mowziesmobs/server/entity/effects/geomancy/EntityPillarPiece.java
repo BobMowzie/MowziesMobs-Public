@@ -1,5 +1,10 @@
 package com.bobmowzie.mowziesmobs.server.entity.effects.geomancy;
 
+import net.minecraft.world.damagesource.DamageSource;
+import com.bobmowzie.mowziesmobs.platform.MMDataSerializers;
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -17,7 +22,12 @@ import java.util.Optional;
 import java.util.UUID;
 
 public class EntityPillarPiece extends Entity {
-    private static final EntityDataAccessor<Optional<UUID>> PILLAR = SynchedEntityData.defineId(EntityPillarPiece.class, EntityDataSerializers.OPTIONAL_UUID);
+
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        return false;
+    }
+    private static final EntityDataAccessor<Optional<UUID>> PILLAR = SynchedEntityData.defineId(EntityPillarPiece.class, MMDataSerializers.OPTIONAL_UUID);
     private static final EntityDataAccessor<Integer> TIER = SynchedEntityData.defineId(EntityPillarPiece.class, EntityDataSerializers.INT);
 
     private EntityPillar pillar;
@@ -30,11 +40,11 @@ public class EntityPillarPiece extends Entity {
         super(type, level);
         this.pillar = pillar;
         setTier(pillar.getTier());
-        this.absMoveTo(position.x, position.y, position.z);
+        this.absSnapTo(position.x, position.y, position.z);
     }
 
     @Override
-    public boolean canBeCollidedWith() {
+    public boolean canBeCollidedWith(Entity other) {
         return true;
     }
 
@@ -70,9 +80,9 @@ public class EntityPillarPiece extends Entity {
     }
 
     @Override
-    protected AABB makeBoundingBox() {
+    protected AABB makeBoundingBox(Vec3 pos) {
         float f = EntityPillar.SIZE_MAP.get(getTier()) / 2.0F;
-        return new AABB(getX() - (double)f, getY(), getZ() - (double)f, getX() + (double)f, getY() + 1, getZ() + (double)f);
+        return new AABB(pos.x - (double)f, pos.y, pos.z - (double)f, pos.x + (double)f, pos.y + 1, pos.z + (double)f);
     }
 
     @Override
@@ -82,15 +92,15 @@ public class EntityPillarPiece extends Entity {
     }
 
     @Override
-    protected void readAdditionalSaveData(CompoundTag compound) {
+    protected void readAdditionalSaveData(ValueInput compound) {
         if (compound != null) {
-            setPillarUUID(compound.getUUID("pillar"));
+            setPillarUUID(compound.read("pillar", UUIDUtil.CODEC).orElse(null));
         }
     }
 
     @Override
-    protected void addAdditionalSaveData(CompoundTag compound) {
-        if (pillar != null) compound.putUUID("pillar", pillar.getUUID());
+    protected void addAdditionalSaveData(ValueOutput compound) {
+        if (pillar != null) compound.store("pillar", UUIDUtil.CODEC, pillar.getUUID());
     }
 
     @Override
@@ -100,7 +110,7 @@ public class EntityPillarPiece extends Entity {
 
     @Override
     public PushReaction getPistonPushReaction() {
-        return PushReaction.BLOCK;
+        return PushReaction.IMMOVEABLE;
     }
 
     @Override
@@ -118,7 +128,7 @@ public class EntityPillarPiece extends Entity {
 
     public EntityPillar getPillar() {
         Optional<UUID> uuid = getPillarUUID();
-        if (uuid.isPresent() && !level().isClientSide) {
+        if (uuid.isPresent() && !level().isClientSide()) {
             return (EntityPillar) ((ServerLevel) level()).getEntity(uuid.get());
         }
         return null;

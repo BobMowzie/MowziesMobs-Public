@@ -4,23 +4,22 @@ import com.bobmowzie.mowziesmobs.MMCommon;
 import com.bobmowzie.mowziesmobs.client.model.entity.ModelFoliaathBaby;
 import com.bobmowzie.mowziesmobs.server.entity.foliaath.EntityBabyFoliaath;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.MobRenderer;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
-public class RenderFoliaathBaby extends MobRenderer<EntityBabyFoliaath, ModelFoliaathBaby<EntityBabyFoliaath>> {
-    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(MMCommon.MODID, "textures/entity/foliaath_baby.png");
+public class RenderFoliaathBaby extends MowzieMobRenderer<EntityBabyFoliaath, ModelFoliaathBaby<EntityBabyFoliaath>> {
+    private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(MMCommon.MODID, "textures/entity/foliaath_baby.png");
 
     public RenderFoliaathBaby(EntityRendererProvider.Context mgr) {
         super(mgr, new ModelFoliaathBaby<>(), 0);
     }
 
     @Override
-    protected float getFlipDegrees(EntityBabyFoliaath entity) {
+    protected float getFlipDegrees() {
         return 0;
     }
 
     @Override
-    public ResourceLocation getTextureLocation(EntityBabyFoliaath entity) {
+    public Identifier getTextureLocation(EntityBabyFoliaath entity) {
         return RenderFoliaathBaby.TEXTURE;
     }
 }

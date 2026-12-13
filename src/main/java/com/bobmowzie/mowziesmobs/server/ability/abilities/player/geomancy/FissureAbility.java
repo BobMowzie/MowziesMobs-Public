@@ -9,7 +9,7 @@ import com.bobmowzie.mowziesmobs.server.ability.AbilityType;
 import com.bobmowzie.mowziesmobs.server.ability.PlayerAbility;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import com.bobmowzie.mowziesmobs.platform.event.PlayerInteractEvent;
 
 public class FissureAbility extends PlayerAbility {
     public FissureAbility(AbilityType<Player, ? extends Ability> abilityType, Player user) {

@@ -3,9 +3,7 @@
   "category": "misc",
   "cookingtime": 200,
   "experience": 1.0,
-  "ingredient": {
-    "item": "mowziesmobs:captured_grottol"
-  },
+  "ingredient": "mowziesmobs:captured_grottol",
   "result": {
     "count": 1,
     "id": "minecraft:diamond"

@@ -9,15 +9,16 @@ import com.bobmowzie.mowziesmobs.server.capability.DataHandler;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.player.AbstractClientPlayer;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import software.bernie.geckolib.cache.object.GeoBone;
+
 
 public class ModelGeckoBiped extends MowzieGeoModel<GeckoPlayer> {
-	private ResourceLocation textureLocation;
+	private Identifier textureLocation;
 
 	public boolean isSitting = false;
 	public boolean isChild = true;
@@ -31,22 +32,22 @@ public class ModelGeckoBiped extends MowzieGeoModel<GeckoPlayer> {
 	protected boolean useSmallArms = false;
 	
 	@Override
-	public ResourceLocation getAnimationResource(GeckoPlayer animatable) {
-		return ResourceLocation.fromNamespaceAndPath(MMCommon.MODID, "animations/animated_player.animation.json");
+	public Identifier getAnimationResource(GeckoPlayer animatable) {
+		return Identifier.fromNamespaceAndPath(MMCommon.MODID, "animated_player");
 	}
 
 	@Override
-	public ResourceLocation getModelResource(GeckoPlayer animatable) {
-		return ResourceLocation.fromNamespaceAndPath(MMCommon.MODID, "geo/animated_player.geo.json");
+	public Identifier getModelResource(GeckoPlayer animatable) {
+		return Identifier.fromNamespaceAndPath(MMCommon.MODID, "animated_player");
 	}
 
 	@Override
-	public ResourceLocation getTextureResource(GeckoPlayer animatable) {
+	public Identifier getTextureResource(GeckoPlayer animatable) {
 		return textureLocation;
 	}
 
 	public void setTextureFromPlayer(AbstractClientPlayer player) {
-		this.textureLocation = player.getSkin().texture();
+		this.textureLocation = player.getSkin().body().texturePath();
 	}
 
 	public void setUseSmallArms(boolean useSmallArms) {
@@ -101,7 +102,7 @@ public class ModelGeckoBiped extends MowzieGeoModel<GeckoPlayer> {
 		float yaw = 0;
 		float pitch = 0;
 		float roll = 0;
-		GeoBone parent = neck.getParent();
+		MowzieGeoBone parent = neck.getParent();
 		while (parent != null) {
 			pitch += parent.getRotX();
 			yaw += parent.getRotY();
@@ -287,7 +288,8 @@ public class ModelGeckoBiped extends MowzieGeoModel<GeckoPlayer> {
 
 	protected HumanoidArm getMainHand(Player entityIn) {
 		HumanoidArm handside = entityIn.getMainArm();
-		return entityIn.swingingArm == InteractionHand.MAIN_HAND ? handside : handside.getOpposite();
+		LivingEntity.SwingDescription swing = entityIn.getCurrentSwing();
+		return swing == null || swing.hand() == InteractionHand.MAIN_HAND ? handside : handside.getOpposite();
 	}
 
 	public static void breathAnim(MowzieGeoBone rightArm, MowzieGeoBone leftArm, float ageInTicks, float armBreathAmount) {

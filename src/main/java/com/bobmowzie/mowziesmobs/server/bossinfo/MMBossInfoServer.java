@@ -4,7 +4,7 @@ import com.bobmowzie.mowziesmobs.server.entity.MowzieEntity;
 import com.bobmowzie.mowziesmobs.server.message.MessageUpdateBossBar;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerPlayer;
-import net.neoforged.neoforge.network.PacketDistributor;
+import com.bobmowzie.mowziesmobs.platform.network.PacketDistributor;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.HashSet;
@@ -17,7 +17,7 @@ public class MMBossInfoServer extends ServerBossEvent {
     private final Set<ServerPlayer> unseen = new HashSet<>();
 
     public MMBossInfoServer(MowzieEntity entity) {
-        super(entity.getDisplayName(), entity.bossBarColor(), BossBarOverlay.PROGRESS);
+        super(entity.getUUID(), entity.getDisplayName(), entity.bossBarColor(), BossBarOverlay.PROGRESS);
         this.setVisible(entity.hasBossBar());
         this.entity = entity;
     }

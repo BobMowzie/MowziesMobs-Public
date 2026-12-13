@@ -1,5 +1,13 @@
 package com.bobmowzie.mowziesmobs.server.entity.umvuthana;
 
+import net.minecraft.world.entity.monster.skeleton.AbstractSkeleton;
+import net.minecraft.world.entity.monster.zombie.ZombifiedPiglin;
+import net.minecraft.world.entity.monster.zombie.Zombie;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import com.geckolib.animation.object.LoopType;
 import com.bobmowzie.mowziesmobs.MMCommon;
 import com.bobmowzie.mowziesmobs.client.model.tools.MathUtils;
 import com.bobmowzie.mowziesmobs.client.model.tools.geckolib.MowzieAnimationController;
@@ -62,9 +70,13 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
-import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.animation.*;
-import software.bernie.geckolib.animation.AnimationState;
+import com.geckolib.animatable.GeoEntity;
+import com.geckolib.animation.*;
+import com.geckolib.animation.state.AnimationTest;
+import com.geckolib.animation.object.PlayState;
+import com.geckolib.animation.object.LoopType;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.animation.state.AnimationTest;
 
 import java.util.EnumSet;
 
@@ -125,8 +137,8 @@ public abstract class EntityUmvuthana extends MowzieGeckoEntity {
             super.end();
             getUser().discard();
             ItemUmvuthanaMask mask = getMaskFromType(getUser().getMaskType());
-            if (!getUser().level().isClientSide) {
-                ItemEntity itemEntity = getUser().spawnAtLocation(getUser().getDeactivatedMask(mask), 1.5f);
+            if (!getUser().level().isClientSide()) {
+                ItemEntity itemEntity = getUser().spawnAtLocation((ServerLevel) getUser().level(), getUser().getDeactivatedMask(mask), 1.5f);
                 if (itemEntity != null) {
                     ItemStack item = itemEntity.getItem();
                     item.setDamageValue((int) Math.ceil((1.0f - getUser().getHealthRatio()) * item.getMaxDamage()));
@@ -166,8 +178,8 @@ public abstract class EntityUmvuthana extends MowzieGeckoEntity {
     private int footstepCounter = 0;
 
     int maskTimingOffset = this.random.nextInt(0, 150);
-    protected AnimationController<MowzieGeckoEntity> maskController = new MowzieAnimationController<>(this, "mask_controller", 1, this::predicateMask, maskTimingOffset);
-    protected MowzieAnimationController<MowzieGeckoEntity> walkRunController = new MowzieAnimationController<>(this, "walk_run_controller", 4, this::predicateWalkRun, 0);
+    protected AnimationController<MowzieGeckoEntity> maskController = new MowzieAnimationController<>("mask_controller", 1, this::predicateMask, maskTimingOffset);
+    protected MowzieAnimationController<MowzieGeckoEntity> walkRunController = new MowzieAnimationController<>("walk_run_controller", 4, this::predicateWalkRun, 0);
 
     private float prevMaskRot = 0;
     private boolean rattling = false;
@@ -180,7 +192,7 @@ public abstract class EntityUmvuthana extends MowzieGeckoEntity {
         xpReward = 6;
         active = false;
 
-        if (world.isClientSide) {
+        if (world.isClientSide()) {
             staffPos = new Vec3[]{new Vec3(0, 0, 0)};
             barakoPos = new Vec3[]{new Vec3(0, 0, 0)};
             myPos = new Vec3[]{new Vec3(0, 0, 0)};
@@ -218,18 +230,18 @@ public abstract class EntityUmvuthana extends MowzieGeckoEntity {
     };
 
     protected void registerHuntingTargetGoals() {
-        this.targetSelector.addGoal(5, new NearestAttackableTargetGoal<>(this, Animal.class, 200, true, false, target -> {
+        this.targetSelector.addGoal(5, new NearestAttackableTargetGoal<>(this, Animal.class, 200, true, false, (target, level) -> {
             float volume = target.getBbWidth() * target.getBbWidth() * target.getBbHeight();
             return (target.getAttribute(Attributes.ATTACK_DAMAGE) == null || target.getAttributeValue(Attributes.ATTACK_DAMAGE) < 3.0D) && volume > 0.1 && volume < 6;
         }));
-        this.targetSelector.addGoal(5, new NearestAttackableTargetGoal<>(this, Zombie.class, 0, true, false, (e) -> !(e instanceof ZombifiedPiglin)));
+        this.targetSelector.addGoal(5, new NearestAttackableTargetGoal<>(this, Zombie.class, 0, true, false, (e, level) -> !(e instanceof ZombifiedPiglin)));
         this.targetSelector.addGoal(5, new NearestAttackableTargetGoal<>(this, AbstractSkeleton.class, 0, true, false, null));
         this.targetSelector.addGoal(5, new NearestAttackableTargetGoal<>(this, Zoglin.class, 0, true, false, null));
         this.targetSelector.addGoal(6, new AvoidEntityGoal<>(this, Creeper.class, 6.0F, 1.0D, 1.2D));
-        this.targetSelector.addGoal(4, new NearestAttackableTargetGoal<>(this, Player.class, 0, true, true, target -> {
+        this.targetSelector.addGoal(4, new NearestAttackableTargetGoal<>(this, Player.class, 0, true, true, (target, level) -> {
             if (target instanceof Player) {
                 if (this.level().getDifficulty() == Difficulty.PEACEFUL) return false;
-                ItemStack headArmorStack = ((Player) target).getInventory().armor.get(3);
+                ItemStack headArmorStack = ((Player) target).getItemBySlot(EquipmentSlot.HEAD);
                 return !(headArmorStack.getItem() instanceof UmvuthanaMask);
             }
             return true;
@@ -245,10 +257,10 @@ public abstract class EntityUmvuthana extends MowzieGeckoEntity {
     }
 
     private static RawAnimation MASK_TWITCH_ANIM = RawAnimation.begin().thenLoop("mask_twitch");
-    protected <E extends GeoEntity> PlayState predicateMask(AnimationState<E> event)
+    protected <E extends GeoEntity> PlayState predicateMask(AnimationTest<E> event)
     {
         if (isAlive() && active && getActiveAbilityType() != HEAL_ABILITY) {
-            event.getController().setAnimation(MASK_TWITCH_ANIM);
+            event.controller().setAnimation(MASK_TWITCH_ANIM);
             return PlayState.CONTINUE;
         }
         return PlayState.STOP;
@@ -256,19 +268,18 @@ public abstract class EntityUmvuthana extends MowzieGeckoEntity {
 
     private static RawAnimation RUN_SWITCH_ANIM = RawAnimation.begin().thenLoop("run_switch");
     private static RawAnimation WALK_SWITCH_ANIM = RawAnimation.begin().thenLoop("walk_switch");
-    protected <E extends GeoEntity> PlayState predicateWalkRun(AnimationState<E> event)
+    protected <E extends GeoEntity> PlayState predicateWalkRun(AnimationTest<E> event)
     {
         float threshold = 0.9f;
-        AnimationProcessor.QueuedAnimation currentAnim = event.getController().getCurrentAnimation();
-        if (currentAnim != null && currentAnim.animation().name().equals("run_switch")) {
+        if (event.isCurrentAnimationStage("run_switch")) {
             threshold = 0.7f;
         }
 
-        if (event.getLimbSwingAmount() > threshold && !isStrafing()) {
-            event.getController().setAnimation(RUN_SWITCH_ANIM);
+        if (walkAnimation.speed(event.renderState().getPartialTick()) > threshold && !isStrafing()) {
+            event.controller().setAnimation(RUN_SWITCH_ANIM);
         }
         else {
-            event.getController().setAnimation(WALK_SWITCH_ANIM);
+            event.controller().setAnimation(WALK_SWITCH_ANIM);
         }
         return PlayState.CONTINUE;
     }
@@ -280,31 +291,31 @@ public abstract class EntityUmvuthana extends MowzieGeckoEntity {
     private static final RawAnimation INACTIVE_ANIM = RawAnimation.begin().thenLoop("inactive");
 
     @Override
-    protected <E extends GeoEntity> void loopingAnimations(AnimationState<E> event) {
+    protected <E extends GeoEntity> void loopingAnimations(AnimationTest<E> event) {
         if (active) {
             if (isAggressive()) {
-                event.getController().transitionLength(4);
+                event.controller().setTransitionTicks(4);
                 if (event.isMoving()) {
-                    event.getController().setAnimation(WALK_AGGRESSIVE_ANIM);
+                    event.controller().setAnimation(WALK_AGGRESSIVE_ANIM);
                 } else {
-                    event.getController().setAnimation(IDLE_AGGRESSIVE_ANIM);
+                    event.controller().setAnimation(IDLE_AGGRESSIVE_ANIM);
                 }
             } else {
-                event.getController().transitionLength(4);
+                event.controller().setTransitionTicks(4);
                 if (event.isMoving()) {
-                    event.getController().setAnimation(WALK_NEUTRAL_ANIM);
+                    event.controller().setAnimation(WALK_NEUTRAL_ANIM);
                 } else {
-                    event.getController().setAnimation(IDLE_NEUTRAL_ANIM);
+                    event.controller().setAnimation(IDLE_NEUTRAL_ANIM);
                 }
             }
         }
         else {
-            event.getController().transitionLength(0);
+            event.controller().setTransitionTicks(0);
             if (!onGround() && !isInLava() && !isInWater()) {
-                event.getController().setAnimation(TUMBLE_ANIM);
+                event.controller().setAnimation(TUMBLE_ANIM);
             }
             else {
-                event.getController().setAnimation(INACTIVE_ANIM);
+                event.controller().setAnimation(INACTIVE_ANIM);
             }
         }
     }
@@ -355,11 +366,11 @@ public abstract class EntityUmvuthana extends MowzieGeckoEntity {
     }
 
     @Override
-    public SpawnGroupData finalizeSpawn(ServerLevelAccessor world, DifficultyInstance difficulty, MobSpawnType reason, SpawnGroupData livingData) {
+    public SpawnGroupData finalizeSpawn(ServerLevelAccessor world, DifficultyInstance difficulty, EntitySpawnReason reason, SpawnGroupData livingData) {
         if (canHoldVaryingWeapons()) {
             setWeapon(random.nextInt(3) == 0 ? 1 : 0);
         }
-        if (reason == MobSpawnType.COMMAND && !(this instanceof EntityUmvuthanaRaptor) && !(this instanceof EntityUmvuthanaCrane) && !(this instanceof EntityUmvuthanaCraneToPlayer)) setMask(MaskType.from(Mth.nextInt(random, 1, 4)));
+        if (reason == EntitySpawnReason.COMMAND && !(this instanceof EntityUmvuthanaRaptor) && !(this instanceof EntityUmvuthanaCrane) && !(this instanceof EntityUmvuthanaCraneToPlayer)) setMask(MaskType.from(Mth.nextInt(random, 1, 4)));
         return super.finalizeSpawn(world, difficulty, reason, livingData);
     }
 
@@ -423,7 +434,7 @@ public abstract class EntityUmvuthana extends MowzieGeckoEntity {
 
         if (getActiveAbilityType() != BLOCK_ABILITY && blockCount > 0 && tickCount % 10 == 0) blockCount--;
 
-        if (!level().isClientSide && active && !getActive()) {
+        if (!level().isClientSide() && active && !getActive()) {
             setActive(true);
         }
         active = getActive();
@@ -453,7 +464,7 @@ public abstract class EntityUmvuthana extends MowzieGeckoEntity {
 
         if (timeUntilDeath > 0) timeUntilDeath--;
         else if (timeUntilDeath == 0) {
-            hurt(damageSources().indirectMagic(this, null), getHealth() + 1);
+            hurtOrSimulate(damageSources().indirectMagic(this, null), getHealth() + 1);
         }
 
 //        if (getActiveAbility() == null) AbilityHandler.INSTANCE.sendAbilityMessage(this, BLOCK_COUNTER_ABILITY);
@@ -615,21 +626,21 @@ public abstract class EntityUmvuthana extends MowzieGeckoEntity {
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag compound) {
+    public void addAdditionalSaveData(ValueOutput compound) {
         super.addAdditionalSaveData(compound);
         compound.putInt("mask", getMaskType().ordinal());
         compound.putInt("weapon", getWeapon());
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag compound) {
+    public void readAdditionalSaveData(ValueInput compound) {
         super.readAdditionalSaveData(compound);
-        setMask(MaskType.from(compound.getInt("mask")));
-        setWeapon(compound.getInt("weapon"));
+        setMask(MaskType.from(compound.getIntOr("mask", 0)));
+        setWeapon(compound.getIntOr("weapon", 0));
     }
 
     @Override
-    public boolean hurt(DamageSource source, float damage) {
+    public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
         if (getActiveAbilityType() == DEACTIVATE_ABILITY) {
             return false;
         }
@@ -663,7 +674,7 @@ public abstract class EntityUmvuthana extends MowzieGeckoEntity {
             }
             return false;
         }
-        return super.hurt(source, damage);
+        return super.hurtServer(level, source, damage);
     }
 
     @Override
@@ -690,7 +701,7 @@ public abstract class EntityUmvuthana extends MowzieGeckoEntity {
     }
 
     @Override
-    public boolean causeFallDamage(float distance, float damageMultipler, DamageSource source) {
+    public boolean causeFallDamage(double distance, float damageMultipler, DamageSource source) {
         if (active) {
             return super.causeFallDamage(distance, damageMultipler, source);
         }
@@ -893,13 +904,13 @@ public abstract class EntityUmvuthana extends MowzieGeckoEntity {
         @Override
         public void start() {
             super.start();
-            getUser().setInvulnerable(true);
+            getUser().setPermanentlyInvulnerable(true);
         }
 
         @Override
         public void end() {
             super.end();
-            getUser().setInvulnerable(false);
+            getUser().setPermanentlyInvulnerable(false);
         }
 
         @Override
@@ -965,9 +976,9 @@ public abstract class EntityUmvuthana extends MowzieGeckoEntity {
             });
         }
 
-        private static final RawAnimation TELEPORT_START_ANIM = RawAnimation.begin().then("teleport_start", Animation.LoopType.PLAY_ONCE);
+        private static final RawAnimation TELEPORT_START_ANIM = RawAnimation.begin().then("teleport_start", LoopType.PLAY_ONCE);
         private static final RawAnimation TELEPORT_LOOP_ANIM = RawAnimation.begin().thenLoop("teleport_loop");
-        private static final RawAnimation TELEPORT_END_ANIM = RawAnimation.begin().then("teleport_end", Animation.LoopType.PLAY_ONCE);
+        private static final RawAnimation TELEPORT_END_ANIM = RawAnimation.begin().then("teleport_end", LoopType.PLAY_ONCE);
 
         @Override
         protected void beginSection(AbilitySection section) {
@@ -1012,7 +1023,7 @@ public abstract class EntityUmvuthana extends MowzieGeckoEntity {
 
             if (getUser().getTarget() != null) getUser().getLookControl().setLookAt(getUser().getTarget(), 30, 30);
 
-            if (getUser().level().isClientSide) {
+            if (getUser().level().isClientSide()) {
                 getUser().myPos[0] = getUser().position().add(0, 1.2f, 0);
                 if (getTicksInUse() == 5) {
                     ParticleComponent.KeyTrack keyTrack1 = ParticleComponent.KeyTrack.oscillate(0, 2, 24);
@@ -1094,7 +1105,7 @@ public abstract class EntityUmvuthana extends MowzieGeckoEntity {
                 EffectHandler.addOrCombineEffect(getUser(), MobEffects.GLOWING, 5, 0, false, false);
             }
 
-            if (getUser().level().isClientSide && getTicksInUse() == 5 && getUser().headPos != null && getUser().headPos.length >= 1)
+            if (getUser().level().isClientSide() && getTicksInUse() == 5 && getUser().headPos != null && getUser().headPos.length >= 1)
                 getUser().headPos[0] = getUser().position().add(0, getUser().getEyeHeight(), 0);
 
             if (getTicksInUse() == 12) {
@@ -1114,7 +1125,7 @@ public abstract class EntityUmvuthana extends MowzieGeckoEntity {
             if (getUser().getTarget() != null) {
                 getUser().setHealPos(getUser().getTarget().position().add(new Vec3(0, getUser().getTarget().getBbHeight() / 2f, 0)));
             }
-            if (getUser().level().isClientSide && getUser().barakoPos != null) {
+            if (getUser().level().isClientSide() && getUser().barakoPos != null) {
                 getUser().barakoPos[0] = getUser().getHealPos();
                 if (getUser().headPos != null && getUser().headPos[0] != null) {
                     double dist = Math.max(getUser().barakoPos[0].distanceTo(getUser().headPos[0]), 0.01);

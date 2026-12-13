@@ -1,5 +1,7 @@
 package com.bobmowzie.mowziesmobs.server.entity.effects.geomancy;
 
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import com.bobmowzie.mowziesmobs.MMCommon;
 import com.bobmowzie.mowziesmobs.client.sound.IGeomancyRumbler;
 import com.bobmowzie.mowziesmobs.server.entity.EntityHandler;
@@ -25,7 +27,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
-import software.bernie.geckolib.animation.AnimatableManager;
+import com.geckolib.animatable.manager.AnimatableManager;
 
 import java.util.Collections;
 import java.util.HashMap;
@@ -73,7 +75,7 @@ public class EntityPillar extends EntityGeomancyBase implements IGeomancyRumbler
     }
 
     @Override
-    public boolean canBeCollidedWith() {
+    public boolean canBeCollidedWith(Entity other) {
         return false;
     }
 
@@ -147,10 +149,10 @@ public class EntityPillar extends EntityGeomancyBase implements IGeomancyRumbler
     }
 
     @Override
-    protected AABB makeBoundingBox() {
-        if (tickCount <= 1) return super.makeBoundingBox();
+    protected AABB makeBoundingBox(Vec3 pos) {
+        if (tickCount <= 1) return super.makeBoundingBox(pos);
         float f = SIZE_MAP.get(getTier()) / 2.0F - 0.05f;
-        return new AABB(getX() - (double)f, getY(), getZ() - (double)f, getX() + (double)f, getY() + getHeight() - 0.05f, getZ() + (double)f);
+        return new AABB(pos.x - (double)f, pos.y, pos.z - (double)f, pos.x + (double)f, pos.y + getHeight() - 0.05f, pos.z + (double)f);
     }
 
     @Override
@@ -195,7 +197,7 @@ public class EntityPillar extends EntityGeomancyBase implements IGeomancyRumbler
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag compound) {
+    public void addAdditionalSaveData(ValueOutput compound) {
         super.addAdditionalSaveData(compound);
         compound.putFloat("height", getHeight());
         compound.putBoolean("rising", isRising());
@@ -203,11 +205,11 @@ public class EntityPillar extends EntityGeomancyBase implements IGeomancyRumbler
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag compound) {
+    public void readAdditionalSaveData(ValueInput compound) {
         super.readAdditionalSaveData(compound);
-        setHeight(compound.getFloat("height"));
-        getEntityData().set(RISING, compound.getBoolean("rising"));
-        getEntityData().set(FALLING, compound.getBoolean("falling"));
+        setHeight(compound.getFloatOr("height", 0.0F));
+        getEntityData().set(RISING, compound.getBooleanOr("rising", false));
+        getEntityData().set(FALLING, compound.getBooleanOr("falling", false));
     }
 
     @Override
@@ -263,8 +265,8 @@ public class EntityPillar extends EntityGeomancyBase implements IGeomancyRumbler
             particlePos = particlePos.yRot((float) (random.nextFloat() * 2 * Math.PI));
             particlePos = particlePos.xRot((float) (random.nextFloat() * 2 * Math.PI));
             particlePos = particlePos.add(0, getHeight() * random.nextFloat(), 0);
-            Camera camera = Minecraft.getInstance().gameRenderer.getMainCamera();
-            boolean overrideLimiter = camera.getPosition().distanceToSqr(getX(), getY(), getZ()) < 64 * 64;
+            Camera camera = Minecraft.getInstance().gameRenderer.mainCamera();
+            boolean overrideLimiter = camera.position().distanceToSqr(getX(), getY(), getZ()) < 64 * 64;
             level().addAlwaysVisibleParticle(new BlockParticleOption(ParticleTypes.BLOCK, getBlock()), overrideLimiter, getX() + particlePos.x, getY() + 0.5 + particlePos.y, getZ() + particlePos.z, particlePos.x, particlePos.y, particlePos.z);
         }
     }
@@ -300,7 +302,7 @@ public class EntityPillar extends EntityGeomancyBase implements IGeomancyRumbler
                 EntitySculptor sculptor = (EntitySculptor) getCaster();
                 if (sculptor.getPillar() == null) sculptor.setPillar(this);
 
-                if (level().getBlockState(getCaster().blockPosition().above((int) (getCaster().getBbHeight() + 1))).blocksMotion()) {
+                if (level().getBlockState(getCaster().blockPosition().above((int) (getCaster().getBbHeight() + 1))).isSolid()) {
                     stopRising();
                 }
 

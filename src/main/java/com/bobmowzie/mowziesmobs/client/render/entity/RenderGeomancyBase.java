@@ -2,45 +2,28 @@ package com.bobmowzie.mowziesmobs.client.render.entity;
 
 import com.bobmowzie.mowziesmobs.client.model.tools.geckolib.MowzieGeoModel;
 import com.bobmowzie.mowziesmobs.server.entity.effects.geomancy.EntityGeomancyBase;
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.renderer.MultiBufferSource;
+import com.geckolib.renderer.GeoEntityRenderer;
+import com.geckolib.renderer.base.RenderPassInfo;
+import net.minecraft.client.renderer.OrderedSubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.resources.ResourceLocation;
-import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.cache.object.BakedGeoModel;
-import software.bernie.geckolib.renderer.GeoEntityRenderer;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.resources.Identifier;
 
-public class RenderGeomancyBase<T extends EntityGeomancyBase & GeoEntity> extends GeoEntityRenderer<T> {
-    private static final ResourceLocation TEXTURE_STONE = ResourceLocation.withDefaultNamespace("textures/blocks/stone.png");
-    private MultiBufferSource multiBufferSource;
-    private T entity;
+/** Geomancy models are drawn as blocks by a {@link com.bobmowzie.mowziesmobs.client.render.entity.layer.GeckoBlockLayer}, not as cubes. */
+public class RenderGeomancyBase<T extends EntityGeomancyBase> extends GeoEntityRenderer<T, EntityRenderState> {
+    private static final Identifier TEXTURE_STONE = Identifier.withDefaultNamespace("textures/blocks/stone.png");
 
     protected RenderGeomancyBase(EntityRendererProvider.Context context, MowzieGeoModel<T> modelProvider) {
         super(context, modelProvider);
     }
 
     @Override
-    public ResourceLocation getTextureLocation(EntityGeomancyBase entity) {
+    public Identifier getTextureLocation(EntityRenderState renderState) {
         return TEXTURE_STONE;
     }
 
     @Override
-    public void preRender(PoseStack poseStack, T animatable, BakedGeoModel model, MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay, int color) {
-        this.multiBufferSource = bufferSource;
-        this.entity = animatable;
-        super.preRender(poseStack, animatable, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, color);
-    }
-
-    public void setCurrentMultiBufferSource(MultiBufferSource rtb) {
-        this.multiBufferSource = rtb;
-    }
-
-    public MultiBufferSource getCurrentMultiBufferSource() {
-        return this.multiBufferSource;
-    }
-
-    public T getEntity() {
-        return entity;
+    public void submitRenderTasks(RenderPassInfo<EntityRenderState> renderPassInfo, OrderedSubmitNodeCollector renderTasks, RenderType renderType) {
     }
 }

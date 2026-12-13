@@ -69,7 +69,7 @@ public class ModelDynamicsTester<T extends EntityDynamicsTester> extends Advance
     }
 
     @Override
-    public void renderToBuffer(PoseStack matrixStackIn, VertexConsumer bufferIn, int packedLightIn, int packedOverlayIn, int color) {
+    public void renderModel(PoseStack matrixStackIn, VertexConsumer bufferIn, int packedLightIn, int packedOverlayIn, int color) {
         body1.showModel = false;
         body2.showModel = false;
         body3.showModel = false;

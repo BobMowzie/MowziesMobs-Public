@@ -1,5 +1,6 @@
 package com.bobmowzie.mowziesmobs.client.model.entity;
 
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import com.bobmowzie.mowziesmobs.client.model.tools.dynamics.DynamicChain;
 import com.bobmowzie.mowziesmobs.server.capability.DataHandler;
 import com.bobmowzie.mowziesmobs.server.entity.naga.EntityNaga;
@@ -7,7 +8,7 @@ import com.ilexiconn.llibrary.client.model.tools.AdvancedModelRenderer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -122,7 +123,7 @@ public class ModelNaga<T extends EntityNaga> extends MowzieEntityModel<T> {
     private DynamicChain tail;
 
     public ModelNaga() {
-        super(RenderType::entityCutout);
+        super(RenderTypes::entityCutoutCull);
         this.textureWidth = 256;
         this.textureHeight = 256;
         this.eyebrow_L = new AdvancedModelRenderer(this, 63, 0);
@@ -660,7 +661,7 @@ public class ModelNaga<T extends EntityNaga> extends MowzieEntityModel<T> {
     }
 
     @Override
-    public void renderToBuffer(PoseStack matrixStackIn, VertexConsumer bufferIn, int packedLightIn, int packedOverlayIn, int color) {
+    public void renderModel(PoseStack matrixStackIn, VertexConsumer bufferIn, int packedLightIn, int packedOverlayIn, int color) {
         this.root.render(matrixStackIn, bufferIn, packedLightIn, packedOverlayIn, color);
         if (tail != null) tail.render(matrixStackIn, bufferIn, packedLightIn, packedOverlayIn, color, tailDynamic);
         for (AdvancedModelRenderer AdvancedModelRenderer : tailOriginal) {
@@ -1231,7 +1232,7 @@ public class ModelNaga<T extends EntityNaga> extends MowzieEntityModel<T> {
             jawControls();
             wingFoldControls();
 
-            entity.dc.updateChain(Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false), tailOriginal, tailDynamic, 0.5f, 0.5f, 0.5f, 0.97f, 30, true);
+            entity.dc.updateChain(Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false), tailOriginal, tailDynamic, 0.5f, 0.5f, 0.5f, 0.97f, 30, true);
 
             computeWingWebbing();
 

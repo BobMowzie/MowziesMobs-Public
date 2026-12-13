@@ -16,21 +16,20 @@ import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessor;
-import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 
-public class RootsProcessor extends StructureProcessor {
+public class RootsProcessor implements StructureProcessor {
     public static final RootsProcessor INSTANCE = new RootsProcessor();
     public static final MapCodec<RootsProcessor> CODEC = MapCodec.unit(() -> INSTANCE);
 
     @Override
-    protected StructureProcessorType<?> getType() {
-        return ProcessorHandler.ROOTS_PROCESSOR.value();
+    public MapCodec<? extends StructureProcessor> codec() {
+        return CODEC;
     }
 
     @Override
-    public StructureTemplate.StructureBlockInfo process(LevelReader levelReader, BlockPos jigsawPiecePos, BlockPos jigsawPieceBottomCenterPos, StructureTemplate.StructureBlockInfo blockInfoLocal, StructureTemplate.StructureBlockInfo blockInfoGlobal, StructurePlaceSettings structurePlacementData, StructureTemplate template) {
-        if (levelReader instanceof WorldGenRegion worldGenRegion && !worldGenRegion.getCenter().equals(new ChunkPos(blockInfoGlobal.pos()))) {
+    public StructureTemplate.StructureBlockInfo processBlock(LevelReader levelReader, BlockPos jigsawPiecePos, BlockPos jigsawPieceBottomCenterPos, BlockPos blockPosLocal, StructureTemplate.StructureBlockInfo blockInfoGlobal, StructurePlaceSettings structurePlacementData) {
+        if (levelReader instanceof WorldGenRegion worldGenRegion && !worldGenRegion.getCenter().equals(ChunkPos.containing(blockInfoGlobal.pos()))) {
             return blockInfoGlobal;
         }
         RandomSource random = structurePlacementData.getRandom(blockInfoGlobal.pos());
@@ -44,7 +43,7 @@ public class RootsProcessor extends StructureProcessor {
                 BlockPos pos = blockInfoGlobal.pos().below();
                 BlockState belowState = levelReader.getBlockState(pos);
                 if (belowState.isAir()) {
-                    levelReader.getChunk(pos).setBlockState(pos, Blocks.HANGING_ROOTS.defaultBlockState(), false);
+                    levelReader.getChunk(pos).setBlockState(pos, Blocks.HANGING_ROOTS.defaultBlockState());
                 }
             } else if (
                     blockInfoGlobal.state().is(Blocks.DARK_OAK_TRAPDOOR) &&

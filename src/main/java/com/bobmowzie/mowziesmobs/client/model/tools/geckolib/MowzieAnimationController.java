@@ -1,73 +1,28 @@
 package com.bobmowzie.mowziesmobs.client.model.tools.geckolib;
 
+import com.geckolib.animatable.GeoAnimatable;
+import com.geckolib.animation.AnimationController;
+import com.geckolib.animation.RawAnimation;
 import net.minecraft.client.Minecraft;
-import org.jetbrains.annotations.TestOnly;
-import software.bernie.geckolib.animatable.GeoAnimatable;
-import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.animation.Animation;
-import software.bernie.geckolib.animation.AnimationController;
-import software.bernie.geckolib.animation.RawAnimation;
-import software.bernie.geckolib.model.GeoModel;
+import net.minecraft.world.entity.Entity;
 
 public class MowzieAnimationController<T extends GeoAnimatable> extends AnimationController<T> {
-    private double timingOffset;
+    private final double timingOffset;
 
-    public MowzieAnimationController(T animatable, String name, int transitionLength, AnimationController.AnimationStateHandler<T> animationHandler, double timingOffset) {
-        super(animatable, name, transitionLength, animationHandler);
+    public MowzieAnimationController(String name, int transitionLength, AnimationController.AnimationStateHandler<T> animationHandler, double timingOffset) {
+        super(name, transitionLength, animationHandler);
         this.timingOffset = timingOffset;
     }
 
-    // Normally, mobs won't start playing an animation until they are rendering on screen, even if the behavior starts off-screen
-    // This combination of playAnimation and the overridden adjustTick fixes this issue
-
+    // GeckoLib advances the timeline by the animatable's age since it last rendered, so an animation started
+    // off-screen would skip ahead. Anchoring the age here starts it at the moment the behaviour starts.
     public void playAnimation(T animatable, RawAnimation animation) {
-        forceAnimationReset();
+        reset();
         setAnimation(animation);
-        currentAnimation = this.animationQueue.poll();
-        isJustStarting = true;
-        adjustTick(animatable.getTick(animatable) + Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false));
-        transitionLength = 0;
-    }
-
-    @Override
-    protected double adjustTick(double tick) {
-        if (this.shouldResetTick) {
-            if (getAnimationState() == State.TRANSITIONING) {
-                this.tickOffset = tick;
-            }
-            else if (getAnimationState() != State.STOPPED) {
-                this.tickOffset += transitionLength;
-            }
-            this.shouldResetTick = false;
-        }
-
-        double adjustedTick = this.animationSpeedModifier.apply(this.animatable) * Math.max(tick - this.tickOffset, 0) + timingOffset;
-        if (this.currentAnimation != null && this.currentAnimation.loopType() == Animation.LoopType.LOOP) adjustedTick = adjustedTick % this.currentAnimation.animation().length();
-        if (adjustedTick == timingOffset) isJustStarting = true;
-        return adjustedTick;
-//        // I did this in a fugue state and I have no idea why it works
-    }
-
-    public void setLastModel(GeoModel<T> coreGeoModel) {
-        this.lastModel = coreGeoModel;
-    }
-
-    @TestOnly
-    public <E extends GeoEntity> void checkAndReloadAnims() {
-        if (
-                this.lastModel != null &&
-                getCurrentAnimation() != null &&
-                getCurrentAnimation().animation() != null
-        ) {
-            String currentAnimationName = getCurrentAnimation().animation().name();
-            Animation animation = this.lastModel.getAnimation(this.animatable, currentAnimationName);
-            if (!animation.equals(getCurrentAnimation().animation())) {
-                forceAnimationReset();
-                currentAnimation = this.animationQueue.poll();
-                isJustStarting = true;
-                adjustTick(animatable.getTick(animatable) + Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false));
-                transitionLength = 0;
-            }
+        setTransitionTicks(0);
+        timelineTime = timingOffset;
+        if (animatable instanceof Entity entity) {
+            lastAnimatableAge = entity.tickCount + Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
         }
     }
 }

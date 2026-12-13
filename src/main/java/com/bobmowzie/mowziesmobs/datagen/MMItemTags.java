@@ -4,26 +4,26 @@ import com.bobmowzie.mowziesmobs.MMCommon;
 import com.bobmowzie.mowziesmobs.server.block.BlockHandler;
 import com.bobmowzie.mowziesmobs.server.item.ItemHandler;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.data.PackOutput;
-import net.minecraft.data.tags.ItemTagsProvider;
-import net.minecraft.resources.ResourceLocation;
+import net.fabricmc.fabric.api.datagen.v1.FabricPackOutput;
+import com.bobmowzie.mowziesmobs.platform.datagen.MMTagsProvider;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.level.block.Block;
-import net.neoforged.neoforge.common.Tags;
-import net.neoforged.neoforge.common.data.ExistingFileHelper;
+import com.bobmowzie.mowziesmobs.platform.Tags;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.concurrent.CompletableFuture;
 
-public class MMItemTags extends ItemTagsProvider {
+public class MMItemTags extends MMTagsProvider<Item> {
     public static final TagKey<Item> CAN_HIT_GROTTOL = key("can_hit_grottol");
     public static final TagKey<Item> HAND_WEAPONS = key("hand_weapons");
 
-    public MMItemTags(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider, CompletableFuture<TagLookup<Block>> blockTags, @Nullable ExistingFileHelper existingFileHelper) {
-        super(output, lookupProvider, blockTags, MMCommon.MODID, existingFileHelper);
+    public MMItemTags(FabricPackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider) {
+        super(output, BuiltInRegistries.ITEM, lookupProvider);
     }
 
     @Override
@@ -32,8 +32,8 @@ public class MMItemTags extends ItemTagsProvider {
         addToCommonTags();
 
         tag(CAN_HIT_GROTTOL)
-                .addOptional(ResourceLocation.fromNamespaceAndPath("cagedmobs", "dnasamplerdiamond"))
-                .addOptional(ResourceLocation.fromNamespaceAndPath("cagedmobs", "dnasamplernetherite"));
+                .addOptional(Identifier.fromNamespaceAndPath("cagedmobs", "dnasamplerdiamond"))
+                .addOptional(Identifier.fromNamespaceAndPath("cagedmobs", "dnasamplernetherite"));
 
         tag(HAND_WEAPONS).add(ItemHandler.EARTHREND_GAUNTLET.value());
     }
@@ -47,7 +47,7 @@ public class MMItemTags extends ItemTagsProvider {
                 .add(ItemHandler.SPEAR.value())
                 .add(ItemHandler.NAGA_FANG_DAGGER.value());
 
-        tag(ItemTags.SWORD_ENCHANTABLE)
+        tag(ItemTags.SWEEPING_ENCHANTABLE)
                 .add(ItemHandler.SPEAR.value())
                 .add(ItemHandler.NAGA_FANG_DAGGER.value());
 
@@ -93,6 +93,6 @@ public class MMItemTags extends ItemTagsProvider {
     }
 
     private static TagKey<Item> key(String path) {
-        return ItemTags.create(ResourceLocation.fromNamespaceAndPath(MMCommon.MODID, path));
+        return TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(MMCommon.MODID, path));
     }
 }
